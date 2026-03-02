@@ -299,3 +299,583 @@ img{
     bottom: auto;
   }
 }
+
+:root {
+  --ombre-carte: 0 4px 12px rgba(0,0,0,0.08);
+  --transition-douce: 0.3s;
+}
+
+.bd-grid {
+  max-width: 1200px;
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+
+@media screen and (min-width: 1024px) {
+  .bd-grid {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.en-tete {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: var(--fond-blanc);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  z-index: 100;
+}
+
+.nav {
+  height: 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav__logo-img {
+  height: 2.5rem;
+  width: auto;
+}
+
+.nav__liste {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav__item {
+  margin: 0 1rem;
+}
+
+.nav__lien {
+  color: var(--texte-sombre);
+  font-weight: 500;
+  padding: 0.5rem 0;
+  transition: color var(--transition-douce);
+  border-bottom: 2px solid transparent;
+}
+
+.nav__lien:hover,
+.nav__lien.actif {
+  color: var(--premiere-couleur);
+  border-bottom-color: var(--premiere-couleur);
+}
+
+.nav__utilisateur {
+  display: flex;
+  align-items: center;
+  margin-left: 2rem;
+}
+
+.nav__nom {
+  font-weight: 600;
+  margin-right: 0.75rem;
+  color: var(--texte-sombre);
+}
+
+.nav__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--premiere-couleur-claire);
+}
+
+.nav__toggle {
+  display: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: var(--premiere-couleur);
+}
+
+@media screen and (max-width: 768px) {
+  .nav__menu {
+    position: fixed;
+    top: 4rem;
+    right: -100%;
+    width: 80%;
+    height: 100vh;
+    background-color: var(--fond-blanc);
+    padding: 2rem;
+    box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+    transition: 0.3s;
+  }
+  .nav__liste {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav__item {
+    margin: 1rem 0;
+  }
+  .nav__toggle {
+    display: block;
+  }
+  .nav__utilisateur {
+    margin-left: 0;
+    margin-top: 2rem;
+  }
+}
+
+.principal {
+  margin-top: 5rem;
+  padding: 1rem;
+}
+
+@media screen and (min-width: 1024px) {
+  .principal {
+    padding: 2rem;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.carte {
+  background-color: var(--fond-blanc);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: var(--ombre-carte);
+  border: 1px solid var(--couleur-bordure);
+  transition: transform var(--transition-douce);
+}
+
+.carte:hover {
+  transform: translateY(-4px);
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 0.8rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-douce);
+  font-size: var(--taille-texte);
+}
+
+.bouton i {
+  font-size: 1.2rem;
+}
+
+.bouton--principal {
+  background-color: var(--premiere-couleur);
+  color: white;
+}
+
+.bouton--principal:hover {
+  background-color: var(--premiere-couleur-foncee);
+}
+
+.bouton--secondaire {
+  background-color: transparent;
+  color: var(--premiere-couleur);
+  border: 2px solid var(--premiere-couleur);
+}
+
+.bouton--secondaire:hover {
+  background-color: var(--premiere-couleur-claire);
+}
+
+.bouton--validation {
+  background-color: var(--couleur-accent);
+  color: white;
+}
+
+.bouton--refus {
+  background-color: var(--couleur-rappel);
+  color: white;
+}
+
+.section__titre {
+  font-family: var(--police-titre);
+  font-size: 1.4rem;
+  color: var(--premiere-couleur-foncee);
+  margin: 2rem 0 1rem 0;
+}
+
+.grille-cartes {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.grille-cartes--deux {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grille-cartes--trois {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media screen and (max-width: 640px) {
+  .grille-cartes--deux,
+  .grille-cartes--trois {
+    grid-template-columns: 1fr;
+  }
+}
+
+.accueil__bienvenue {
+  background-color: var(--premiere-couleur-claire);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.accueil__icone-score,
+.accueil__icone-pro {
+  font-size: 3rem;
+  color: var(--premiere-couleur);
+}
+
+.accueil__actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.accueil__score {
+  font-size: 1.2rem;
+  color: var(--texte-sombre);
+}
+
+.accueil__score strong {
+  color: var(--premiere-couleur-foncee);
+  font-size: 1.4rem;
+}
+
+.carte__badge {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2rem;
+  font-size: var(--taille-petite);
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.carte__badge.rappel {
+  background-color: var(--couleur-rappel);
+  color: white;
+}
+
+.carte__badge.valide {
+  background-color: var(--couleur-accent);
+  color: white;
+}
+
+.carte__badgetexte {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 1rem;
+  font-size: var(--taille-petite);
+  font-weight: 600;
+}
+
+.en-attente {
+  background-color: var(--couleur-attention);
+  color: var(--texte-sombre);
+}
+
+.validee {
+  background-color: var(--couleur-accent);
+  color: white;
+}
+
+.recupere {
+  background-color: var(--couleur-conteneur);
+  color: white;
+}
+
+.carte--statut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+}
+
+.kpi-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.carte--kpi {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+  padding: 1rem;
+}
+
+.liste-simple {
+  background-color: var(--fond-blanc);
+  border-radius: 1rem;
+  border: 1px solid var(--couleur-bordure);
+  overflow: hidden;
+}
+
+.liste-simple__item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  margin: 0;
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.liste-simple__item:last-child {
+  border-bottom: none;
+}
+
+.liste-simple__item i {
+  color: var(--premiere-couleur);
+  font-size: 1.2rem;
+}
+
+.barre-progression {
+  width: 100%;
+  height: 24px;
+  background-color: var(--fond-clair);
+  border-radius: 1rem;
+  margin-top: 1rem;
+  overflow: hidden;
+}
+
+.barre-progression__remplissage {
+  height: 100%;
+  background-color: var(--couleur-accent);
+  color: white;
+  font-size: var(--taille-petite);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.visible {
+  display: block !important;
+}
+
+.cache {
+  display: none !important;
+}
+
+.accueil__planning-jour {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 250px;
+}
+
+.evenement-jour {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: var(--fond-blanc);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    border: 1px solid var(--couleur-bordure);
+}
+
+.evenement-heure {
+    font-weight: 700;
+    color: var(--premiere-couleur);
+    background-color: var(--premiere-couleur-claire);
+    padding: 0.2rem 0.8rem;
+    border-radius: 2rem;
+    font-size: 0.9rem;
+}
+
+.evenement-titre {
+    font-weight: 500;
+}
+
+.validation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.validation__info h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+}
+
+.validation__info p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.validation__actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.moderation__entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.moderation__entete i {
+    font-size: 1.5rem;
+    color: var(--couleur-info);
+}
+
+.moderation h3 {
+    margin: 0.5rem 0;
+    font-size: 1rem;
+}
+
+.moderation p {
+    margin: 0 0 1rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.moderation__actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.badge-statut.info {
+    background-color: var(--couleur-info);
+    color: white;
+}
+
+.table-conseils {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.conseil-gestion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.conseil-gestion__info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 2;
+}
+
+.conseil-gestion__info h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.conseil-gestion__actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.conseil-gestion__actions i {
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #999;
+    transition: color 0.3s;
+}
+
+.conseil-gestion__actions i:hover {
+    color: var(--premiere-couleur);
+}
+
+.conseil-gestion__actions .bx-trash:hover {
+    color: var(--couleur-rappel);
+}
+
+.planning-semaine {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.planning-jour h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--premiere-couleur-foncee);
+    border-bottom: 2px solid var(--premiere-couleur-claire);
+    padding-bottom: 0.3rem;
+}
+
+.planning-jour p {
+    margin: 0.3rem 0;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.planning-jour i {
+    color: var(--premiere-couleur);
+    min-width: 1.2rem;
+}
+
+.section__badge {
+    background-color: var(--couleur-info);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2rem;
+    font-size: var(--taille-petite);
+    font-weight: 600;
+}
+
+.bouton--petit {
+    padding: 0.4rem 1rem;
+    font-size: 0.875rem;
+}
+
+.liste-validations {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+@media screen and (max-width: 768px) {
+    .validation {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .validation__actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .conseil-gestion {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .conseil-gestion__info {
+        flex-wrap: wrap;
+    }
+    
+    .accueil__planning-jour {
+        min-width: 100%;
+        margin-top: 1rem;
+    }
+    
+    .accueil__bienvenue.salarie {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

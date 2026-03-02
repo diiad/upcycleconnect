@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Accueil Salarié - UpcycleConnect</title>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_salarie.html" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_salarie.html" class="nav__lien actif">Accueil</a></li>
+                    <li class="nav__item"><a href="#" class="nav__lien">Formations</a></li>
+                    <li class="nav__item"><a href="#" class="nav__lien">Ateliers</a></li>
+                    <li class="nav__item"><a href="#" class="nav__lien">Conseils</a></li>
+                    <li class="nav__item"><a href="#" class="nav__lien">Forums</a></li>
+                    <li class="nav__item"><a href="#" class="nav__lien">Planning</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <span class="nav__nom">Julie Martin</span>
+                        <img src="assets/img/avatar-salarie.jpg" alt="Profil" class="nav__avatar" onerror="this.src='assets/img/user-default.png'">
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <div class="accueil__bienvenue carte salarie">
+            <div class="accueil__bienvenue-texte">
+                <h1 class="accueil__titre">Bonjour Julie !</h1>
+                <p class="accueil__date"><i class='bx bx-calendar'></i> Aujourd'hui, 15 mars 2026</p>
+            </div>
+            <div class="accueil__planning-jour">
+                <div class="evenement-jour">
+                    <span class="evenement-heure">14h30</span>
+                    <span class="evenement-titre">Atelier customisation (Paris 10e)</span>
+                </div>
+                <div class="evenement-jour">
+                    <span class="evenement-heure">18h00</span>
+                    <span class="evenement-titre">Modération forum</span>
+                </div>
+            </div>
+        </div>
+        <div class="accueil__actions">
+            <button class="bouton bouton--principal" onclick="window.location.href='#'">
+                <i class='bx bx-plus-circle'></i> Créer une formation
+            </button>
+            <button class="bouton bouton--secondaire" onclick="window.location.href='#'">
+                <i class='bx bx-calendar'></i> Voir mon planning
+            </button>
+            <button class="bouton bouton--validation" onclick="window.location.href='#'">
+                <i class='bx bx-chat'></i> Modérer les forums
+            </button>
+        </div>
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Formations à valider</h2>
+                <span class="section__badge">3 en attente</span>
+            </div>
+            <div class="liste-validations">
+                <div class="carte validation">
+                    <div class="validation__info">
+                        <h3>Initiation à l'upcycling</h3>
+                        <p>Proposé par Lucas - 20 places - 25€</p>
+                    </div>
+                    <div class="validation__actions">
+                        <button class="bouton bouton--validation"><i class='bx bx-check'></i> Valider</button>
+                        <button class="bouton bouton--refus"><i class='bx bx-x'></i> Refuser</button>
+                    </div>
+                </div>
+                <div class="carte validation">
+                    <div class="validation__info">
+                        <h3>Atelier enfants (6-10 ans)</h3>
+                        <p>Proposé par Emma - 8 places - Gratuit</p>
+                    </div>
+                    <div class="validation__actions">
+                        <button class="bouton bouton--validation"><i class='bx bx-check'></i> Valider</button>
+                        <button class="bouton bouton--refus"><i class='bx bx-x'></i> Refuser</button>
+                    </div>
+                </div>
+                <div class="carte validation">
+                    <div class="validation__info">
+                        <h3>Réparation de petit électro</h3>
+                        <p>Proposé par Thomas - 12 places - 30€</p>
+                    </div>
+                    <div class="validation__actions">
+                        <button class="bouton bouton--validation"><i class='bx bx-check'></i> Valider</button>
+                        <button class="bouton bouton--refus"><i class='bx bx-x'></i> Refuser</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Modération des forums</h2>
+                <a href="#" class="section__lien">Voir tout <i class='bx bx-right-arrow-alt'></i></a>
+            </div>
+            <div class="grille-cartes grille-cartes--deux">
+                <div class="carte moderation">
+                    <div class="moderation__entete">
+                        <i class='bx bx-flag'></i>
+                        <span class="badge-statut alerte">3 signalements</span>
+                    </div>
+                    <h3>Sujet: "Aide pour restauration"</h3>
+                    <p>3 messages signalés comme inappropriés</p>
+                    <div class="moderation__actions">
+                        <button class="bouton bouton--petit">Masquer</button>
+                        <button class="bouton bouton--petit">Ignorer</button>
+                    </div>
+                </div>
+                <div class="carte moderation">
+                    <div class="moderation__entete">
+                        <i class='bx bx-message-add'></i>
+                        <span class="badge-statut info">1 nouveau sujet</span>
+                    </div>
+                    <h3>Nouveau sujet en attente</h3>
+                    <p>"Où trouver des chutes de tissu ?" par Sophie</p>
+                    <div class="moderation__actions">
+                        <button class="bouton bouton--validation">Approuver</button>
+                        <button class="bouton bouton--refus">Refuser</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Gestion des conseils</h2>
+                <button class="bouton bouton--petit bouton--principal" onclick="window.location.href='#'">
+                    <i class='bx bx-plus'></i> Nouvel article
+                </button>
+            </div>
+            <div class="table-conseils">
+                <div class="carte conseil-gestion">
+                    <div class="conseil-gestion__info">
+                        <h3>Comment restaurer du bois ancien</h3>
+                        <span class="badge-statut publie">Publié</span>
+                    </div>
+                    <span>12/03/2026</span>
+                    <div class="conseil-gestion__actions">
+                        <i class='bx bx-edit-alt' title="Modifier"></i>
+                        <i class='bx bx-trash' title="Supprimer"></i>
+                    </div>
+                </div>
+                <div class="carte conseil-gestion">
+                    <div class="conseil-gestion__info">
+                        <h3>5 idées pour recycler des palettes</h3>
+                        <span class="badge-statut brouillon">Brouillon</span>
+                    </div>
+                    <span>Non publié</span>
+                    <div class="conseil-gestion__actions">
+                        <i class='bx bx-edit-alt'></i>
+                        <i class='bx bx-trash'></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="accueil__section">
+            <h2 class="section__titre">Mon planning de la semaine</h2>
+            <div class="planning-semaine">
+                <div class="carte planning-jour">
+                    <h4>Lundi 15</h4>
+                    <p><i class='bx bx-time'></i> 14h-16h: Atelier Paris 10e</p>
+                    <p><i class='bx bx-time'></i> 18h-19h: Modération forum</p>
+                </div>
+                <div class="carte planning-jour">
+                    <h4>Mardi 16</h4>
+                    <p><i class='bx bx-time'></i> 10h-12h: Formation Montreuil</p>
+                    <p><i class='bx bx-time'></i> 14h-16h: Réunion équipe</p>
+                </div>
+                <div class="carte planning-jour">
+                    <h4>Mercredi 17</h4>
+                    <p><i class='bx bx-time'></i> 14h-17h: Atelier Paris 11e</p>
+                    <p><i class='bx bx-time'></i> 18h-19h: Modération forum</p>
+                </div>
+                <div class="carte planning-jour">
+                    <h4>Jeudi 18</h4>
+                    <p><i class='bx bx-time'></i> 09h-12h: Formation Ivry</p>
+                    <p><i class='bx bx-time'></i> 14h-16h: Préparation ateliers</p>
+                </div>
+                <div class="carte planning-jour">
+                    <h4>Vendredi 19</h4>
+                    <p><i class='bx bx-time'></i> 10h-12h: Atelier Bourg La Reine</p>
+                    <p><i class='bx bx-time'></i> 15h-17h: Bilan de semaine</p>
+                </div>
+            </div>
+        </div>
+        <div class="accueil__section">
+            <h2 class="section__titre">Mon activité ce mois-ci</h2>
+            <div class="stats-impact">
+                <div class="carte carte--impact">
+                    <i class='bx bx-chalkboard'></i>
+                    <div>
+                        <span class="impact-valeur">12</span>
+                        <span class="impact-label">Formations animées</span>
+                    </div>
+                </div>
+                <div class="carte carte--impact">
+                    <i class='bx bx-group'></i>
+                    <div>
+                        <span class="impact-valeur">48</span>
+                        <span class="impact-label">Participants</span>
+                    </div>
+                </div>
+                <div class="carte carte--impact">
+                    <i class='bx bx-message-dots'></i>
+                    <div>
+                        <span class="impact-valeur">156</span>
+                        <span class="impact-label">Messages modérés</span>
+                    </div>
+                </div>
+                <div class="carte carte--impact">
+                    <i class='bx bx-leaf'></i>
+                    <div>
+                        <span class="impact-valeur">8</span>
+                        <span class="impact-label">Conseils publiés</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace salarié</h4>
+                <ul>
+                    <li><a href="#">Guide interne</a></li>
+                    <li><a href="#">Contact RH</a></li>
+                    <li><a href="#">Planning partagé</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/accueil.js"></script>
+</body>
+</html>
