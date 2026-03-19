@@ -1,0 +1,360 @@
+package db
+
+import (
+	"api/models"
+)
+
+// --- UTILISATEURS ---
+func CreateUser(u models.User) error {
+	_, err := Conn.Exec("INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role) VALUES (?, ?, ?, ?, ?, ?)", u.IDUser, u.Nom, u.Prenom, u.Email, u.MDP, u.Role)
+	return err
+}
+func GetUser(id string) (models.User, error) {
+	var u models.User
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role)
+	return u, err
+}
+func GetUserByEmail(email string) (models.User, error) {
+	var u models.User
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role)
+	return u, err
+}
+func GetAllUsers() ([]models.User, error) {
+	rows, err := Conn.Query("SELECT id_user, nom, prenom, email, date_inscription, upcycling_score, role FROM utilisateur")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var users []models.User
+	for rows.Next() {
+		var u models.User
+		rows.Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.DateInscription, &u.UpcyclingScore, &u.Role)
+		users = append(users, u)
+	}
+	return users, nil
+}
+func UpdateUser(u models.User) error {
+	_, err := Conn.Exec("UPDATE utilisateur SET nom = ?, prenom = ?, email = ?, role = ?, mdp = ? WHERE id_user = ?", u.Nom, u.Prenom, u.Email, u.Role, u.MDP, u.IDUser)
+	return err
+}
+func DeleteUser(id string) error {
+	_, err := Conn.Exec("DELETE FROM utilisateur WHERE id_user = ?", id)
+	return err
+}
+
+// --- CONTENEURS & DEPOTS ---
+func CreateConteneur(c models.Conteneur) error {
+	_, err := Conn.Exec("INSERT INTO conteneur (id_box, localisation, etat) VALUES (?, ?, ?)", c.IDBox, c.Localisation, c.Etat)
+	return err
+}
+func GetConteneur(id string) (models.Conteneur, error) {
+	var c models.Conteneur
+	err := Conn.QueryRow("SELECT id_box, localisation, etat FROM conteneur WHERE id_box = ?", id).Scan(&c.IDBox, &c.Localisation, &c.Etat)
+	return c, err
+}
+func GetAllConteneurs() ([]models.Conteneur, error) {
+	rows, err := Conn.Query("SELECT id_box, localisation, etat FROM conteneur")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var conteneurs []models.Conteneur
+	for rows.Next() {
+		var c models.Conteneur
+		rows.Scan(&c.IDBox, &c.Localisation, &c.Etat)
+		conteneurs = append(conteneurs, c)
+	}
+	return conteneurs, nil
+}
+func UpdateConteneur(c models.Conteneur) error {
+	_, err := Conn.Exec("UPDATE conteneur SET localisation = ?, etat = ? WHERE id_box = ?", c.Localisation, c.Etat, c.IDBox)
+	return err
+}
+func DeleteConteneur(id string) error {
+	_, err := Conn.Exec("DELETE FROM conteneur WHERE id_box = ?", id)
+	return err
+}
+func CreateDepot(d models.Depot) error {
+	_, err := Conn.Exec("INSERT INTO depot (id_depot, code_barre_unique, id_box) VALUES (?, ?, ?)", d.IDDepot, d.CodeBarreUnique, d.IDBox)
+	return err
+}
+func GetDepot(id string) (models.Depot, error) {
+	var d models.Depot
+	err := Conn.QueryRow("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box FROM depot WHERE id_depot = ?", id).Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox)
+	return d, err
+}
+func UpdateDepot(d models.Depot) error {
+	_, err := Conn.Exec("UPDATE depot SET code_barre_unique = ?, date_depot = ?, date_recuperation = ?, id_box = ? WHERE id_depot = ?", d.CodeBarreUnique, d.DateDepot, d.DateRecuperation, d.IDBox, d.IDDepot)
+	return err
+}
+func DeleteDepot(id string) error {
+	_, err := Conn.Exec("DELETE FROM depot WHERE id_depot = ?", id)
+	return err
+}
+
+// --- OBJETS & TRANSACTIONS ---
+func CreateObjet(o models.Objet) error {
+	_, err := Conn.Exec("INSERT INTO objet (id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", o.IDObjet, o.Titre, o.Description, o.PhotoURL, o.Prix, o.TypeTransaction, o.StatutValidation, o.IDUser, o.IDBox)
+	return err
+}
+func GetObjet(id string) (models.Objet, error) {
+	var o models.Objet
+	err := Conn.QueryRow("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box FROM objet WHERE id_objet = ?", id).Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.IDUser, &o.IDBox)
+	return o, err
+}
+func GetAllObjets() ([]models.Objet, error) {
+	rows, err := Conn.Query("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box FROM objet")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var objets []models.Objet
+	for rows.Next() {
+		var o models.Objet
+		rows.Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.IDUser, &o.IDBox)
+		objets = append(objets, o)
+	}
+	return objets, nil
+}
+func UpdateObjet(o models.Objet) error {
+	_, err := Conn.Exec("UPDATE objet SET titre = ?, description = ?, photo_url = ?, prix = ?, type_transaction = ?, statut_validation = ?, id_box = ? WHERE id_objet = ?", o.Titre, o.Description, o.PhotoURL, o.Prix, o.TypeTransaction, o.StatutValidation, o.IDBox, o.IDObjet)
+	return err
+}
+func DeleteObjet(id string) error {
+	_, err := Conn.Exec("DELETE FROM objet WHERE id_objet = ?", id)
+	return err
+}
+func CreateTransaction(t models.Transaction) error {
+	_, err := Conn.Exec("INSERT INTO `transaction` (id_transaction, montant, commission, id_objet, id_acheteur) VALUES (?, ?, ?, ?, ?)", t.IDTransaction, t.Montant, t.Commission, t.IDObjet, t.IDAcheteur)
+	return err
+}
+func GetTransaction(id string) (models.Transaction, error) {
+	var t models.Transaction
+	err := Conn.QueryRow("SELECT id_transaction, date_transaction, montant, commission, id_objet, id_acheteur FROM `transaction` WHERE id_transaction = ?", id).Scan(&t.IDTransaction, &t.DateTransaction, &t.Montant, &t.Commission, &t.IDObjet, &t.IDAcheteur)
+	return t, err
+}
+func UpdateTransaction(t models.Transaction) error {
+	_, err := Conn.Exec("UPDATE `transaction` SET montant = ?, commission = ? WHERE id_transaction = ?", t.Montant, t.Commission, t.IDTransaction)
+	return err
+}
+func DeleteTransaction(id string) error {
+	_, err := Conn.Exec("DELETE FROM `transaction` WHERE id_transaction = ?", id)
+	return err
+}
+
+// --- FACTURES ---
+func CreateFacture(f models.Facture) error {
+	_, err := Conn.Exec("INSERT INTO facture (id_facture, montant_ttc, url_pdf, id_transaction) VALUES (?, ?, ?, ?)", f.IDFacture, f.MontantTTC, f.UrlPDF, f.IDTransaction)
+	return err
+}
+func GetFacture(id string) (models.Facture, error) {
+	var f models.Facture
+	err := Conn.QueryRow("SELECT id_facture, date_emission, montant_ttc, url_pdf, id_transaction FROM facture WHERE id_facture = ?", id).Scan(&f.IDFacture, &f.DateEmission, &f.MontantTTC, &f.UrlPDF, &f.IDTransaction)
+	return f, err
+}
+func UpdateFacture(f models.Facture) error {
+	_, err := Conn.Exec("UPDATE facture SET montant_ttc = ?, url_pdf = ? WHERE id_facture = ?", f.MontantTTC, f.UrlPDF, f.IDFacture)
+	return err
+}
+func DeleteFacture(id string) error {
+	_, err := Conn.Exec("DELETE FROM facture WHERE id_facture = ?", id)
+	return err
+}
+
+// --- ACTIVITÉS & RÉSERVATIONS ---
+func CreateActivite(a models.Activite) error {
+	_, err := Conn.Exec("INSERT INTO activite (id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", a.IDActivite, a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDSalarie)
+	return err
+}
+func GetActivite(id string) (models.Activite, error) {
+	var a models.Activite
+	err := Conn.QueryRow("SELECT id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie FROM activite WHERE id_activite = ?", id).Scan(&a.IDActivite, &a.Titre, &a.Description, &a.DateActivite, &a.Lieu, &a.CapaciteMax, &a.Prix, &a.TypeActivite, &a.IDSalarie)
+	return a, err
+}
+func GetAllActivites() ([]models.Activite, error) {
+	rows, err := Conn.Query("SELECT id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie FROM activite")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var activites []models.Activite
+	for rows.Next() {
+		var a models.Activite
+		rows.Scan(&a.IDActivite, &a.Titre, &a.Description, &a.DateActivite, &a.Lieu, &a.CapaciteMax, &a.Prix, &a.TypeActivite, &a.IDSalarie)
+		activites = append(activites, a)
+	}
+	return activites, nil
+}
+func UpdateActivite(a models.Activite) error {
+	_, err := Conn.Exec("UPDATE activite SET titre = ?, description = ?, date_activite = ?, lieu = ?, capacite_max = ?, prix = ?, type_activite = ? WHERE id_activite = ?", a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDActivite)
+	return err
+}
+func DeleteActivite(id string) error {
+	_, err := Conn.Exec("DELETE FROM activite WHERE id_activite = ?", id)
+	return err
+}
+func CreateReservation(r models.Reservation) error {
+	_, err := Conn.Exec("INSERT INTO reservation (id_reservation, id_user, id_activite) VALUES (?, ?, ?)", r.IDReservation, r.IDUser, r.IDActivite)
+	return err
+}
+func GetReservation(id string) (models.Reservation, error) {
+	var r models.Reservation
+	err := Conn.QueryRow("SELECT id_reservation, date_reservation, statut_paiement, id_user, id_activite FROM reservation WHERE id_reservation = ?", id).Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite)
+	return r, err
+}
+func UpdateReservation(r models.Reservation) error {
+	_, err := Conn.Exec("UPDATE reservation SET statut_paiement = ? WHERE id_reservation = ?", r.StatutPaiement, r.IDReservation)
+	return err
+}
+func DeleteReservation(id string) error {
+	_, err := Conn.Exec("DELETE FROM reservation WHERE id_reservation = ?", id)
+	return err
+}
+
+// --- FORUM ---
+func CreateForum(f models.Forum) error {
+	_, err := Conn.Exec("INSERT INTO forum (id_forum, titre, description) VALUES (?, ?, ?)", f.IDForum, f.Titre, f.Description)
+	return err
+}
+func GetForum(id string) (models.Forum, error) {
+	var f models.Forum
+	err := Conn.QueryRow("SELECT id_forum, titre, description FROM forum WHERE id_forum = ?", id).Scan(&f.IDForum, &f.Titre, &f.Description)
+	return f, err
+}
+func GetAllForums() ([]models.Forum, error) {
+	rows, err := Conn.Query("SELECT id_forum, titre, description FROM forum")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var forums []models.Forum
+	for rows.Next() {
+		var f models.Forum
+		rows.Scan(&f.IDForum, &f.Titre, &f.Description)
+		forums = append(forums, f)
+	}
+	return forums, nil
+}
+func UpdateForum(f models.Forum) error {
+	_, err := Conn.Exec("UPDATE forum SET titre = ?, description = ? WHERE id_forum = ?", f.Titre, f.Description, f.IDForum)
+	return err
+}
+func DeleteForum(id string) error {
+	_, err := Conn.Exec("DELETE FROM forum WHERE id_forum = ?", id)
+	return err
+}
+func CreateSujet(s models.SujetForum) error {
+	_, err := Conn.Exec("INSERT INTO sujet_forum (id_sujet, titre, id_user, id_forum) VALUES (?, ?, ?, ?)", s.IDSujet, s.Titre, s.IDUser, s.IDForum)
+	return err
+}
+func GetSujet(id string) (models.SujetForum, error) {
+	var s models.SujetForum
+	err := Conn.QueryRow("SELECT id_sujet, titre, date_creation, id_user, id_forum FROM sujet_forum WHERE id_sujet = ?", id).Scan(&s.IDSujet, &s.Titre, &s.DateCreation, &s.IDUser, &s.IDForum)
+	return s, err
+}
+func UpdateSujet(s models.SujetForum) error {
+	_, err := Conn.Exec("UPDATE sujet_forum SET titre = ? WHERE id_sujet = ?", s.Titre, s.IDSujet)
+	return err
+}
+func DeleteSujet(id string) error {
+	_, err := Conn.Exec("DELETE FROM sujet_forum WHERE id_sujet = ?", id)
+	return err
+}
+func CreateMessage(m models.MessageForum) error {
+	_, err := Conn.Exec("INSERT INTO message_forum (id_message, contenu, id_user, id_sujet) VALUES (?, ?, ?, ?)", m.IDMessage, m.Contenu, m.IDUser, m.IDSujet)
+	return err
+}
+func GetMessage(id string) (models.MessageForum, error) {
+	var m models.MessageForum
+	err := Conn.QueryRow("SELECT id_message, contenu, date_post, id_user, id_sujet FROM message_forum WHERE id_message = ?", id).Scan(&m.IDMessage, &m.Contenu, &m.DatePost, &m.IDUser, &m.IDSujet)
+	return m, err
+}
+func UpdateMessage(m models.MessageForum) error {
+	_, err := Conn.Exec("UPDATE message_forum SET contenu = ? WHERE id_message = ?", m.Contenu, m.IDMessage)
+	return err
+}
+func DeleteMessage(id string) error {
+	_, err := Conn.Exec("DELETE FROM message_forum WHERE id_message = ?", id)
+	return err
+}
+
+// --- ARTICLES ---
+func CreateArticle(ar models.Article) error {
+	_, err := Conn.Exec("INSERT INTO article (id_article, type_article, titre, contenu, id_salarie) VALUES (?, ?, ?, ?, ?)", ar.IDArticle, ar.TypeArticle, ar.Titre, ar.Contenu, ar.IDSalarie)
+	return err
+}
+func GetArticle(id string) (models.Article, error) {
+	var ar models.Article
+	err := Conn.QueryRow("SELECT id_article, type_article, titre, contenu, date_publi, id_salarie FROM article WHERE id_article = ?", id).Scan(&ar.IDArticle, &ar.TypeArticle, &ar.Titre, &ar.Contenu, &ar.DatePubli, &ar.IDSalarie)
+	return ar, err
+}
+func GetAllArticles() ([]models.Article, error) {
+	rows, err := Conn.Query("SELECT id_article, type_article, titre, contenu, date_publi, id_salarie FROM article")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var articles []models.Article
+	for rows.Next() {
+		var ar models.Article
+		rows.Scan(&ar.IDArticle, &ar.TypeArticle, &ar.Titre, &ar.Contenu, &ar.DatePubli, &ar.IDSalarie)
+		articles = append(articles, ar)
+	}
+	return articles, nil
+}
+func UpdateArticle(ar models.Article) error {
+	_, err := Conn.Exec("UPDATE article SET type_article = ?, titre = ?, contenu = ? WHERE id_article = ?", ar.TypeArticle, ar.Titre, ar.Contenu, ar.IDArticle)
+	return err
+}
+func DeleteArticle(id string) error {
+	_, err := Conn.Exec("DELETE FROM article WHERE id_article = ?", id)
+	return err
+}
+
+// --- ABONNEMENTS ---
+func GetAllTypeAbonnements() ([]models.TypeAbonnement, error) {
+	rows, err := Conn.Query("SELECT id_type_abo, libelle, prix, description FROM type_abonnement")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var types []models.TypeAbonnement
+	for rows.Next() {
+		var t models.TypeAbonnement
+		rows.Scan(&t.IDTypeAbo, &t.Libelle, &t.Prix, &t.Description)
+		types = append(types, t)
+	}
+	return types, nil
+}
+func CreateAbonnement(a models.Abonnement) error {
+	_, err := Conn.Exec("INSERT INTO abonnement (id_abo, date_debut, date_fin, id_user_pro, id_type_abo) VALUES (?, ?, ?, ?, ?)", a.IDAbo, a.DateDebut, a.DateFin, a.IDUserPro, a.IDTypeAbo)
+	return err
+}
+func GetAbonnement(id string) (models.Abonnement, error) {
+	var a models.Abonnement
+	err := Conn.QueryRow("SELECT id_abo, date_debut, date_fin, id_user_pro, id_type_abo FROM abonnement WHERE id_abo = ?", id).Scan(&a.IDAbo, &a.DateDebut, &a.DateFin, &a.IDUserPro, &a.IDTypeAbo)
+	return a, err
+}
+func UpdateAbonnement(a models.Abonnement) error {
+	_, err := Conn.Exec("UPDATE abonnement SET date_debut = ?, date_fin = ?, id_type_abo = ? WHERE id_abo = ?", a.DateDebut, a.DateFin, a.IDTypeAbo, a.IDAbo)
+	return err
+}
+func DeleteAbonnement(id string) error {
+	_, err := Conn.Exec("DELETE FROM abonnement WHERE id_abo = ?", id)
+	return err
+}
+
+// --- SESSIONS ---
+func CreateSession(idSession, token string, expiration string, idUser string) error {
+	_, err := Conn.Exec("INSERT INTO user_session (id_session, token, date_expiration, id_user) VALUES (?, ?, ?, ?)", idSession, token, expiration, idUser)
+	return err
+}
+func GetSessionByToken(token string) (models.UserSession, error) {
+	var s models.UserSession
+	err := Conn.QueryRow("SELECT id_session, token, date_creation, date_expiration, id_user FROM user_session WHERE token = ? AND date_expiration > CURRENT_TIMESTAMP", token).Scan(&s.IDSession, &s.Token, &s.DateCreation, &s.DateExpiration, &s.IDUser)
+	return s, err
+}
+func DeleteSession(token string) error {
+	_, err := Conn.Exec("DELETE FROM user_session WHERE token = ?", token)
+	return err
+}
