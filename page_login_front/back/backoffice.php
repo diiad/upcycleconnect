@@ -1,3 +1,6 @@
+<?php
+require_once 'variables.php';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -60,21 +63,21 @@
                         <i class='bx bx-user'></i>
                         <div class="stat-admin-contenu">
                             <h3>Utilisateurs</h3>
-                            <span class="stat-valeur">3,542</span>
+                            <span class="stat-valeur"><?= $nbUser?></span>
                         </div>
                     </div>
                     <div class="carte carte--admin-stat">
                         <i class='bx bx-briefcase-alt-2'></i>
                         <div class="stat-admin-contenu">
                             <h3>Pros actifs</h3>
-                            <span class="stat-valeur">342</span>
+                            <span class="stat-valeur"><?= $pro_count?></span>
                         </div>
                     </div>
                     <div class="carte carte--admin-stat">
                         <i class='bx bx-box'></i>
                         <div class="stat-admin-contenu">
                             <h3>Objets en ligne</h3>
-                            <span class="stat-valeur">1,280</span>
+                            <span class="stat-valeur"><?= $nbObjet ?></span>
                         </div>
                     </div>
                     <div class="carte carte--admin-stat">
@@ -138,34 +141,28 @@
                             <tr><th>Nom</th><th>Type</th><th>Date</th><th>Statut</th><th>Action</th></tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>Sophie Martin</td>
-                                <td>Particulier</td>
-                                <td>15/03/2026</td>
-                                <td><span class="badge-statut actif">Actif</span></td>
-                                <td><button class="bouton bouton--admin-action">Voir</button></td>
-                            </tr>
-                            <tr>
-                                <td>Atelier Bois & Co</td>
-                                <td>Professionnel</td>
-                                <td>14/03/2026</td>
-                                <td><span class="badge-statut premium">Premium</span></td>
-                                <td><button class="bouton bouton--admin-action">Voir</button></td>
-                            </tr>
-                            <tr>
-                                <td>Lucie Petit</td>
-                                <td>Salarié</td>
-                                <td>14/03/2026</td>
-                                <td><span class="badge-statut inactif">À former</span></td>
-                                <td><button class="bouton bouton--admin-action">Voir</button></td>
-                            </tr>
-                            <tr>
-                                <td>Thomas Leroy</td>
-                                <td>Particulier</td>
-                                <td>13/03/2026</td>
-                                <td><span class="badge-statut actif">Actif</span></td>
-                                <td><button class="bouton bouton--admin-action">Voir</button></td>
-                            </tr>
+                            <?php if (!empty($derniers_inscrits)): ?>
+                                <?php foreach ($derniers_inscrits as $user): ?>
+                                    <tr>
+                                        <td><?= htmlspecialchars((strtoupper($user['nom']) ?? '') . ' ' . ($user['prenom'] ?? '')) ?: 'N/A' ?></td>
+                                        <td><?= htmlspecialchars($user['role'] ?? 'N/A') ?></td>
+                                        <td><?= isset($user['date_inscription']) ? date('d/m/Y', strtotime($user['date_inscription'])) : 'N/A' ?></td>
+                                        <td>
+                                            <?php
+                                            $statut = $user['statut'] ?? 1;
+                                            $classe = $statut == 1 ? 'actif' : 'inactif';
+                                            $texte = $statut == 1 ? 'Actif' : 'Désactivé';
+                                            ?>
+                                            <span class="badge-statut <?= $classe ?>"><?= $texte ?></span>
+                                        </td>
+                                        <td><button class="bouton bouton--admin-action">Voir</button></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="5" style="text-align: center;">Aucun utilisateur inscrit</td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </section>

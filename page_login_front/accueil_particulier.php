@@ -1,3 +1,7 @@
+<?php
+session_start();
+require_once 'traitements/session_info.php';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,42 +12,16 @@
     <title>Accueil Particulier - UpcycleConnect</title>
 </head>
 <body>
-    <header class="en-tete">
-        <nav class="nav bd-grid">
-            <div>
-                <a href="accueil_particulier.html" class="nav__logo">
-                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
-                </a>
-            </div>
-
-            <div class="nav__menu" id="nav-menu">
-                <ul class="nav__liste">
-                    <li class="nav__item"><a href="accueil_particulier.html" class="nav__lien actif">Accueil</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Annonces</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Événements</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Conseils</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Formations</a></li>
-                    <li class="nav__item nav__utilisateur">
-                        <span class="nav__nom">Thomas Martin</span>
-                        <img src="assets/img/avatar-particulier.jpg" alt="Profil" class="nav__avatar" onerror="this.src='assets/img/user-default.png'">
-                    </li>
-                </ul>
-            </div>
-
-            <div class="nav__toggle" id="nav-toggle">
-                <i class='bx bx-menu'></i>
-            </div>
-        </nav>
-    </header>
+<?php require_once 'includes/particulier_header.php'; ?>
 
     <main class="principal">
         <div class="accueil__bienvenue carte">
             <div class="accueil__bienvenue-texte">
-                <h1 class="accueil__titre">Salut Thomas !</h1>
+                <h1 class="accueil__titre">Salut <?= htmlspecialchars($user['prenom'])?> !</h1>
                 <p class="accueil__score">
-                    <i class='bx bx-leaf'></i> Ton score Upcycling : <strong>245 kg</strong> de déchets évités cette année
+                    <i class='bx bx-leaf'></i> Ton score Upcycling : <strong><?= $user['upcycling_score'] ?> kg</strong> de déchets évités cette année
                 </p>
-                <p class="accueil__sous-score">Économie de CO₂ : <strong>98 kg</strong> 🌱</p>
+                <p class="accueil__sous-score">Économie de CO₂ : <strong><?= 'XXX' ?> kg</strong> 🌱</p>
             </div>
             <div class="accueil__badge-vert">
                 <i class='bx bx-recycle accueil__icone-score'></i>
@@ -205,9 +183,19 @@
             <div class="pied-page__liens">
                 <h4>Liens rapides</h4>
                 <ul>
-                    <li><a href="#">À propos</a></li>
+                    <li><a href="#">Annonces</a></li>
+                    <li><a href="#">Événements</a></li>
+                    <li><a href="#">Conseils</a></li>
+                    <li><a href="#">Formations</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="#">Qui sommes-nous</a></li>
                     <li><a href="#">Contact</a></li>
                     <li><a href="#">Mentions légales</a></li>
+                    <li><a href="#">CGU</a></li>
                 </ul>
             </div>
             <div class="pied-page__social">
@@ -216,6 +204,7 @@
                     <a href="#"><i class='bx bxl-facebook'></i></a>
                     <a href="#"><i class='bx bxl-instagram'></i></a>
                     <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
                 </div>
             </div>
         </div>
