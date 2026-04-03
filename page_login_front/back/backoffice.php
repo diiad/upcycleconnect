@@ -1,5 +1,8 @@
+
 <?php
+session_start();
 require_once 'variables.php';
+require_once '../traitements/session_info.php';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -11,34 +14,7 @@ require_once 'variables.php';
     <title>Administration - UpcycleConnect</title>
 </head>
 <body>
-    <header class="en-tete admin-header">
-        <nav class="nav bd-grid">
-            <div>
-                <a href="index.html" class="nav__logo">
-                    <img src="assets/img/téléchargement (1).jpg" alt="UpcycleConnect Admin" class="nav__logo-img">
-                </a>
-            </div>
-
-            <div class="nav__menu" id="nav-menu">
-                <ul class="nav__liste">
-                    <li class="nav__item"><a href="index.html" class="nav__lien actif">Dashboard</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Utilisateurs</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Annonces</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Événements</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Finances</a></li>
-                    <li class="nav__item"><a href="#" class="nav__lien">Conteneurs</a></li>
-                    <li class="nav__item nav__utilisateur">
-                        <span class="nav__nom">Admin DSI</span>
-                        <img src="assets/img/téléchargement (1).jpg" alt="Admin" class="nav__avatar" onerror="this.src='assets/img/téléchargement (1).jpg'">
-                    </li>
-                </ul>
-            </div>
-
-            <div class="nav__toggle" id="nav-toggle">
-                <i class='bx bx-menu'></i>
-            </div>
-        </nav>
-    </header>
+    <?php require_once 'includes/header.php'; ?>
 
     <main class="principal">
         <div class="admin-dashboard">
@@ -197,32 +173,7 @@ require_once 'variables.php';
         </div>
     </main>
 
-    <footer class="pied-page">
-        <div class="pied-page__contenu bd-grid">
-            <div class="pied-page__apropos">
-                <img src="assets/img/téléchargement (1).jpg" alt="UpcycleConnect" class="pied-page__logo">
-                <p>Console d'administration</p>
-            </div>
-            <div class="pied-page__liens">
-                <h4>Outils</h4>
-                <ul>
-                    <li><a href="#">Journal d'audit</a></li>
-                    <li><a href="#">Sauvegardes</a></li>
-                    <li><a href="#">API</a></li>
-                </ul>
-            </div>
-            <div class="pied-page__social">
-                <h4>Support</h4>
-                <div>
-                    <a href="#"><i class='bx bx-support'></i></a>
-                    <a href="#"><i class='bx bxl-slack'></i></a>
-                </div>
-            </div>
-        </div>
-        <div class="pied-page__copyright">
-            <p>© 2025 UpcycleConnect - Accès restreint</p>
-        </div>
-    </footer>
+    <?php require_once 'includes/footer.php'; ?>
 
     <script src="assets/js/main.js"></script>
 </body>

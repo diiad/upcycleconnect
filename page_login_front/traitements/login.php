@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'particulier' => 'accueil_particulier.php',
             'pro'         => 'accueil_professionnel.php',
             'salarie'     => 'accueil_salarie.php',
+            'admin'       => 'back/backoffice.php'
         ];
 
         header('Location: ' . ($redirections[$role] ?? 'accueil_particulier.php'));
