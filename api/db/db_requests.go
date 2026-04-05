@@ -91,6 +91,34 @@ func DeleteDepot(id string) error {
 	_, err := Conn.Exec("DELETE FROM depot WHERE id_depot = ?", id)
 	return err
 }
+func GetAllDepots() ([]models.Depot, error) {
+	rows, err := Conn.Query("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box FROM depot")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var depots []models.Depot
+	for rows.Next() {
+		var d models.Depot
+		rows.Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox)
+		depots = append(depots, d)
+	}
+	return depots, nil
+}
+func GetDepotsByBox(idBox string) ([]models.Depot, error) {
+	rows, err := Conn.Query("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box FROM depot WHERE id_box = ?", idBox)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var depots []models.Depot
+	for rows.Next() {
+		var d models.Depot
+		rows.Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox)
+		depots = append(depots, d)
+	}
+	return depots, nil
+}
 
 // --- OBJETS & TRANSACTIONS ---
 func CreateObjet(o models.Objet) error {
