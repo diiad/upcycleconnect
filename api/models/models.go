@@ -37,6 +37,7 @@ type Depot struct {
 	DateDepot        *time.Time `json:"date_depot"`
 	DateRecuperation *time.Time `json:"date_recuperation"`
 	IDBox            string     `json:"id_box"`
+	IDObjet          string     `json:"id_objet"`
 }
 
 type Activite struct {

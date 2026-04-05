@@ -75,16 +75,16 @@ func DeleteConteneur(id string) error {
 	return err
 }
 func CreateDepot(d models.Depot) error {
-	_, err := Conn.Exec("INSERT INTO depot (id_depot, code_barre_unique, id_box) VALUES (?, ?, ?)", d.IDDepot, d.CodeBarreUnique, d.IDBox)
+	_, err := Conn.Exec("INSERT INTO depot (id_depot, code_barre_unique, id_box, id_objet) VALUES (?, ?, ?, ?)", d.IDDepot, d.CodeBarreUnique, d.IDBox, d.IDObjet)
 	return err
 }
 func GetDepot(id string) (models.Depot, error) {
 	var d models.Depot
-	err := Conn.QueryRow("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box FROM depot WHERE id_depot = ?", id).Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox)
+	err := Conn.QueryRow("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box, id_objet FROM depot WHERE id_depot = ?", id).Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox, &d.IDObjet)
 	return d, err
 }
 func UpdateDepot(d models.Depot) error {
-	_, err := Conn.Exec("UPDATE depot SET code_barre_unique = ?, date_depot = ?, date_recuperation = ?, id_box = ? WHERE id_depot = ?", d.CodeBarreUnique, d.DateDepot, d.DateRecuperation, d.IDBox, d.IDDepot)
+	_, err := Conn.Exec("UPDATE depot SET code_barre_unique = ?, date_depot = ?, date_recuperation = ?, id_box = ?, id_objet = ? WHERE id_depot = ?", d.CodeBarreUnique, d.DateDepot, d.DateRecuperation, d.IDBox, d.IDObjet, d.IDDepot)
 	return err
 }
 func DeleteDepot(id string) error {
@@ -92,7 +92,7 @@ func DeleteDepot(id string) error {
 	return err
 }
 func GetAllDepots() ([]models.Depot, error) {
-	rows, err := Conn.Query("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box FROM depot")
+	rows, err := Conn.Query("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box, id_objet FROM depot")
 	if err != nil {
 		return nil, err
 	}
@@ -100,13 +100,13 @@ func GetAllDepots() ([]models.Depot, error) {
 	var depots []models.Depot
 	for rows.Next() {
 		var d models.Depot
-		rows.Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox)
+		rows.Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox, &d.IDObjet)
 		depots = append(depots, d)
 	}
 	return depots, nil
 }
 func GetDepotsByBox(idBox string) ([]models.Depot, error) {
-	rows, err := Conn.Query("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box FROM depot WHERE id_box = ?", idBox)
+	rows, err := Conn.Query("SELECT id_depot, code_barre_unique, date_depot, date_recuperation, id_box, id_objet FROM depot WHERE id_box = ?", idBox)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +114,7 @@ func GetDepotsByBox(idBox string) ([]models.Depot, error) {
 	var depots []models.Depot
 	for rows.Next() {
 		var d models.Depot
-		rows.Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox)
+		rows.Scan(&d.IDDepot, &d.CodeBarreUnique, &d.DateDepot, &d.DateRecuperation, &d.IDBox, &d.IDObjet)
 		depots = append(depots, d)
 	}
 	return depots, nil

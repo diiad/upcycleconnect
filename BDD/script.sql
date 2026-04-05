@@ -65,7 +65,9 @@ CREATE TABLE depot (
     date_depot        TIMESTAMP    NULL,
     date_recuperation TIMESTAMP    NULL,
     id_box            CHAR(36)     NOT NULL,
-    FOREIGN KEY (id_box) REFERENCES conteneur(id_box) ON DELETE CASCADE,
+    id_objet          CHAR(36)     NOT NULL,
+    FOREIGN KEY (id_box)    REFERENCES conteneur(id_box) ON DELETE CASCADE,
+    FOREIGN KEY (id_objet)  REFERENCES objet(id_objet)   ON DELETE CASCADE,
     CHECK (date_recuperation IS NULL OR date_depot IS NULL OR date_recuperation >= date_depot)
 );
 
