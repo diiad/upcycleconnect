@@ -184,11 +184,22 @@ func CreateDepot(w http.ResponseWriter, r *http.Request) {
 	var d models.Depot
 	decodeJSON(r, &d)
 	d.IDDepot = uuid.New().String()
+	if d.CodeBarreUnique == "" {
+		d.CodeBarreUnique = "UCB-" + time.Now().Format("20060102") + "-" + strings.ToUpper(uuid.New().String()[:8])
+	}
 	if err := db.CreateDepot(d); err != nil {
 		http.Error(w, "Erreur lors du dépôt", 500)
 		return
 	}
 	respondJSON(w, 201, d)
+}
+func GetAllDepots(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetAllDepots()
+	respondJSON(w, 200, data)
+}
+func GetDepotsByBox(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetDepotsByBox(r.PathValue("id"))
+	respondJSON(w, 200, data)
 }
 func GetDepot(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetDepot(r.PathValue("id"))
