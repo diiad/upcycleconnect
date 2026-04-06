@@ -11,6 +11,7 @@ type User struct {
 	DateInscription time.Time `json:"date_inscription"`
 	UpcyclingScore  int       `json:"upcycling_score"`
 	Role            string    `json:"role"`
+	Statut          int       `json:"statut"`
 }
 
 type Conteneur struct {

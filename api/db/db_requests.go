@@ -6,21 +6,21 @@ import (
 
 // --- UTILISATEURS ---
 func CreateUser(u models.User) error {
-	_, err := Conn.Exec("INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role) VALUES (?, ?, ?, ?, ?, ?)", u.IDUser, u.Nom, u.Prenom, u.Email, u.MDP, u.Role)
+	_, err := Conn.Exec("INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role, statut) VALUES (?, ?, ?, ?, ?, ?, ?)", u.IDUser, u.Nom, u.Prenom, u.Email, u.MDP, u.Role, 1)
 	return err
 }
 func GetUser(id string) (models.User, error) {
 	var u models.User
-	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role)
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
 	return u, err
 }
 func GetUserByEmail(email string) (models.User, error) {
 	var u models.User
-	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role)
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
 	return u, err
 }
 func GetAllUsers() ([]models.User, error) {
-	rows, err := Conn.Query("SELECT id_user, nom, prenom, email, date_inscription, upcycling_score, role FROM utilisateur")
+	rows, err := Conn.Query("SELECT id_user, nom, prenom, email, date_inscription, upcycling_score, role, statut FROM utilisateur")
 	if err != nil {
 		return nil, err
 	}
@@ -28,13 +28,13 @@ func GetAllUsers() ([]models.User, error) {
 	var users []models.User
 	for rows.Next() {
 		var u models.User
-		rows.Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.DateInscription, &u.UpcyclingScore, &u.Role)
+		rows.Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
 		users = append(users, u)
 	}
 	return users, nil
 }
 func UpdateUser(u models.User) error {
-	_, err := Conn.Exec("UPDATE utilisateur SET nom = ?, prenom = ?, email = ?, role = ?, mdp = ? WHERE id_user = ?", u.Nom, u.Prenom, u.Email, u.Role, u.MDP, u.IDUser)
+	_, err := Conn.Exec("UPDATE utilisateur SET nom = ?, prenom = ?, email = ?, role = ?, statut = ?, mdp = ? WHERE id_user = ?", u.Nom, u.Prenom, u.Email, u.Role, u.Statut, u.MDP, u.IDUser)
 	return err
 }
 func DeleteUser(id string) error {
