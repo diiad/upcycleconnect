@@ -19,7 +19,7 @@ func main() {
 	defer db.Conn.Close()
 
 	// --- Routes publiques (sans token) ---
-	http.HandleFunc("GET /login", app.Login)
+	http.HandleFunc("POST /login", app.Login)
 	http.HandleFunc("POST /users", app.CreateUser) // inscription publique
 
 	// --- Routes protégées (token requis) ---
