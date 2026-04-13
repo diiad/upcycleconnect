@@ -1,7 +1,7 @@
 <?php
 require_once 'Http.php';
 
-$response = Http::get("http://localhost:8080/users");
+$response = Http::get("http://localhost:8080/users", [], $_SESSION['token'] ?? null);
 $users = $response['data']; //liste d'users
 
 
@@ -20,7 +20,7 @@ if (is_array($users)) {
     }
 }
 
-$response = Http::get("http://localhost:8080/objets");
+$response = Http::get("http://localhost:8080/objets", [], $_SESSION['token'] ?? null);
 $objets = $response['data'];
 
 $nbObjet = 0;  //----> nb d'objet
@@ -39,4 +39,42 @@ if (is_array($users)) {
     });
 
     $derniers_inscrits = array_slice($users, 0, 5);
+}
+
+// --- Objets en attente de validation (tri par titre croissant) ---
+$objets_en_attente = [];
+if (is_array($objets)) {
+    foreach ($objets as $o) {
+        if (($o['statut_validation'] ?? '') === 'en_attente') {
+            $objets_en_attente[] = $o;
+        }
+    }
+    usort($objets_en_attente, fn($a, $b) => strcasecmp($a['titre'] ?? '', $b['titre'] ?? ''));
+}
+
+// Map des utilisateurs par ID pour afficher le nom du déposant
+$users_map = [];
+if (is_array($users)) {
+    foreach ($users as $u) {
+        $users_map[$u['id_user'] ?? ''] = $u;
+    }
+}
+
+// --- Conteneurs ---
+$response_cont = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
+$conteneurs = is_array($response_cont['data']) ? $response_cont['data'] : [];
+
+// --- Dépôts actifs par conteneur (date_recuperation vide = objet encore en box) ---
+$response_dep = Http::get("http://localhost:8080/depots", [], $_SESSION['token'] ?? null);
+$tous_depots = is_array($response_dep['data']) ? $response_dep['data'] : [];
+
+$depots_par_conteneur = [];
+foreach ($conteneurs as $c) {
+    $depots_par_conteneur[$c['id_box']] = 0;
+}
+foreach ($tous_depots as $dep) {
+    $id_box = $dep['id_box'] ?? '';
+    if (array_key_exists($id_box, $depots_par_conteneur) && empty($dep['date_recuperation'])) {
+        $depots_par_conteneur[$id_box]++;
+    }
 }

@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email'] ?? '';
     $mdp   = $_POST['mdp']   ?? '';
 
-    $response = Http::request('http://localhost:8080/login', 'GET', [
+    $response = Http::post('http://localhost:8080/login', [
         'email' => $email,
         'mdp'   => $mdp
     ]);

@@ -1,5 +1,21 @@
 <?php
 require_once 'traitements/login.php';
+
+#if( isset($_SESSION['token']) || isset($_SESSION['id_user'])){
+ #   require_once 'traitements/session_info.php';
+ #   if ($user['role'] == 'admin') {
+ #       header('Location: back/backoffice.php');
+ #       exit;
+  #  }
+  #  if ($user['role'] == 'pro') {
+  #      header('Location: accueil_professionnel.php');
+  #      exit;
+  #  }
+   # if ($user['role'] == 'salarie') {
+   #     header('Location: accueil_salarie.php');
+    #    exit;
+   # }
+#}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -29,6 +45,9 @@ require_once 'traitements/login.php';
                     </div>
                     <input type="hidden" id="type-utilisateur" value="particulier">
 
+                    <?php if (isset($_GET['succes']) && $_GET['succes'] === 'inscrit'): ?>
+                        <p class="connexion__succes">Compte créé avec succès ! Vous pouvez vous connecter.</p>
+                    <?php endif; ?>
                     <?php if ($erreur): ?>
                         <p class="connexion__erreur"><?= htmlspecialchars($erreur) ?></p>
                     <?php endif; ?>
@@ -53,29 +72,45 @@ require_once 'traitements/login.php';
                     </div>
                 </form>
 
-                <form action="" class="connexion__creation cache" id="creation-form">
+                <form action="traitements/inscription.php" method="POST" class="connexion__creation cache" id="creation-form">
                     <h1 class="connexion__titre">Créer un compte</h1>
 
                     <div class="connexion__onglets">
                          <span class="connexion__onglet actif" data-type="particulier">PARTICULIER</span>
                          <span class="connexion__onglet" data-type="pro">PROFESSIONNEL</span>
-                         <span class="connexion__onglet" data-type="salarie">SALARIÉ</span>
                     </div>
-                     <input type="hidden" id="type-inscription" value="particulier">
+                    <input type="hidden" id="type-inscription" name="role" value="particulier">
+
+                    <?php
+                    $erreur_inscription = $_GET['erreur_inscription'] ?? null;
+                    $messages_erreur = [
+                        'champs' => 'Veuillez remplir tous les champs.',
+                        'email'  => 'Adresse email invalide.',
+                        'mdp'    => 'Le mot de passe doit faire au moins 6 caractères.',
+                        'api'    => 'Cette adresse email est déjà utilisée ou une erreur est survenue.',
+                    ];
+                    if ($erreur_inscription && isset($messages_erreur[$erreur_inscription])): ?>
+                        <p class="connexion__erreur"><?= $messages_erreur[$erreur_inscription] ?></p>
+                    <?php endif; ?>
 
                     <div class="connexion__zone">
                         <i class='bx bx-user connexion__icone'></i>
-                        <input type="text" placeholder="Nom complet" class="connexion__champ">
+                        <input type="text" name="nom" placeholder="Nom" class="connexion__champ" required>
+                    </div>
+
+                    <div class="connexion__zone">
+                        <i class='bx bx-user connexion__icone'></i>
+                        <input type="text" name="prenom" placeholder="Prénom" class="connexion__champ" required>
                     </div>
 
                     <div class="connexion__zone">
                         <i class='bx bx-envelope connexion__icone'></i>
-                        <input type="email" placeholder="Email" class="connexion__champ">
+                        <input type="email" name="email" placeholder="Email" class="connexion__champ" required>
                     </div>
 
                     <div class="connexion__zone">
                         <i class='bx bx-lock-alt connexion__icone'></i>
-                        <input type="password" placeholder="Mot de passe" class="connexion__champ">
+                        <input type="password" name="mdp" placeholder="Mot de passe (6 caractères min.)" class="connexion__champ" required>
                     </div>
 
                     <button type="submit" class="connexion__bouton">S'INSCRIRE</button>

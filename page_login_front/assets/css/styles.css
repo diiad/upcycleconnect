@@ -32,6 +32,10 @@
   box-sizing: border-box;
 }
 
+html {
+  height: 100%;
+}
+
 body{
   margin: 0;
   padding: 0;
@@ -39,6 +43,13 @@ body{
   font-size: var(--taille-texte);
   color: var(--texte-sombre);
   background-color: var(--fond-clair);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+body > .principal {
+  flex: 1;
 }
 
 h1{
@@ -240,6 +251,26 @@ img{
     text-decoration: underline;
 }
 
+.connexion__erreur {
+    color: #c62828;
+    background: #fdecea;
+    border-radius: 6px;
+    padding: .6rem 1rem;
+    font-size: .875rem;
+    font-weight: 500;
+    margin-bottom: .5rem;
+}
+
+.connexion__succes {
+    color: #2e7d32;
+    background: #e8f5e9;
+    border-radius: 6px;
+    padding: .6rem 1rem;
+    font-size: .875rem;
+    font-weight: 500;
+    margin-bottom: .5rem;
+}
+
 .visible{
   display: block;
 }
@@ -436,6 +467,8 @@ img{
 }
 
 .carte {
+    margin-top : 1.25rem;
+    margin-bottom: 1.25rem;
   background-color: var(--fond-blanc);
   border-radius: 1rem;
   padding: 1.5rem;
