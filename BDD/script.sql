@@ -1,7 +1,6 @@
--- ==============================================
---  UpcycleConnect — Script BDD complet
+
 --  Mot de passe admin : Admin1234!
--- ==============================================
+
 
 SET FOREIGN_KEY_CHECKS = 0;
 
