@@ -568,11 +568,44 @@ func DeleteArticle(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ABONNEMENTS ---
+// --- TYPE ABONNEMENTS (CRUD) ---
 func GetAllTypeAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTypeAbonnements()
 	respondJSON(w, 200, data)
 }
+func CreateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
+	var t models.TypeAbonnement
+	decodeJSON(r, &t)
+	t.IDTypeAbo = uuid.New().String()
+	if err := db.CreateTypeAbonnement(t); err != nil {
+		http.Error(w, "Erreur lors de la création", 500)
+		return
+	}
+	respondJSON(w, 201, t)
+}
+func UpdateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
+	t, err := db.GetTypeAbonnement(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Type d'abonnement introuvable", 404)
+		return
+	}
+	decodeJSON(r, &t)
+	t.IDTypeAbo = r.PathValue("id")
+	if err := db.UpdateTypeAbonnement(t); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, t)
+}
+func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteTypeAbonnement(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+// --- ABONNEMENTS ---
 func CreateAbonnement(w http.ResponseWriter, r *http.Request) {
 	var abonnement models.Abonnement
 	decodeJSON(r, &abonnement)

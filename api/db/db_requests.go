@@ -339,6 +339,25 @@ func DeleteArticle(id string) error {
 	return err
 }
 
+// --- TYPE ABONNEMENTS (CRUD) ---
+func CreateTypeAbonnement(t models.TypeAbonnement) error {
+	_, err := Conn.Exec("INSERT INTO type_abonnement (id_type_abo, libelle, prix, description) VALUES (?, ?, ?, ?)", t.IDTypeAbo, t.Libelle, t.Prix, t.Description)
+	return err
+}
+func GetTypeAbonnement(id string) (models.TypeAbonnement, error) {
+	var t models.TypeAbonnement
+	err := Conn.QueryRow("SELECT id_type_abo, libelle, prix, description FROM type_abonnement WHERE id_type_abo = ?", id).Scan(&t.IDTypeAbo, &t.Libelle, &t.Prix, &t.Description)
+	return t, err
+}
+func UpdateTypeAbonnement(t models.TypeAbonnement) error {
+	_, err := Conn.Exec("UPDATE type_abonnement SET libelle = ?, prix = ?, description = ? WHERE id_type_abo = ?", t.Libelle, t.Prix, t.Description, t.IDTypeAbo)
+	return err
+}
+func DeleteTypeAbonnement(id string) error {
+	_, err := Conn.Exec("DELETE FROM type_abonnement WHERE id_type_abo = ?", id)
+	return err
+}
+
 // --- ABONNEMENTS ---
 func GetAllTypeAbonnements() ([]models.TypeAbonnement, error) {
 	rows, err := Conn.Query("SELECT id_type_abo, libelle, prix, description FROM type_abonnement")

@@ -103,6 +103,9 @@ func main() {
 
 	// Abonnements
 	http.Handle("GET /type-abonnements", protected(app.GetAllTypeAbonnements))
+	http.Handle("POST /type-abonnements", protected(app.CreateTypeAbonnement))
+	http.Handle("PUT /type-abonnements/{id}", protected(app.UpdateTypeAbonnement))
+	http.Handle("DELETE /type-abonnements/{id}", protected(app.DeleteTypeAbonnement))
 	http.Handle("POST /abonnements", protected(app.CreateAbonnement))
 	http.Handle("GET /abonnements/{id}", protected(app.GetAbonnement))
 	http.Handle("PUT /abonnements/{id}", protected(app.UpdateAbonnement))

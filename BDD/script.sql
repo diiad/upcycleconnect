@@ -218,6 +218,14 @@ INSERT INTO type_abonnement (id_type_abo, libelle, prix, description) VALUES
     ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel'),
     ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel');
 
+-- Conteneurs de dépôt (box)
+INSERT INTO conteneur (id_box, localisation, etat) VALUES
+    ('box-0001-0000-0000-000000000001', 'Paris 10ème - 174 rue La Fayette',      'libre'),
+    ('box-0002-0000-0000-000000000002', 'Paris 11ème - 23 rue de la Roquette',   'libre'),
+    ('box-0003-0000-0000-000000000003', 'Paris 13ème - 45 avenue d''Italie',     'libre'),
+    ('box-0004-0000-0000-000000000004', 'Montreuil - 12 rue de Paris',           'libre'),
+    ('box-0005-0000-0000-000000000005', 'Paris 16ème - 8 rue de Passy',          'libre');
+
 -- Forums par défaut
 INSERT INTO forum (id_forum, titre, description) VALUES
     ('forum-001-0000-0000-000000000001', 'Conseils upcycling',     'Partage de conseils et bonnes pratiques'),
