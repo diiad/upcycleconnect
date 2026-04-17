@@ -606,6 +606,10 @@ func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 }
 
 // --- ABONNEMENTS ---
+func GetAllAbonnements(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetAllAbonnements()
+	respondJSON(w, 200, data)
+}
 func CreateAbonnement(w http.ResponseWriter, r *http.Request) {
 	var abonnement models.Abonnement
 	decodeJSON(r, &abonnement)

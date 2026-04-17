@@ -373,6 +373,20 @@ func GetAllTypeAbonnements() ([]models.TypeAbonnement, error) {
 	}
 	return types, nil
 }
+func GetAllAbonnements() ([]models.Abonnement, error) {
+	rows, err := Conn.Query("SELECT id_abo, date_debut, date_fin, id_user_pro, id_type_abo FROM abonnement")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.Abonnement
+	for rows.Next() {
+		var a models.Abonnement
+		rows.Scan(&a.IDAbo, &a.DateDebut, &a.DateFin, &a.IDUserPro, &a.IDTypeAbo)
+		list = append(list, a)
+	}
+	return list, nil
+}
 func CreateAbonnement(a models.Abonnement) error {
 	_, err := Conn.Exec("INSERT INTO abonnement (id_abo, date_debut, date_fin, id_user_pro, id_type_abo) VALUES (?, ?, ?, ?, ?)", a.IDAbo, a.DateDebut, a.DateFin, a.IDUserPro, a.IDTypeAbo)
 	return err
