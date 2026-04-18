@@ -440,6 +440,36 @@ func DeleteAbonnement(id string) error {
 	return err
 }
 
+// --- RECUPERATIONS EN ATTENTE ---
+func CreateRecuperationPending(r models.RecuperationEnAttente) error {
+	_, err := Conn.Exec(
+		"INSERT INTO recuperation_en_attente (id_recup, id_depot, id_user_pro, titre, code, id_box) VALUES (?, ?, ?, ?, ?, ?)",
+		r.IDRecup, r.IDDepot, r.IDUserPro, r.Titre, r.Code, r.IDBox,
+	)
+	return err
+}
+func GetRecuperationsByUser(idUser string) ([]models.RecuperationEnAttente, error) {
+	rows, err := Conn.Query(
+		"SELECT id_recup, id_depot, id_user_pro, titre, code, id_box, date_reclamation FROM recuperation_en_attente WHERE id_user_pro = ? ORDER BY date_reclamation DESC",
+		idUser,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.RecuperationEnAttente
+	for rows.Next() {
+		var rec models.RecuperationEnAttente
+		rows.Scan(&rec.IDRecup, &rec.IDDepot, &rec.IDUserPro, &rec.Titre, &rec.Code, &rec.IDBox, &rec.DateReclamation)
+		list = append(list, rec)
+	}
+	return list, nil
+}
+func DeleteRecuperationPending(idRecup string) error {
+	_, err := Conn.Exec("DELETE FROM recuperation_en_attente WHERE id_recup = ?", idRecup)
+	return err
+}
+
 // --- SESSIONS ---
 func CreateSession(idSession, token string, expiration string, idUser string) error {
 	_, err := Conn.Exec("INSERT INTO user_session (id_session, token, date_expiration, id_user) VALUES (?, ?, ?, ?)", idSession, token, expiration, idUser)
