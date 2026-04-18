@@ -661,3 +661,38 @@ func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
+// --- RECUPERATIONS EN ATTENTE ---
+func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
+	var rec models.RecuperationEnAttente
+	if err := decodeJSON(r, &rec); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	rec.IDRecup = uuid.New().String()
+	if err := db.CreateRecuperationPending(rec); err != nil {
+		http.Error(w, "Erreur lors de la création de la récupération en attente", 500)
+		return
+	}
+	respondJSON(w, 201, rec)
+}
+
+func GetRecuperationsByUser(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetRecuperationsByUser(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.RecuperationEnAttente{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteRecuperationPending(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}

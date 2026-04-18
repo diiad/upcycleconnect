@@ -103,6 +103,11 @@ func main() {
 	http.Handle("PUT /articles/{id}", protected(app.UpdateArticle))
 	http.Handle("DELETE /articles/{id}", protected(app.DeleteArticle))
 
+	// Récupérations en attente
+	http.Handle("POST /recuperations-pending", protected(app.CreateRecuperationPending))
+	http.Handle("GET /recuperations-pending/user/{id}", protected(app.GetRecuperationsByUser))
+	http.Handle("DELETE /recuperations-pending/{id}", protected(app.DeleteRecuperationPending))
+
 	// Abonnements
 	http.Handle("GET /type-abonnements", protected(app.GetAllTypeAbonnements))
 	http.Handle("POST /type-abonnements", protected(app.CreateTypeAbonnement))

@@ -141,3 +141,13 @@ type UserSession struct {
 	DateExpiration time.Time `json:"date_expiration"`
 	IDUser         string    `json:"id_user"`
 }
+
+type RecuperationEnAttente struct {
+	IDRecup         string    `json:"id_recup"`
+	IDDepot         string    `json:"id_depot"`
+	IDUserPro       string    `json:"id_user_pro"`
+	Titre           string    `json:"titre"`
+	Code            string    `json:"code"`
+	IDBox           string    `json:"id_box"`
+	DateReclamation time.Time `json:"date_reclamation"`
+}
