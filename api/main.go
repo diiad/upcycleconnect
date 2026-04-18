@@ -54,6 +54,7 @@ func main() {
 	http.Handle("PUT /objets/{id}", protected(app.UpdateObjet))
 	http.Handle("DELETE /objets/{id}", protected(app.DeleteObjet))
 
+	http.Handle("GET /transactions", protected(app.GetAllTransactions))
 	http.Handle("POST /transactions", protected(app.CreateTransaction))
 	http.Handle("GET /transactions/{id}", protected(app.GetTransaction))
 	http.Handle("PUT /transactions/{id}", protected(app.UpdateTransaction))

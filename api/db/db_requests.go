@@ -152,6 +152,20 @@ func DeleteObjet(id string) error {
 	_, err := Conn.Exec("DELETE FROM objet WHERE id_objet = ?", id)
 	return err
 }
+func GetAllTransactions() ([]models.Transaction, error) {
+	rows, err := Conn.Query("SELECT id_transaction, date_transaction, montant, commission, id_objet, id_acheteur FROM `transaction` ORDER BY date_transaction DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.Transaction
+	for rows.Next() {
+		var t models.Transaction
+		rows.Scan(&t.IDTransaction, &t.DateTransaction, &t.Montant, &t.Commission, &t.IDObjet, &t.IDAcheteur)
+		list = append(list, t)
+	}
+	return list, nil
+}
 func CreateTransaction(t models.Transaction) error {
 	_, err := Conn.Exec("INSERT INTO `transaction` (id_transaction, montant, commission, id_objet, id_acheteur) VALUES (?, ?, ?, ?, ?)", t.IDTransaction, t.Montant, t.Commission, t.IDObjet, t.IDAcheteur)
 	return err

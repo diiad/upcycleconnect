@@ -267,6 +267,10 @@ func DeleteObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+func GetAllTransactions(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetAllTransactions()
+	respondJSON(w, 200, data)
+}
 func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	var t models.Transaction
 	decodeJSON(r, &t)
