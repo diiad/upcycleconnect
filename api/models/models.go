@@ -61,6 +61,16 @@ type Reservation struct {
 	IDActivite      string    `json:"id_activite"`
 }
 
+type ReservationDetail struct {
+	IDReservation   string    `json:"id_reservation"`
+	DateReservation time.Time `json:"date_reservation"`
+	StatutPaiement  string    `json:"statut_paiement"`
+	IDUser          string    `json:"id_user"`
+	Nom             string    `json:"nom"`
+	Prenom          string    `json:"prenom"`
+	Email           string    `json:"email"`
+}
+
 type TypeAbonnement struct {
 	IDTypeAbo   string  `json:"id_type_abo"`
 	Libelle     string  `json:"libelle"`

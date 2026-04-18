@@ -252,6 +252,27 @@ func DeleteReservation(id string) error {
 	_, err := Conn.Exec("DELETE FROM reservation WHERE id_reservation = ?", id)
 	return err
 }
+func GetReservationsByActivite(idActivite string) ([]models.ReservationDetail, error) {
+	rows, err := Conn.Query(`
+		SELECT r.id_reservation, r.date_reservation, r.statut_paiement,
+		       u.id_user, u.nom, u.prenom, u.email
+		FROM reservation r
+		JOIN utilisateur u ON u.id_user = r.id_user
+		WHERE r.id_activite = ?
+		ORDER BY r.date_reservation ASC`, idActivite)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.ReservationDetail
+	for rows.Next() {
+		var rd models.ReservationDetail
+		rows.Scan(&rd.IDReservation, &rd.DateReservation, &rd.StatutPaiement,
+			&rd.IDUser, &rd.Nom, &rd.Prenom, &rd.Email)
+		list = append(list, rd)
+	}
+	return list, nil
+}
 
 // --- FORUM ---
 func CreateForum(f models.Forum) error {

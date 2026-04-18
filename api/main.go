@@ -77,6 +77,7 @@ func main() {
 	http.Handle("GET /reservations/{id}", protected(app.GetReservation))
 	http.Handle("PUT /reservations/{id}", protected(app.UpdateReservation))
 	http.Handle("DELETE /reservations/{id}", protected(app.DeleteReservation))
+	http.Handle("GET /activites/{id}/reservations", protected(app.GetReservationsByActivite))
 
 	// Forum
 	http.Handle("POST /forums", protected(app.CreateForum))

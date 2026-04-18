@@ -420,6 +420,18 @@ func DeleteReservation(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
+func GetReservationsByActivite(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetReservationsByActivite(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération des inscrits", 500)
+		return
+	}
+	if data == nil {
+		data = []models.ReservationDetail{}
+	}
+	respondJSON(w, 200, data)
+}
+
 // --- FORUM ---
 func CreateForum(w http.ResponseWriter, r *http.Request) {
 	var f models.Forum
