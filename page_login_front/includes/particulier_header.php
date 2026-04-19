@@ -21,6 +21,10 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                         <img src="assets/img/avatar-particulier.jpg" alt="Profil" class="nav__avatar" onerror="this.src='assets/img/user-default.png'">
                         <i class='bx bx-chevron-down nav__chevron'></i>
                         <div class="nav__dropdown" id="nav-dropdown">
+                            <a href="profil_particulier.php" class="nav__dropdown-item">
+                                <i class='bx bx-user-circle'></i> Mon profil
+                            </a>
+                            <div style="height:1px;background:#eee;margin:0 .75rem;"></div>
                             <a href="traitements/deconnexion.php" class="nav__dropdown-item nav__dropdown-item--deco">
                                 <i class='bx bx-log-out'></i> Déconnexion
                             </a>

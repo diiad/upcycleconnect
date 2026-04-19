@@ -13,7 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// --- UTILITAIRES ---
+// utils
 func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -23,7 +23,7 @@ func decodeJSON(r *http.Request, v interface{}) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
-// --- UTILISATEURS ---
+// users
 func Login(w http.ResponseWriter, r *http.Request) {
 	var credentials struct {
 		Email string `json:"email"`
@@ -48,7 +48,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	token, _ := utils.GenerateToken(u.IDUser)
 
-	// Enregistrement de la session avec expiration (24h)
+	// session 24h
 	idSession := uuid.New().String()
 	expiration := time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05")
 	db.CreateSession(idSession, token, expiration, u.IDUser)
@@ -140,7 +140,7 @@ func DeleteUser(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- CONTENEURS & DEPOTS ---
+// conteneurs & depots
 func CreateConteneur(w http.ResponseWriter, r *http.Request) {
 	var c models.Conteneur
 	decodeJSON(r, &c)
@@ -227,7 +227,7 @@ func DeleteDepot(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- OBJETS & TRANSACTIONS ---
+// objets & transac
 func CreateObjet(w http.ResponseWriter, r *http.Request) {
 	var o models.Objet
 	decodeJSON(r, &o)
@@ -307,7 +307,7 @@ func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- FACTURES ---
+// factures
 func CreateFacture(w http.ResponseWriter, r *http.Request) {
 	var f models.Facture
 	decodeJSON(r, &f)
@@ -344,7 +344,7 @@ func DeleteFacture(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ACTIVITÉS & RÉSERVATIONS ---
+// activités & resas
 func CreateActivite(w http.ResponseWriter, r *http.Request) {
 	var a models.Activite
 	decodeJSON(r, &a)
@@ -432,7 +432,7 @@ func GetReservationsByActivite(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, data)
 }
 
-// --- FORUM ---
+// forum
 func CreateForum(w http.ResponseWriter, r *http.Request) {
 	var f models.Forum
 	decodeJSON(r, &f)
@@ -543,7 +543,7 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ARTICLES ---
+// articles
 func CreateArticle(w http.ResponseWriter, r *http.Request) {
 	var article models.Article
 	decodeJSON(r, &article)
@@ -584,7 +584,7 @@ func DeleteArticle(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- TYPE ABONNEMENTS (CRUD) ---
+// types abo
 func GetAllTypeAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTypeAbonnements()
 	respondJSON(w, 200, data)
@@ -621,7 +621,7 @@ func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ABONNEMENTS ---
+// abos
 func GetAllAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllAbonnements()
 	respondJSON(w, 200, data)
@@ -662,7 +662,7 @@ func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- RECUPERATIONS EN ATTENTE ---
+// recup pending
 func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	var rec models.RecuperationEnAttente
 	if err := decodeJSON(r, &rec); err != nil {

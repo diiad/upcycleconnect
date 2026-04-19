@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $redirections = [
             'particulier' => 'accueil_particulier.php',
             'pro'         => 'accueil_professionnel.php',
-            'salarie'     => 'accueil_salarie.php',
+            'salarie'     => 'back/backoffice.php',
             'admin'       => 'back/backoffice.php'
         ];
 

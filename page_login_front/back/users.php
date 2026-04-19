@@ -101,7 +101,7 @@ if ($filtre_role !== 'tous') {
                 <section class="accueil__section">
                     <div class="section__entete">
                         <h2 class="section__titre">Utilisateurs</h2>
-                        <div style="display:flex; gap:0.75rem; align-items:center;">
+                        <div class="flex-gap">
                             <select id="filtre-role" class="filtre-select" onchange="window.location.href='users.php?role=' + this.value">
                                 <option value="tous" <?= $filtre_role === 'tous' ? 'selected' : '' ?>>Tous les rôles</option>
                                 <option value="particulier" <?= $filtre_role === 'particulier' ? 'selected' : '' ?>>Particuliers</option>
@@ -129,7 +129,7 @@ if ($filtre_role !== 'tous') {
                         <tbody>
                             <?php if (empty($users_list)): ?>
                                 <tr>
-                                    <td colspan="6" style="text-align:center; color:#999;">Aucun utilisateur trouvé.</td>
+                                    <td colspan="6" class="text-center text-muted">Aucun utilisateur trouvé.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($users_list as $u): ?>
@@ -252,211 +252,6 @@ if ($filtre_role !== 'tous') {
     </div>
 
     <?php require_once 'includes/footer.php'; ?>
-
-    <style>
-        .alerte {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.9rem 1.2rem;
-            border-radius: 0.5rem;
-            margin-bottom: 1rem;
-            font-weight: 500;
-        }
-
-        .alerte--succes {
-            background: #e8f5e9;
-            color: #2e7d32;
-        }
-
-        .alerte--erreur {
-            background: #fdecea;
-            color: #c62828;
-        }
-
-        .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .modal__contenu {
-            background: white;
-            padding: 2rem;
-            border-radius: 1rem;
-            width: 90%;
-            max-width: 520px;
-            position: relative;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-        }
-
-        .modal__contenu h2 {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-family: var(--police-titre);
-            color: var(--texte-sombre);
-            font-size: 1.3rem;
-            margin-bottom: 1.25rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid var(--couleur-bordure);
-        }
-
-        .modal__contenu h2 i {
-            color: var(--premiere-couleur);
-            font-size: 1.5rem;
-        }
-
-        .modal__fermer {
-            position: absolute;
-            top: 1rem;
-            right: 1.5rem;
-            font-size: 1.6rem;
-            cursor: pointer;
-            color: #aaa;
-            line-height: 1;
-            transition: color 0.2s, transform 0.2s;
-        }
-
-        .modal__fermer:hover {
-            color: var(--premiere-couleur);
-            transform: scale(1.2);
-        }
-
-        .connexion__zone {
-            display: grid;
-            grid-template-columns: max-content 1fr;
-            column-gap: 0.5rem;
-            padding: 1rem;
-            background-color: var(--fond-clair);
-            margin-top: 1rem;
-            border-radius: 0.5rem;
-            border: 1px solid var(--couleur-bordure);
-            transition: border-color 0.2s;
-        }
-
-        .connexion__zone:focus-within {
-            border-color: var(--premiere-couleur);
-        }
-
-        .connexion__zone i {
-            font-size: 1.5rem;
-            color: var(--premiere-couleur);
-            align-self: center;
-        }
-
-        .connexion__champ {
-            border: none;
-            outline: none;
-            font-size: var(--taille-texte);
-            font-weight: 500;
-            color: var(--texte-sombre);
-            background-color: transparent;
-            width: 100%;
-            font-family: var(--police-corps);
-        }
-
-        .connexion__champ::placeholder {
-            font-size: var(--taille-texte);
-            font-family: var(--police-corps);
-            color: #999;
-        }
-
-        select.connexion__champ,
-        textarea.connexion__champ {
-            background: transparent;
-            border: none;
-            outline: none;
-            width: 100%;
-            font-family: var(--police-corps);
-            font-size: var(--taille-texte);
-        }
-
-        .connexion__bouton {
-            display: block;
-            width: 100%;
-            padding: 1rem;
-            margin: 1.5rem 0 0.5rem;
-            background-color: var(--premiere-couleur);
-            color: #fff;
-            font-weight: 600;
-            font-family: var(--police-titre);
-            text-align: center;
-            border-radius: 0.5rem;
-            transition: background-color 0.3s, transform 0.2s;
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-        }
-
-        .connexion__bouton:hover {
-            background-color: var(--premiere-couleur-foncee);
-            transform: translateY(-1px);
-        }
-
-        .filtre-select {
-            padding: 0.5rem 1rem;
-            border-radius: 0.6rem;
-            border: 2px solid var(--couleur-bordure, #e0e0e0);
-            font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--texte-sombre, #333);
-            background: white;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.3s;
-            min-width: 160px;
-        }
-        .filtre-select:focus {
-            border-color: var(--premiere-couleur, #4caf50);
-        }
-
-        .actions-cell {
-            display: flex;
-            gap: 0.4rem;
-        }
-
-        .bouton--admin-action {
-            padding: 0.4rem 0.6rem;
-            font-size: 0.85rem;
-            border-radius: 0.5rem;
-        }
-
-        .role-select {
-            padding: 0.3rem 0.6rem;
-            border-radius: 2rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border: 2px solid transparent;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.3s, box-shadow 0.3s;
-            font-family: inherit;
-        }
-        .role-select:focus {
-            border-color: var(--premiere-couleur, #4caf50);
-            box-shadow: 0 0 0 3px rgba(76,175,80,0.15);
-        }
-        .role-select--particulier { background: #e3f2fd; color: #1565c0; }
-        .role-select--pro { background: #fff3e0; color: #e65100; }
-        .role-select--salarie { background: #e8f5e9; color: #2e7d32; }
-        .role-select--admin { background: #fce4ec; color: #c62828; }
-    </style>
 
     <script src="assets/js/main.js"></script>
     <script>

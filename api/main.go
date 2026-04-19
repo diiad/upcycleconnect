@@ -9,7 +9,7 @@ import (
 	"net/http"
 )
 
-// protected applique le middleware CheckSession à un handler
+// middleware session
 func protected(h http.HandlerFunc) http.Handler {
 	return utils.CheckSession(http.HandlerFunc(h))
 }
@@ -18,22 +18,18 @@ func main() {
 	db.NewDB()
 	defer db.Conn.Close()
 
-	// --- Routes publiques (sans token) ---
+	// routes publiques
 	http.HandleFunc("POST /login", app.Login)
-	http.HandleFunc("POST /users", app.CreateUser) // inscription publique
+	http.HandleFunc("POST /users", app.CreateUser)
 
-	// --- Routes protégées (token requis) ---
-
-	// Session
+	// routes protegées
 	http.Handle("POST /logout", protected(app.Logout))
 
-	// Utilisateurs
 	http.Handle("GET /users", protected(app.GetAllUsers))
 	http.Handle("GET /users/{id}", protected(app.GetUser))
 	http.Handle("PUT /users/{id}", protected(app.UpdateUser))
 	http.Handle("DELETE /users/{id}", protected(app.DeleteUser))
 
-	// Conteneurs et Dépôts
 	http.Handle("POST /conteneurs", protected(app.CreateConteneur))
 	http.Handle("GET /conteneurs", protected(app.GetAllConteneurs))
 	http.Handle("GET /conteneurs/{id}", protected(app.GetConteneur))
@@ -47,7 +43,6 @@ func main() {
 	http.Handle("DELETE /depots/{id}", protected(app.DeleteDepot))
 	http.Handle("GET /conteneurs/{id}/depots", protected(app.GetDepotsByBox))
 
-	// Objets et Transactions
 	http.Handle("POST /objets", protected(app.CreateObjet))
 	http.Handle("GET /objets", protected(app.GetAllObjets))
 	http.Handle("GET /objets/{id}", protected(app.GetObjet))
@@ -60,13 +55,11 @@ func main() {
 	http.Handle("PUT /transactions/{id}", protected(app.UpdateTransaction))
 	http.Handle("DELETE /transactions/{id}", protected(app.DeleteTransaction))
 
-	// Factures
 	http.Handle("POST /factures", protected(app.CreateFacture))
 	http.Handle("GET /factures/{id}", protected(app.GetFacture))
 	http.Handle("PUT /factures/{id}", protected(app.UpdateFacture))
 	http.Handle("DELETE /factures/{id}", protected(app.DeleteFacture))
 
-	// Activités et Réservations
 	http.Handle("POST /activites", protected(app.CreateActivite))
 	http.Handle("GET /activites", protected(app.GetAllActivites))
 	http.Handle("GET /activites/{id}", protected(app.GetActivite))
@@ -79,7 +72,6 @@ func main() {
 	http.Handle("DELETE /reservations/{id}", protected(app.DeleteReservation))
 	http.Handle("GET /activites/{id}/reservations", protected(app.GetReservationsByActivite))
 
-	// Forum
 	http.Handle("POST /forums", protected(app.CreateForum))
 	http.Handle("GET /forums", protected(app.GetAllForums))
 	http.Handle("GET /forums/{id}", protected(app.GetForum))
@@ -96,19 +88,16 @@ func main() {
 	http.Handle("PUT /messages/{id}", protected(app.UpdateMessage))
 	http.Handle("DELETE /messages/{id}", protected(app.DeleteMessage))
 
-	// Articles
 	http.Handle("POST /articles", protected(app.CreateArticle))
 	http.Handle("GET /articles", protected(app.GetAllArticles))
 	http.Handle("GET /articles/{id}", protected(app.GetArticle))
 	http.Handle("PUT /articles/{id}", protected(app.UpdateArticle))
 	http.Handle("DELETE /articles/{id}", protected(app.DeleteArticle))
 
-	// Récupérations en attente
 	http.Handle("POST /recuperations-pending", protected(app.CreateRecuperationPending))
 	http.Handle("GET /recuperations-pending/user/{id}", protected(app.GetRecuperationsByUser))
 	http.Handle("DELETE /recuperations-pending/{id}", protected(app.DeleteRecuperationPending))
 
-	// Abonnements
 	http.Handle("GET /type-abonnements", protected(app.GetAllTypeAbonnements))
 	http.Handle("POST /type-abonnements", protected(app.CreateTypeAbonnement))
 	http.Handle("PUT /type-abonnements/{id}", protected(app.UpdateTypeAbonnement))

@@ -2,13 +2,25 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-// --- Messages de retour après soumission ---
+// Messages de retour après soumission
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
+$code_depot = htmlspecialchars($_GET['code'] ?? '');
 
-// --- Récupération des objets ---
+// Récupération des objets
 $responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
 $tous_objets = $responseObjets['data'] ?? [];
+
+// Helper : normalise le statut (gère 'valide' et 'validé', 'rejete' et 'refusé', etc.)
+function estStatut(string $valeur, string $cle): bool {
+    $v = mb_strtolower(trim($valeur));
+    return match($cle) {
+        'valide'    => str_contains($v, 'valid'),
+        'rejete'    => str_contains($v, 'refus') || str_contains($v, 'rejet'),
+        'en_attente'=> str_contains($v, 'attente'),
+        default     => $v === $cle,
+    };
+}
 
 // Mes annonces : objets déposés par l'utilisateur connecté
 $mes_objets = [];
@@ -19,19 +31,39 @@ if (is_array($tous_objets)) {
     foreach ($tous_objets as $o) {
         if (($o['id_user'] ?? '') === ($_SESSION['id_user'] ?? '')) {
             $mes_objets[] = $o;
-        } elseif (($o['statut_validation'] ?? '') === 'validé') {
+        } elseif (estStatut($o['statut_validation'] ?? '', 'valide')) {
             $objets_dispo[] = $o;
         }
     }
 }
 
-$nb_en_attente = count(array_filter($mes_objets, fn($o) => ($o['statut_validation'] ?? '') === 'en_attente'));
+$nb_en_attente = count(array_filter($mes_objets, fn($o) => estStatut($o['statut_validation'] ?? '', 'en_attente')));
 
-// --- Récupération des conteneurs pour le modal ---
+// Récupération des conteneurs
 $responseConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
 $conteneurs = $responseConteneurs['data'] ?? [];
+// Seuls les conteneurs libres peuvent recevoir un dépôt
+$conteneurs_libres = array_values(array_filter($conteneurs, fn($c) => ($c['etat'] ?? '') === 'libre'));
 
-// --- Utilitaire : classe CSS selon statut de validation ---
+// Récupération des dépôts → map id_objet => depot
+$responseDepots = Http::get('http://localhost:8080/depots', [], $_SESSION['token'] ?? null);
+$tous_depots = $responseDepots['data'] ?? [];
+$depots_map = [];
+if (is_array($tous_depots)) {
+    foreach ($tous_depots as $d) {
+        if (!empty($d['id_objet'])) {
+            $depots_map[$d['id_objet']] = $d;
+        }
+    }
+}
+
+// Objets validés de l'utilisateur sans dépôt enregistré
+$mes_objets_valides_sans_depot = array_values(array_filter(
+    $mes_objets,
+    fn($o) => estStatut($o['statut_validation'] ?? '', 'valide') && !isset($depots_map[$o['id_objet']])
+));
+
+// Utilitaire : classe CSS selon statut de validation
 function classeStatut(string $statut): string
 {
     $statut = strtolower($statut);
@@ -69,6 +101,31 @@ function classeStatut(string $statut): string
         <?php elseif ($succes === 'suppression'): ?>
             <div class="alerte alerte--succes">
                 <i class='bx bx-check-circle'></i> Annonce supprimée avec succès.
+            </div>
+        <?php elseif ($succes === 'depot' && $code_depot):
+            $id_depot_url = htmlspecialchars($_GET['id_depot'] ?? '');
+            $id_box_url   = htmlspecialchars($_GET['id_box']   ?? '');
+        ?>
+            <div class="alerte alerte--succes">
+                <i class='bx bx-check-circle'></i>
+                Dépôt enregistré ! Votre code-barre est prêt.
+                <div style="display:flex; gap:0.6rem; margin-top:0.5rem; flex-wrap:wrap;">
+                    <a href="barcode.php?code=<?= urlencode($code_depot) ?>&id_depot=<?= urlencode($id_depot_url) ?>&id_box=<?= urlencode($id_box_url) ?>"
+                       target="_blank" class="btn-copier" style="text-decoration:none;">
+                        <i class='bx bx-barcode'></i> Voir le code-barre
+                    </a>
+                    <button class="btn-copier" onclick="navigator.clipboard.writeText('<?= $code_depot ?>'); this.textContent='✓ Copié !'; setTimeout(()=>this.textContent='Copier le code',2000)">
+                        Copier le code
+                    </button>
+                </div>
+            </div>
+        <?php elseif ($erreur === 'depot_incomplet'): ?>
+            <div class="alerte alerte--erreur">
+                <i class='bx bx-error-circle'></i> Veuillez sélectionner un objet et un conteneur.
+            </div>
+        <?php elseif ($erreur === 'depot_api'): ?>
+            <div class="alerte alerte--erreur">
+                <i class='bx bx-error-circle'></i> Erreur lors de l'enregistrement du dépôt, veuillez réessayer.
             </div>
         <?php elseif ($erreur === 'titre_manquant'): ?>
             <div class="alerte alerte--erreur">
@@ -113,25 +170,57 @@ function classeStatut(string $statut): string
                     <p style="color:#999; padding:1rem;">Aucune annonce déposée pour le moment.</p>
                 <?php else: ?>
                     <?php foreach ($mes_objets as $o): ?>
-                        <article class="carte objet-liste" data-id="<?= htmlspecialchars($o['id_objet']) ?>">
+                        <?php
+                            $statut   = $o['statut_validation'] ?? 'en_attente';
+                            $id_objet = htmlspecialchars($o['id_objet']);
+                            $titre    = htmlspecialchars($o['titre']);
+                            $depot      = $depots_map[$o['id_objet']] ?? null;
+                            $aDepot     = $depot !== null;
+                            $estValide  = estStatut($statut, 'valide');
+                        ?>
+                        <article class="carte objet-liste" data-id="<?= $id_objet ?>">
                             <img src="<?= htmlspecialchars($o['photo_url'] ?? 'assets/img/user-default.png') ?>"
-                                alt="<?= htmlspecialchars($o['titre']) ?>" class="objet-liste__image"
+                                alt="<?= $titre ?>" class="objet-liste__image"
                                 onerror="this.src='assets/img/user-default.png'">
                             <div class="objet-liste__info">
-                                <h3><?= htmlspecialchars($o['titre']) ?></h3>
+                                <h3><?= $titre ?></h3>
                                 <p>
                                     <i class='bx bx-euro'></i>
                                     <?= ($o['prix'] ?? 0) > 0 ? htmlspecialchars($o['prix']) . '€' : 'Don' ?>
                                 </p>
+
+                                <?php if ($aDepot): ?>
+                                    <!-- Code-barre du dépôt -->
+                                    <div class="depot-info">
+                                        <i class='bx bx-barcode' style="color:#558b2f;"></i>
+                                        <a href="barcode.php?code=<?= urlencode($depot['code_barre_unique']) ?>&id_depot=<?= urlencode($depot['id_depot']) ?>&id_box=<?= urlencode($depot['id_box']) ?>"
+                                           target="_blank" class="btn-copier" style="text-decoration:none;">
+                                            Voir le code-barre
+                                        </a>
+                                        <button class="btn-copier btn-copier--small"
+                                            onclick="navigator.clipboard.writeText('<?= htmlspecialchars($depot['code_barre_unique']) ?>'); this.textContent='✓'; setTimeout(()=>this.textContent='⎘',1500)">⎘</button>
+                                    </div>
+                                <?php elseif ($estValide && !empty($conteneurs_libres)): ?>
+                                    <!-- Bouton déposer en conteneur -->
+                                    <button class="btn-deposer-conteneur bouton bouton--xs"
+                                        data-id="<?= $id_objet ?>"
+                                        data-nom="<?= $titre ?>">
+                                        <i class='bx bx-cube'></i> Déposer en conteneur
+                                    </button>
+                                <?php elseif ($estValide && empty($conteneurs_libres)): ?>
+                                    <span style="font-size:0.78rem; color:#999;"><i class='bx bx-info-circle'></i> Aucun conteneur libre</span>
+                                <?php endif; ?>
                             </div>
-                            <span class="badge-statut <?= classeStatut($o['statut_validation'] ?? '') ?>">
-                                <?= htmlspecialchars($o['statut_validation'] ?? 'En attente') ?>
+
+                            <span class="badge-statut <?= classeStatut($statut) ?>">
+                                <?= htmlspecialchars($statut) ?>
                             </span>
+
                             <div class="objet-liste__actions">
-                                <?php if (($o['statut_validation'] ?? '') !== 'récupéré'): ?>
+                                <?php if ($statut !== 'recupere'): ?>
                                     <i class='bx bx-edit-alt' title="Modifier"></i>
                                 <?php endif; ?>
-                                <i class='bx bx-trash' title="Supprimer" data-id="<?= htmlspecialchars($o['id_objet']) ?>"></i>
+                                <i class='bx bx-trash' title="Supprimer" data-id="<?= $id_objet ?>"></i>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -247,198 +336,65 @@ function classeStatut(string $statut): string
     
     <div id="modal-conteneur" class="modal" style="display:none;">
         <div class="modal__contenu">
-            <span class="modal__fermer">&times;</span>
-            <h2>Demande de dépôt en conteneur</h2>
-            <form id="form-conteneur" method="post" action="traitements/depot.php">
-                <div class="connexion__zone">
-                    <i class='bx bx-package'></i>
-                    <input type="text" name="nom_objet" class="connexion__champ" placeholder="Nom de l'objet" required>
-                </div>
-                <div class="connexion__zone">
-                    <i class='bx bx-category'></i>
-                    <select name="categorie" class="connexion__champ">
-                        <option>Mobilier</option>
-                        <option>Électroménager</option>
-                        <option>Vêtements</option>
-                        <option>Matériaux</option>
-                        <option>Autre</option>
-                    </select>
-                </div>
-                <div class="connexion__zone">
-                    <i class='bx bx-map'></i>
-                    <select name="id_box" class="connexion__champ">
-                        <?php if (empty($conteneurs)): ?>
-                            <option>Aucun conteneur disponible</option>
-                        <?php else: ?>
-                            <?php foreach ($conteneurs as $c): ?>
-                                <option value="<?= htmlspecialchars($c['id_box']) ?>">
-                                    <?= htmlspecialchars($c['localisation']) ?> — <?= htmlspecialchars($c['etat']) ?>
+            <span class="modal__fermer" data-modal="modal-conteneur">&times;</span>
+            <h2><i class='bx bx-cube'></i> Déposer dans un conteneur</h2>
+
+            <?php if (empty($mes_objets_valides_sans_depot)): ?>
+                <p style="color:#999; margin-top:1rem;">
+                    Aucun objet validé sans dépôt pour le moment.<br>
+                    Déposez d'abord une annonce et attendez la validation admin.
+                </p>
+            <?php elseif (empty($conteneurs_libres)): ?>
+                <p style="color:#999; margin-top:1rem;">
+                    Aucun conteneur libre disponible pour le moment.
+                </p>
+            <?php else: ?>
+                <form id="form-conteneur" method="post" action="traitements/depot.php">
+                    <input type="hidden" name="id_objet" id="depot-id-objet">
+
+                    <!-- Nom de l'objet pré-sélectionné (depuis le bouton carte) -->
+                    <div id="depot-objet-preselect" style="display:none; margin-bottom:0.75rem;">
+                        <p style="font-size:0.9rem; color:#555;">Objet sélectionné :</p>
+                        <strong id="depot-nom-objet" style="font-size:1rem;"></strong>
+                    </div>
+
+                    <!-- Sélecteur d'objet (depuis le bouton général) -->
+                    <div class="connexion__zone" id="zone-select-objet">
+                        <i class='bx bx-package'></i>
+                        <select id="select-objet-depot" class="connexion__champ">
+                            <option value="">— Choisissez un objet validé —</option>
+                            <?php foreach ($mes_objets_valides_sans_depot as $o): ?>
+                                <option value="<?= htmlspecialchars($o['id_objet']) ?>"
+                                    data-nom="<?= htmlspecialchars($o['titre']) ?>">
+                                    <?= htmlspecialchars($o['titre']) ?>
                                 </option>
                             <?php endforeach; ?>
-                        <?php endif; ?>
-                    </select>
-                </div>
-                <button type="submit" class="connexion__bouton">Envoyer la demande</button>
-            </form>
+                        </select>
+                    </div>
+
+                    <!-- Sélecteur de conteneur libre -->
+                    <div class="connexion__zone">
+                        <i class='bx bx-map'></i>
+                        <select name="id_box" class="connexion__champ" required>
+                            <option value="">— Choisissez un conteneur —</option>
+                            <?php foreach ($conteneurs_libres as $c): ?>
+                                <option value="<?= htmlspecialchars($c['id_box']) ?>">
+                                    <?= htmlspecialchars($c['localisation']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="connexion__bouton" id="btn-confirmer-depot" disabled>
+                        <i class='bx bx-send'></i> Confirmer le dépôt
+                    </button>
+                </form>
+            <?php endif; ?>
         </div>
     </div>
 
     <?php require_once 'includes/particulier_footer.php'; ?>
 
-    <style>
-        .objet-liste__actions {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .objet-liste__actions i {
-            font-size: 1.2rem;
-            cursor: pointer;
-            color: #999;
-        }
-
-        .objet-liste__actions i:hover {
-            color: var(--premiere-couleur);
-        }
-
-        .objet-liste__actions .bx-trash:hover {
-            color: var(--couleur-rappel);
-        }
-
-        .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .modal__contenu {
-            background: white;
-            padding: 2rem;
-            border-radius: 1rem;
-            width: 90%;
-            max-width: 520px;
-            position: relative;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal__fermer {
-            position: absolute;
-            top: 1rem;
-            right: 1.5rem;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        select.connexion__champ,
-        textarea.connexion__champ {
-            background: transparent;
-            border: none;
-            outline: none;
-            width: 100%;
-            font-family: inherit;
-            font-size: inherit;
-        }
-
-        .alerte {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.9rem 1.2rem;
-            border-radius: 0.5rem;
-            margin-bottom: 1rem;
-            font-weight: 500;
-        }
-
-        .alerte--succes {
-            background: #e8f5e9;
-            color: #2e7d32;
-        }
-
-        .alerte--erreur {
-            background: #fdecea;
-            color: #c62828;
-        }
-
-
-        .upload-zone {
-            border: 2px dashed #ccc;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color 0.3s, background 0.3s;
-            margin-top: 0.75rem;
-            margin-bottom: 0.5rem;
-            position: relative;
-        }
-
-        .upload-zone:hover,
-        .upload-zone.dragover {
-            border-color: var(--premiere-couleur, #4caf50);
-            background: rgba(76, 175, 80, 0.04);
-        }
-
-        .upload-zone__placeholder i {
-            font-size: 2.5rem;
-            color: #aaa;
-            margin-bottom: 0.3rem;
-            display: block;
-        }
-
-        .upload-zone__placeholder p {
-            margin: 0;
-            font-weight: 600;
-            color: #555;
-        }
-
-        .upload-zone__placeholder span {
-            font-size: 0.8rem;
-            color: #999;
-        }
-
-        .upload-zone__preview {
-            position: relative;
-            display: inline-block;
-        }
-
-        .upload-zone__preview img {
-            max-width: 100%;
-            max-height: 200px;
-            border-radius: 0.5rem;
-            object-fit: cover;
-        }
-
-        .upload-zone__supprimer {
-            position: absolute;
-            top: -0.5rem;
-            right: -0.5rem;
-            background: #e53935;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 1.8rem;
-            height: 1.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 1.2rem;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-            transition: transform 0.2s;
-        }
-
-        .upload-zone__supprimer:hover {
-            transform: scale(1.15);
-        }
-    </style>
 
     <script src="assets/js/accueil.js"></script>
     <script src="assets/js/annonces.js"></script>

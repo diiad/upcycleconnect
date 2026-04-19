@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS abonnement;
 DROP TABLE IF EXISTS type_abonnement;
 DROP TABLE IF EXISTS reservation;
 DROP TABLE IF EXISTS activite;
+DROP TABLE IF EXISTS recuperation_en_attente;
 DROP TABLE IF EXISTS depot;
 DROP TABLE IF EXISTS objet;
 DROP TABLE IF EXISTS conteneur;
@@ -175,6 +176,18 @@ CREATE TABLE message_forum (
     FOREIGN KEY (id_sujet) REFERENCES sujet_forum(id_sujet) ON DELETE CASCADE
 );
 
+CREATE TABLE recuperation_en_attente (
+    id_recup         CHAR(36)     PRIMARY KEY,
+    id_depot         CHAR(36)     NOT NULL UNIQUE,
+    id_user_pro      CHAR(36)     NOT NULL,
+    titre            VARCHAR(150) NOT NULL,
+    code             VARCHAR(100) NOT NULL,
+    id_box           CHAR(36)     NOT NULL,
+    date_reclamation TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_depot)    REFERENCES depot(id_depot)      ON DELETE CASCADE,
+    FOREIGN KEY (id_user_pro) REFERENCES utilisateur(id_user) ON DELETE CASCADE
+);
+
 -- ==============================================
 --  INDEX
 -- ==============================================
@@ -196,6 +209,8 @@ CREATE INDEX idx_sujet_id_user           ON sujet_forum(id_user);
 CREATE INDEX idx_sujet_id_forum          ON sujet_forum(id_forum);
 CREATE INDEX idx_message_id_user         ON message_forum(id_user);
 CREATE INDEX idx_message_id_sujet        ON message_forum(id_sujet);
+CREATE INDEX idx_recup_id_user_pro       ON recuperation_en_attente(id_user_pro);
+CREATE INDEX idx_recup_id_depot          ON recuperation_en_attente(id_depot);
 
 -- ==============================================
 --  DONNÉES DE BASE

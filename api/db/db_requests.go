@@ -4,7 +4,7 @@ import (
 	"api/models"
 )
 
-// --- UTILISATEURS ---
+// users
 func CreateUser(u models.User) error {
 	_, err := Conn.Exec("INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role, statut) VALUES (?, ?, ?, ?, ?, ?, ?)", u.IDUser, u.Nom, u.Prenom, u.Email, u.MDP, u.Role, 1)
 	return err
@@ -42,7 +42,7 @@ func DeleteUser(id string) error {
 	return err
 }
 
-// --- CONTENEURS & DEPOTS ---
+// conteneurs & depots
 func CreateConteneur(c models.Conteneur) error {
 	_, err := Conn.Exec("INSERT INTO conteneur (id_box, localisation, etat) VALUES (?, ?, ?)", c.IDBox, c.Localisation, c.Etat)
 	return err
@@ -120,7 +120,7 @@ func GetDepotsByBox(idBox string) ([]models.Depot, error) {
 	return depots, nil
 }
 
-// --- OBJETS & TRANSACTIONS ---
+// objets & transac
 func CreateObjet(o models.Objet) error {
 	_, err := Conn.Exec("INSERT INTO objet (id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", o.IDObjet, o.Titre, o.Description, o.PhotoURL, o.Prix, o.TypeTransaction, o.StatutValidation, o.IDUser, o.IDBox)
 	return err
@@ -184,7 +184,7 @@ func DeleteTransaction(id string) error {
 	return err
 }
 
-// --- FACTURES ---
+// factures
 func CreateFacture(f models.Facture) error {
 	_, err := Conn.Exec("INSERT INTO facture (id_facture, montant_ttc, url_pdf, id_transaction) VALUES (?, ?, ?, ?)", f.IDFacture, f.MontantTTC, f.UrlPDF, f.IDTransaction)
 	return err
@@ -203,7 +203,7 @@ func DeleteFacture(id string) error {
 	return err
 }
 
-// --- ACTIVITÉS & RÉSERVATIONS ---
+// activités & resas
 func CreateActivite(a models.Activite) error {
 	_, err := Conn.Exec("INSERT INTO activite (id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", a.IDActivite, a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDSalarie)
 	return err
@@ -274,7 +274,7 @@ func GetReservationsByActivite(idActivite string) ([]models.ReservationDetail, e
 	return list, nil
 }
 
-// --- FORUM ---
+// forum
 func CreateForum(f models.Forum) error {
 	_, err := Conn.Exec("INSERT INTO forum (id_forum, titre, description) VALUES (?, ?, ?)", f.IDForum, f.Titre, f.Description)
 	return err
@@ -341,7 +341,7 @@ func DeleteMessage(id string) error {
 	return err
 }
 
-// --- ARTICLES ---
+// articles
 func CreateArticle(ar models.Article) error {
 	_, err := Conn.Exec("INSERT INTO article (id_article, type_article, titre, contenu, id_salarie) VALUES (?, ?, ?, ?, ?)", ar.IDArticle, ar.TypeArticle, ar.Titre, ar.Contenu, ar.IDSalarie)
 	return err
@@ -374,7 +374,7 @@ func DeleteArticle(id string) error {
 	return err
 }
 
-// --- TYPE ABONNEMENTS (CRUD) ---
+// types abo
 func CreateTypeAbonnement(t models.TypeAbonnement) error {
 	_, err := Conn.Exec("INSERT INTO type_abonnement (id_type_abo, libelle, prix, description) VALUES (?, ?, ?, ?)", t.IDTypeAbo, t.Libelle, t.Prix, t.Description)
 	return err
@@ -393,7 +393,7 @@ func DeleteTypeAbonnement(id string) error {
 	return err
 }
 
-// --- ABONNEMENTS ---
+// abos
 func GetAllTypeAbonnements() ([]models.TypeAbonnement, error) {
 	rows, err := Conn.Query("SELECT id_type_abo, libelle, prix, description FROM type_abonnement")
 	if err != nil {
@@ -440,7 +440,7 @@ func DeleteAbonnement(id string) error {
 	return err
 }
 
-// --- RECUPERATIONS EN ATTENTE ---
+// recup en attente
 func CreateRecuperationPending(r models.RecuperationEnAttente) error {
 	_, err := Conn.Exec(
 		"INSERT INTO recuperation_en_attente (id_recup, id_depot, id_user_pro, titre, code, id_box) VALUES (?, ?, ?, ?, ?, ?)",
@@ -470,7 +470,7 @@ func DeleteRecuperationPending(idRecup string) error {
 	return err
 }
 
-// --- SESSIONS ---
+// sessions
 func CreateSession(idSession, token string, expiration string, idUser string) error {
 	_, err := Conn.Exec("INSERT INTO user_session (id_session, token, date_expiration, id_user) VALUES (?, ?, ?, ?)", idSession, token, expiration, idUser)
 	return err

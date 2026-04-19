@@ -2,31 +2,51 @@
 
 <header class="en-tete admin-header">
     <nav class="nav bd-grid">
-        <div>
-            <a href="../index.php" class="nav__logo">
-                <img src="../assets/img/logo-recyclage.png" alt="UpcycleConnect Admin" class="nav__logo-img">
+        <div style="display:flex; align-items:center; gap:.75rem;">
+            <a href="backoffice.php" class="nav__logo">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img"
+                     onerror="this.src='../assets/img/logo-recyclage.png'">
             </a>
+            <span class="admin-badge">Admin</span>
         </div>
 
         <div class="nav__menu" id="nav-menu">
             <ul class="nav__liste">
-                <li class="nav__item"><a href="backoffice.php"
-                        class="nav__lien <?= $page_courante === 'backoffice.php' ? 'actif' : '' ?>">Dashboard</a></li>
-                <li class="nav__item"><a href="users.php"
-                        class="nav__lien <?= $page_courante === 'users.php' ? 'actif' : '' ?>">Utilisateurs</a></li>
-                <li class="nav__item"><a href="#"
-                        class="nav__lien <?= $page_courante === 'index.php' ? 'actif' : '' ?>">Annonces</a></li>
-                <li class="nav__item"><a href="#"
-                        class="nav__lien <?= $page_courante === 'index.php' ? 'actif' : '' ?>">Événements</a></li>
-                <li class="nav__item"><a href="#"
-                        class="nav__lien <?= $page_courante === 'index.php' ? 'actif' : '' ?>">Finances</a></li>
-                <li class="nav__item"><a href="conteneurs.php"
-                        class="nav__lien <?= $page_courante === 'conteneurs.php' ? 'actif' : '' ?>">Conteneurs</a></li>
+                <li class="nav__item">
+                    <a href="backoffice.php" class="nav__lien <?= $page_courante === 'backoffice.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-home-alt'></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="users.php" class="nav__lien <?= $page_courante === 'users.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-group'></i> Utilisateurs
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="objets.php" class="nav__lien <?= $page_courante === 'objets.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-box'></i> Annonces
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="activites.php" class="nav__lien <?= $page_courante === 'activites.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-calendar-event'></i> Événements
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="transactions.php" class="nav__lien <?= $page_courante === 'transactions.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-credit-card'></i> Finances
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="conteneurs.php" class="nav__lien <?= $page_courante === 'conteneurs.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-cabinet'></i> Conteneurs
+                    </a>
+                </li>
                 <li class="nav__item nav__utilisateur">
                     <div class="nav__profil" id="nav-profil">
                         <span class="nav__nom"><?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?></span>
-                        <img src="assets/img/téléchargement (1).jpg" alt="Admin" class="nav__avatar"
-                            onerror="this.src='assets/img/téléchargement (1).jpg'">
+                        <img src="assets/img/user-default.png" alt="Admin" class="nav__avatar"
+                             onerror="this.src='../assets/img/user-default.png'">
                         <i class='bx bx-chevron-down nav__chevron'></i>
                         <div class="nav__dropdown" id="nav-dropdown">
                             <a href="../traitements/deconnexion.php" class="nav__dropdown-item nav__dropdown-item--deco">
@@ -45,6 +65,18 @@
 </header>
 
 <style>
+    .admin-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: .2rem .6rem;
+        background: var(--couleur-admin-fonce, #1e3a5f);
+        color: #fff;
+        border-radius: 20px;
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
     .nav__profil {
         position: relative;
         display: flex;
@@ -74,7 +106,7 @@
         background: white;
         border-radius: 0.75rem;
         box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-        min-width: 180px;
+        min-width: 190px;
         overflow: hidden;
         z-index: 200;
         border: 1px solid var(--couleur-bordure, #e0e0e0);
@@ -100,6 +132,11 @@
     }
     .nav__dropdown-item:hover {
         background: var(--fond-clair, #f5f5f5);
+    }
+    .nav__dropdown-separateur {
+        height: 1px;
+        background: var(--couleur-bordure, #e0e0e0);
+        margin: 0 .75rem;
     }
     .nav__dropdown-item--deco {
         color: #e53935;

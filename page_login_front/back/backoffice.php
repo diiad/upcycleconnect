@@ -61,7 +61,7 @@ require_once '../traitements/session_info.php';
                     </div>
                     <div class="liste-validations">
                         <?php if (empty($objets_en_attente)): ?>
-                            <p style="color:#999; padding:1rem;">Aucune validation en attente.</p>
+                            <p class="text-muted mt-md">Aucune validation en attente.</p>
                         <?php else: ?>
                             <?php foreach ($objets_en_attente as $o): ?>
                                 <?php
@@ -134,7 +134,7 @@ require_once '../traitements/session_info.php';
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="5" style="text-align: center;">Aucun utilisateur inscrit</td>
+                                    <td colspan="5" class="text-center text-muted">Aucun utilisateur inscrit</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
@@ -148,7 +148,7 @@ require_once '../traitements/session_info.php';
                     </div>
 
                     <?php if (empty($conteneurs)): ?>
-                        <p style="color:#999; padding:1rem 0;">Aucun conteneur enregistré.</p>
+                        <p class="text-muted mt-md">Aucun conteneur enregistré.</p>
                     <?php else: ?>
                         <div class="grille-cartes grille-cartes--trois">
                             <?php
@@ -167,17 +167,17 @@ require_once '../traitements/session_info.php';
                                 $id_court  = strtoupper(substr($id_box, 0, 8));
                             ?>
                                 <div class="carte carte--statut">
-                                    <div style="flex:1; min-width:0;">
-                                        <p class="carte__titre-petit" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    <div class="min-w-0" style="flex:1;">
+                                        <p class="carte__titre-petit truncate">
                                             <i class='bx bx-box' style="color:var(--couleur-conteneur); margin-right:.3rem;"></i>
                                             <?= htmlspecialchars($loc) ?>
                                         </p>
                                         <p class="carte__soustitre">
                                             <?= $nb_depots ?> dépôt<?= $nb_depots > 1 ? 's' : '' ?> actif<?= $nb_depots > 1 ? 's' : '' ?>
-                                            &nbsp;·&nbsp; <span style="font-family:monospace; font-size:.75rem;">#<?= htmlspecialchars($id_court) ?></span>
+                                            &nbsp;·&nbsp; <span class="cell-mono">#<?= htmlspecialchars($id_court) ?></span>
                                         </p>
                                     </div>
-                                    <span class="badge-statut <?= $badge['classe'] ?>" style="white-space:nowrap; margin-left:.75rem;">
+                                    <span class="badge-statut <?= $badge['classe'] ?> ml-auto">
                                         <?= $badge['label'] ?>
                                     </span>
                                 </div>
@@ -234,7 +234,7 @@ require_once '../traitements/session_info.php';
 
                             if (restantes === 0) {
                                 document.querySelector('.liste-validations').innerHTML =
-                                    '<p style="color:#999; padding:1rem;">Aucune validation en attente.</p>';
+                                    '<p class="text-muted mt-md">Aucune validation en attente.</p>';
                                 const footerSection = document.querySelector('.admin-section-footer');
                                 if (footerSection) footerSection.remove();
                             }
@@ -260,40 +260,20 @@ require_once '../traitements/session_info.php';
         });
 
         function afficherToast(message, type) {
-            const couleurs = {
-                succes: { bg: '#e8f5e9', color: '#2e7d32', icon: 'bx-check-circle' },
-                refus:  { bg: '#fff3e0', color: '#e65100', icon: 'bx-block'        },
-                erreur: { bg: '#fdecea', color: '#c62828', icon: 'bx-error-circle'  },
-            };
-            const { bg, color, icon } = couleurs[type] || couleurs.erreur;
-
+            const icons = { succes:'bx-check-circle', refus:'bx-block', erreur:'bx-error-circle' };
             const toast = document.createElement('div');
-            toast.style.cssText = `
-                position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
-                background: ${bg}; color: ${color};
-                padding: 0.85rem 1.3rem; border-radius: 0.75rem;
-                box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-                display: flex; align-items: center; gap: 0.6rem;
-                font-weight: 600; font-size: 0.9rem;
-                animation: slideInToast 0.3s ease;
-            `;
-            toast.innerHTML = `<i class='bx ${icon}' style="font-size:1.2rem;"></i> ${message}`;
+            toast.className = `toast toast--${type}`;
+            toast.innerHTML = `<i class='bx ${icons[type] || icons.erreur}'></i> ${message}`;
             document.body.appendChild(toast);
-
             setTimeout(() => {
-                toast.style.transition = 'opacity 0.4s';
-                toast.style.opacity = '0';
+                toast.style.transition = 'opacity .4s';
+                toast.style.opacity    = '0';
                 setTimeout(() => toast.remove(), 400);
             }, 3000);
         }
     </script>
 
-    <style>
-        @keyframes slideInToast {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+
 </body>
 
 </html>

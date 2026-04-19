@@ -15,23 +15,33 @@ $page_courante = basename($_SERVER['PHP_SELF']);
             </a>
         </li>
         <li class="admin-sidebar__item">
-            <a href="#" class="admin-sidebar__lien">
+            <a href="professionnels.php" class="admin-sidebar__lien <?= $page_courante === 'professionnels.php' ? 'actif' : '' ?>">
                 <i class='bx bx-briefcase'></i> Professionnels
             </a>
         </li>
         <li class="admin-sidebar__item">
-            <a href="#" class="admin-sidebar__lien">
+            <a href="objets.php" class="admin-sidebar__lien <?= $page_courante === 'objets.php' ? 'actif' : '' ?>">
                 <i class='bx bx-box'></i> Annonces / Objets
             </a>
         </li>
         <li class="admin-sidebar__item">
-            <a href="#" class="admin-sidebar__lien">
+            <a href="activites.php" class="admin-sidebar__lien <?= $page_courante === 'activites.php' ? 'actif' : '' ?>">
                 <i class='bx bx-calendar-event'></i> Événements / Formations
             </a>
         </li>
         <li class="admin-sidebar__item">
-            <a href="#" class="admin-sidebar__lien">
-                <i class='bx bx-credit-card'></i> Transactions & Abonnements
+            <a href="articles.php" class="admin-sidebar__lien <?= $page_courante === 'articles.php' ? 'actif' : '' ?>">
+                <i class='bx bx-news'></i> Articles & Conseils
+            </a>
+        </li>
+        <li class="admin-sidebar__item">
+            <a href="transactions.php" class="admin-sidebar__lien <?= $page_courante === 'transactions.php' ? 'actif' : '' ?>">
+                <i class='bx bx-credit-card'></i> Transactions
+            </a>
+        </li>
+        <li class="admin-sidebar__item">
+            <a href="abonnements.php" class="admin-sidebar__lien <?= $page_courante === 'abonnements.php' ? 'actif' : '' ?>">
+                <i class='bx bx-badge-check'></i> Abonnements
             </a>
         </li>
         <li class="admin-sidebar__item">
@@ -39,13 +49,13 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                 <i class='bx bx-cabinet'></i> Conteneurs / Box
             </a>
         </li>
-        <li class="admin-sidebar__item">
+        <!--<li class="admin-sidebar__item">             pour l'instant pas besoin de cet onglet
             <a href="#" class="admin-sidebar__lien">
                 <i class='bx bx-file'></i> Documents & Codes
             </a>
-        </li>
+        </li> -->
         <li class="admin-sidebar__item">
-            <a href="#" class="admin-sidebar__lien">
+            <a href="configuration.php" class="admin-sidebar__lien <?= $page_courante === 'configuration.php' ? 'actif' : '' ?>">
                 <i class='bx bx-cog'></i> Configuration
             </a>
         </li>

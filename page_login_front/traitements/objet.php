@@ -18,20 +18,16 @@ if (empty($titre)) {
     exit;
 }
 
-// --- Gestion de l'upload d'image ---
+// upload image
 $photo_url = '';
-
 if (!empty($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-    $fichierTmp  = $_FILES['photo']['tmp_name'];
-    $nomOriginal = $_FILES['photo']['name'];
-    $taille      = $_FILES['photo']['size'];
+    $fichierTmp = $_FILES['photo']['tmp_name'];
+    $taille     = $_FILES['photo']['size'];
 
-    // Vérification de la taille (max 5 Mo)
     if ($taille > 5 * 1024 * 1024) {
         header('Location: ../annonces_particulier.php?erreur=image_trop_grande');
         exit;
     }
-
 
     $mimeAutorise = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
     $mime = mime_content_type($fichierTmp);
@@ -40,27 +36,14 @@ if (!empty($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
         exit;
     }
 
-
-    $extensions = [
-        'image/jpeg' => 'jpg',
-        'image/png'  => 'png',
-        'image/webp' => 'webp',
-        'image/gif'  => 'gif',
-    ];
-    $ext = $extensions[$mime] ?? 'jpg';
-
-
-    $nomFichier = uniqid('obj_', true) . '.' . $ext;
+    $extensions  = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+    $ext         = $extensions[$mime] ?? 'jpg';
+    $nomFichier  = uniqid('obj_', true) . '.' . $ext;
     $dossierDest = __DIR__ . '/../assets/img/';
 
-    // Créer le dossier s'il n'existe pas
-    if (!is_dir($dossierDest)) {
-        mkdir($dossierDest, 0755, true);
-    }
+    if (!is_dir($dossierDest)) mkdir($dossierDest, 0755, true);
 
-    $cheminComplet = $dossierDest . $nomFichier;
-
-    if (move_uploaded_file($fichierTmp, $cheminComplet)) {
+    if (move_uploaded_file($fichierTmp, $dossierDest . $nomFichier)) {
         $photo_url = 'assets/img/' . $nomFichier;
     }
 }

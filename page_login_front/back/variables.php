@@ -41,7 +41,7 @@ if (is_array($users)) {
     $derniers_inscrits = array_slice($users, 0, 5);
 }
 
-// --- Objets en attente de validation (tri par titre croissant) ---
+// Objets en attente de validation (tri par titre croissant)
 $objets_en_attente = [];
 if (is_array($objets)) {
     foreach ($objets as $o) {
@@ -60,11 +60,11 @@ if (is_array($users)) {
     }
 }
 
-// --- Conteneurs ---
+// Conteneurs
 $response_cont = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
 $conteneurs = is_array($response_cont['data']) ? $response_cont['data'] : [];
 
-// --- Dépôts actifs par conteneur (date_recuperation vide = objet encore en box) ---
+// Dépôts actifs par conteneur (date_recuperation vide = objet encore en box)
 $response_dep = Http::get("http://localhost:8080/depots", [], $_SESSION['token'] ?? null);
 $tous_depots = is_array($response_dep['data']) ? $response_dep['data'] : [];
 

@@ -2,9 +2,22 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
+$responseObjets = Http::get('http://localhost:8080/objets',    [], $_SESSION['token'] ?? null);
 $tous_objets    = $responseObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
+
+// Événements à venir (2 prochains)
+$responseActiv = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
+$toutes_activ  = is_array($responseActiv['data'] ?? null) ? $responseActiv['data'] : [];
+$a_venir = array_values(array_filter($toutes_activ, fn($a) => strtotime($a['date_activite'] ?? '0') > time()));
+usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));
+$proch_events = array_slice($a_venir, 0, 2);
+
+// Articles / conseils (2 plus récents)
+$responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
+$tous_articles    = is_array($responseArticles['data'] ?? null) ? $responseArticles['data'] : [];
+usort($tous_articles, fn($a,$b) => strtotime($b['date_publi'] ?? '0') - strtotime($a['date_publi'] ?? '0'));
+$conseils = array_slice($tous_articles, 0, 2);
 
 // les objet qui sont validé et pas posté pas l'user en question
 $objets_valides = [];
@@ -88,7 +101,7 @@ function labelStatutAccueil(string $statut): string {
         <div class="accueil__section">
             <div class="section__entete">
                 <h2 class="section__titre">Objets disponibles près de chez toi</h2>
-                <a href="#" class="section__lien">Voir tout <i class='bx bx-right-arrow-alt'></i></a>
+                <a href="annonces_particulier.php" class="section__lien">Voir tout <i class='bx bx-right-arrow-alt'></i></a>
             </div>
             <div class="grille-cartes grille-cartes--trois">
                 <?php if (empty($objets_valides)): ?>
@@ -124,37 +137,44 @@ function labelStatutAccueil(string $statut): string {
             </div>
         </div>
 
-        <!-- Événements (WIP) -->
         <div class="accueil__section">
             <div class="section__entete">
-                <h2 class="section__titre">Tes prochains événements</h2>
+                <h2 class="section__titre">Prochains événements</h2>
                 <a href="evenements_particulier.php" class="section__lien">Voir l'agenda <i class='bx bx-right-arrow-alt'></i></a>
             </div>
             <div class="grille-cartes grille-cartes--deux">
-                <article class="carte evenement">
-                    <div class="carte__date">
-                        <span class="carte__jour">15</span>
-                        <span class="carte__mois">MARS</span>
-                    </div>
-                    <div class="carte__contenu">
-                        <h3 class="carte__titre">Atelier customisation meuble</h3>
-                        <p class="carte__info"><i class='bx bx-map-pin'></i> Paris 10e - 14h00</p>
-                        <p class="carte__info"><i class='bx bx-user'></i> Julie, animatrice</p>
-                        <span class="carte__badge rappel">Bientôt !</span>
-                    </div>
-                </article>
-                <article class="carte evenement">
-                    <div class="carte__date">
-                        <span class="carte__jour">22</span>
-                        <span class="carte__mois">MARS</span>
-                    </div>
-                    <div class="carte__contenu">
-                        <h3 class="carte__titre">Formation "Initiation upcycling"</h3>
-                        <p class="carte__info"><i class='bx bx-map-pin'></i> Montreuil - 10h00</p>
-                        <p class="carte__info"><i class='bx bx-user'></i> Lucas, formateur</p>
-                        <span class="carte__badge info">5 places restantes</span>
-                    </div>
-                </article>
+                <?php if (empty($proch_events)): ?>
+                    <p style="color:#999; padding:1rem; grid-column:1/-1;">Aucun événement à venir pour le moment.</p>
+                <?php else: ?>
+                    <?php foreach ($proch_events as $ev):
+                        $ts    = strtotime($ev['date_activite'] ?? '');
+                        $nb    = (int)($ev['capacite_max'] ?? 0);
+                        $type  = strtolower($ev['type_activite'] ?? '');
+                        $gratuit = (float)($ev['prix'] ?? 0) <= 0;
+                    ?>
+                        <article class="carte evenement">
+                            <div class="carte__date">
+                                <span class="carte__jour"><?= $ts ? date('d', $ts) : '--' ?></span>
+                                <span class="carte__mois"><?= $ts ? strtoupper(date('M', $ts)) : '---' ?></span>
+                            </div>
+                            <div class="carte__contenu">
+                                <h3 class="carte__titre"><?= htmlspecialchars($ev['titre'] ?? '') ?></h3>
+                                <p class="carte__info">
+                                    <i class='bx bx-map-pin'></i>
+                                    <?= htmlspecialchars($ev['lieu'] ?? '') ?>
+                                    <?= $ts ? ' - ' . date('H\hi', $ts) : '' ?>
+                                </p>
+                                <p class="carte__info">
+                                    <i class='bx bx-euro'></i>
+                                    <?= $gratuit ? 'Gratuit' : number_format((float)$ev['prix'], 2, ',', '') . ' €' ?>
+                                </p>
+                                <?php if ($nb > 0): ?>
+                                    <span class="carte__badge info"><?= $nb ?> place(s)</span>
+                                <?php endif; ?>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -197,26 +217,35 @@ function labelStatutAccueil(string $statut): string {
             <?php endif; ?>
         </div>
 
-        <!-- Conseils (WIP) -->
         <div class="accueil__section">
-            <h2 class="section__titre">Conseils du moment</h2>
+            <div class="section__entete">
+                <h2 class="section__titre">Conseils du moment</h2>
+                <a href="conseils_particulier.php" class="section__lien">Voir tout <i class='bx bx-right-arrow-alt'></i></a>
+            </div>
             <div class="grille-cartes grille-cartes--deux">
-                <article class="carte conseil">
-                    <i class='bx bx-bulb carte__icone-conseil'></i>
-                    <div>
-                        <h3 class="carte__titre">Comment restaurer du bois ancien</h3>
-                        <p class="carte__extrait">Nos astuces pour redonner vie à vos meubles...</p>
-                        <a href="conseils_particulier.php" class="carte__lien">Lire l'article →</a>
-                    </div>
-                </article>
-                <article class="carte conseil">
-                    <i class='bx bx-leaf carte__icone-conseil'></i>
-                    <div>
-                        <h3 class="carte__titre">5 idées pour recycler des palettes</h3>
-                        <p class="carte__extrait">Du jardin à la déco intérieure...</p>
-                        <a href="conseils_particulier.php" class="carte__lien">Lire l'article →</a>
-                    </div>
-                </article>
+                <?php if (empty($conseils)): ?>
+                    <p style="color:#999; padding:1rem; grid-column:1/-1;">Aucun article publié pour le moment.</p>
+                <?php else: ?>
+                    <?php foreach ($conseils as $article):
+                        $type = strtolower($article['type_article'] ?? '');
+                        $icone = match($type) {
+                            'conseil'            => 'bx-bulb',
+                            'astuce'             => 'bx-wrench',
+                            'tutoriel', 'tuto'   => 'bx-palette',
+                            'formation'          => 'bx-certification',
+                            default              => 'bx-leaf',
+                        };
+                    ?>
+                        <article class="carte conseil">
+                            <i class='bx <?= $icone ?> carte__icone-conseil'></i>
+                            <div>
+                                <h3 class="carte__titre"><?= htmlspecialchars($article['titre'] ?? '') ?></h3>
+                                <p class="carte__extrait"><?= htmlspecialchars(mb_strimwidth($article['contenu'] ?? '', 0, 80, '…')) ?></p>
+                                <a href="conseils_particulier.php" class="carte__lien">Lire l'article →</a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
         </div>
 

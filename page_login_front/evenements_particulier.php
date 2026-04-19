@@ -5,24 +5,30 @@ require_once 'traitements/session_info.php';
 $responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
 $toutes_activites  = $responseActivites['data'] ?? [];
 
-// on prend tout sauf fonrmation
+// filtre
+$filtre = $_GET['type'] ?? 'tout';
+$filtres_valides = ['tout', 'atelier', 'evenement'];
+if (!in_array($filtre, $filtres_valides)) $filtre = 'tout';
+
+// exclut formations
 $evenements = [];
 if (is_array($toutes_activites)) {
     foreach ($toutes_activites as $a) {
-        if (strtolower($a['type_activite'] ?? '') !== 'formation') {
-            $evenements[] = $a;
-        }
+        $type = strtolower($a['type_activite'] ?? '');
+        if ($type === 'formation') continue;
+        if ($filtre !== 'tout' && $type !== $filtre) continue;
+        $evenements[] = $a;
     }
-
     usort($evenements, fn($a, $b) =>
         strtotime($a['date_activite'] ?? 0) - strtotime($b['date_activite'] ?? 0)
     );
 }
 
-// Utilitaire : formater la date d'une activité
 function formatJour(string $date): string  { return date('d', strtotime($date)); }
 function formatMois(string $date): string  { return strtoupper(date_create($date)->format('M')); }
 function formatHeure(string $date): string { return date('H\hi', strtotime($date)); }
+
+$labels = ['tout' => 'Tous', 'atelier' => 'Ateliers', 'evenement' => 'Événements'];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -38,44 +44,65 @@ function formatHeure(string $date): string { return date('H\hi', strtotime($date
 
     <main class="principal">
 
-        <!-- Tous les événements à venir -->
+        <?php if (($_GET['succes'] ?? '') === 'inscrit'): ?>
+            <div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Inscription confirmée !</div>
+        <?php elseif (($_GET['erreur'] ?? '') === 'api'): ?>
+            <div class="alerte alerte--erreur"><i class='bx bx-error-circle'></i> Erreur lors de l'inscription. Vous êtes peut-être déjà inscrit.</div>
+        <?php elseif (($_GET['erreur'] ?? '') === 'champs'): ?>
+            <div class="alerte alerte--erreur"><i class='bx bx-error-circle'></i> Données manquantes, veuillez réessayer.</div>
+        <?php endif; ?>
+
         <div class="accueil__section">
             <div class="section__entete">
                 <h2 class="section__titre">Événements à venir</h2>
                 <div class="filtres">
-                    <button class="bouton bouton--petit actif-filtre" data-filtre="tout">Tous</button>
-                    <button class="bouton bouton--petit" data-filtre="atelier">Ateliers</button>
-                    <button class="bouton bouton--petit" data-filtre="conference">Conférences</button>
-                    <button class="bouton bouton--petit" data-filtre="rencontre">Rencontres</button>
+                    <?php foreach ($labels as $val => $label): ?>
+                        <a href="?type=<?= $val ?>"
+                           class="bouton bouton--petit <?= $filtre === $val ? 'actif-filtre' : '' ?>">
+                            <?= $label ?>
+                        </a>
+                    <?php endforeach; ?>
                 </div>
             </div>
-            <div class="grille-cartes grille-cartes--trois" id="tous-evenements">
+
+            <div class="grille-cartes grille-cartes--trois">
                 <?php if (empty($evenements)): ?>
                     <p style="color:#999; padding:1rem;">Aucun événement à venir pour le moment.</p>
                 <?php else: ?>
                     <?php foreach ($evenements as $a): ?>
                         <?php
                             $dateStr = $a['date_activite'] ?? '';
-                            $type    = strtolower($a['type_activite'] ?? 'atelier');
-                            $prix    = ($a['prix'] ?? 0) > 0 ? htmlspecialchars($a['prix']) . '€' : 'Gratuit';
-                            $places  = isset($a['capacite_max']) ? htmlspecialchars($a['capacite_max']) . ' place(s)' : 'Places disponibles';
+                            $type    = strtolower($a['type_activite'] ?? '');
+                            $prix    = ($a['prix'] ?? 0) > 0 ? number_format((float)$a['prix'], 2, ',', '') . ' €' : 'Gratuit';
+                            $places  = isset($a['capacite_max']) ? (int)$a['capacite_max'] . ' place(s)' : 'Places disponibles';
                         ?>
-                        <article class="carte evenement" data-type="<?= htmlspecialchars($type) ?>">
+                        <article class="carte evenement">
                             <div class="carte__date">
                                 <span class="carte__jour"><?= $dateStr ? formatJour($dateStr) : '--' ?></span>
                                 <span class="carte__mois"><?= $dateStr ? formatMois($dateStr) : '---' ?></span>
                             </div>
                             <div class="carte__contenu">
+                                <span class="badge-statut <?= $type === 'atelier' ? 'en-cours' : 'dispo' ?>" style="margin-bottom:.5rem; display:inline-block;">
+                                    <?= htmlspecialchars(ucfirst($type)) ?>
+                                </span>
                                 <h3 class="carte__titre"><?= htmlspecialchars($a['titre']) ?></h3>
+                                <?php if (!empty($a['description'])): ?>
+                                    <p class="carte__info" style="color:#666; font-size:.85rem; margin-bottom:.5rem;">
+                                        <?= htmlspecialchars(mb_substr($a['description'], 0, 80)) . (mb_strlen($a['description']) > 80 ? '…' : '') ?>
+                                    </p>
+                                <?php endif; ?>
                                 <p class="carte__info">
                                     <i class='bx bx-map-pin'></i>
-                                    <?= htmlspecialchars($a['lieu'] ?? '') ?>
-                                    <?= $dateStr ? '- ' . formatHeure($dateStr) : '' ?>
+                                    <?= htmlspecialchars($a['lieu'] ?? 'Lieu non précisé') ?>
+                                </p>
+                                <p class="carte__info">
+                                    <i class='bx bx-time'></i>
+                                    <?= $dateStr ? formatHeure($dateStr) : 'Heure non précisée' ?>
                                 </p>
                                 <p class="carte__info"><i class='bx bx-euro'></i> <?= $prix ?></p>
                                 <div class="carte__footer">
-                                    <span class="carte__places"><?= $places ?></span>
-                                    <form method="post" action="traitements/inscription.php" style="display:inline;">
+                                    <span class="carte__places"><i class='bx bx-group'></i> <?= $places ?></span>
+                                    <form method="post" action="traitements/reservation_create.php">
                                         <input type="hidden" name="id_activite" value="<?= htmlspecialchars($a['id_activite']) ?>">
                                         <button type="submit" class="bouton bouton--petit bouton--principal">S'inscrire</button>
                                     </form>
@@ -89,27 +116,6 @@ function formatHeure(string $date): string { return date('H\hi', strtotime($date
     </main>
 
     <?php require_once 'includes/particulier_footer.php'; ?>
-
-    <style>
-        .filtres { display:flex; gap:0.5rem; }
-        .actif-filtre { background-color:var(--premiere-couleur); color:white; }
-        .carte__footer { display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem; }
-        .carte__places { font-size:0.8rem; color:var(--couleur-rappel); font-weight:600; }
-        @media screen and (max-width:768px) { .filtres { flex-wrap:wrap; } }
-    </style>
-
     <script src="assets/js/accueil.js"></script>
-    <script>
-        document.querySelectorAll('[data-filtre]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('[data-filtre]').forEach(b => b.classList.remove('actif-filtre'));
-                btn.classList.add('actif-filtre');
-                const filtre = btn.dataset.filtre;
-                document.querySelectorAll('#tous-evenements .carte').forEach(carte => {
-                    carte.style.display = (filtre === 'tout' || carte.dataset.type === filtre) ? '' : 'none';
-                });
-            });
-        });
-    </script>
 </body>
 </html>
