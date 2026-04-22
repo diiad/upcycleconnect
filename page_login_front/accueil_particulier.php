@@ -6,20 +6,20 @@ $responseObjets = Http::get('http://localhost:8080/objets',    [], $_SESSION['to
 $tous_objets    = $responseObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
 
-// Événements à venir (2 prochains)
+// events, 2 prochains
 $responseActiv = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
 $toutes_activ  = is_array($responseActiv['data'] ?? null) ? $responseActiv['data'] : [];
 $a_venir = array_values(array_filter($toutes_activ, fn($a) => strtotime($a['date_activite'] ?? '0') > time()));
 usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));
 $proch_events = array_slice($a_venir, 0, 2);
 
-// Articles / conseils (2 plus récents)
+// articles, 2 recents
 $responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
 $tous_articles    = is_array($responseArticles['data'] ?? null) ? $responseArticles['data'] : [];
 usort($tous_articles, fn($a,$b) => strtotime($b['date_publi'] ?? '0') - strtotime($a['date_publi'] ?? '0'));
 $conseils = array_slice($tous_articles, 0, 2);
 
-// les objet qui sont validé et pas posté pas l'user en question
+// valides des autres
 $objets_valides = [];
 // Mes annonces
 $mes_objets     = [];
@@ -32,12 +32,12 @@ foreach ($tous_objets as $o) {
     }
 }
 
-// Trier les validés par date décroissante (plus récents en premier)
+// tri date desc
 usort($objets_valides, function ($a, $b) {
     return strtotime($b['date_depot'] ?? '0') - strtotime($a['date_depot'] ?? '0');
 });
 
-// Statut CSS helper
+// css statut
 function classeStatutAccueil(string $statut): string {
     $s = strtolower($statut);
     if (str_contains($s, 'valid'))  return 'validee';

@@ -68,7 +68,7 @@ $nb_conteneur = count(array_filter(
 
     <main class="principal">
 
-        <!-- Bannière -->
+        <!-- banniere -->
         <div class="accueil__bienvenue carte professionnel">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Annonces des particuliers</h1>
@@ -79,7 +79,7 @@ $nb_conteneur = count(array_filter(
             </div>
         </div>
 
-        <!-- EN ATTENTE DE SCAN -->
+        <!-- pending -->
         <?php if (!empty($pending)): ?>
         <div class="accueil__section">
             <div class="section__entete">
@@ -122,7 +122,7 @@ $nb_conteneur = count(array_filter(
         </div>
         <?php endif; ?>
 
-        <!-- Filtres -->
+        <!-- filtres -->
         <div class="accueil__section">
             <div class="section__entete">
                 <h2 class="section__titre">

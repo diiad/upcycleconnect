@@ -2,16 +2,16 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-// Messages de retour après soumission
+// retour form
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 $code_depot = htmlspecialchars($_GET['code'] ?? '');
 
-// Récupération des objets
+// objets
 $responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
 $tous_objets = $responseObjets['data'] ?? [];
 
-// Helper : normalise le statut (gère 'valide' et 'validé', 'rejete' et 'refusé', etc.)
+// normalise statut
 function estStatut(string $valeur, string $cle): bool {
     $v = mb_strtolower(trim($valeur));
     return match($cle) {
@@ -22,9 +22,9 @@ function estStatut(string $valeur, string $cle): bool {
     };
 }
 
-// Mes annonces : objets déposés par l'utilisateur connecté
+// mes objets
 $mes_objets = [];
-// Annonces disponibles : objets validés des autres utilisateurs
+// dispo
 $objets_dispo = [];
 
 if (is_array($tous_objets)) {
@@ -39,13 +39,13 @@ if (is_array($tous_objets)) {
 
 $nb_en_attente = count(array_filter($mes_objets, fn($o) => estStatut($o['statut_validation'] ?? '', 'en_attente')));
 
-// Récupération des conteneurs
+// conteneurs
 $responseConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
 $conteneurs = $responseConteneurs['data'] ?? [];
-// Seuls les conteneurs libres peuvent recevoir un dépôt
+// libres seulement
 $conteneurs_libres = array_values(array_filter($conteneurs, fn($c) => ($c['etat'] ?? '') === 'libre'));
 
-// Récupération des dépôts → map id_objet => depot
+// depots, map id_objet
 $responseDepots = Http::get('http://localhost:8080/depots', [], $_SESSION['token'] ?? null);
 $tous_depots = $responseDepots['data'] ?? [];
 $depots_map = [];
@@ -57,13 +57,13 @@ if (is_array($tous_depots)) {
     }
 }
 
-// Objets validés de l'utilisateur sans dépôt enregistré
+// valides sans depot
 $mes_objets_valides_sans_depot = array_values(array_filter(
     $mes_objets,
     fn($o) => estStatut($o['statut_validation'] ?? '', 'valide') && !isset($depots_map[$o['id_objet']])
 ));
 
-// Utilitaire : classe CSS selon statut de validation
+// css statut
 function classeStatut(string $statut): string
 {
     $statut = strtolower($statut);
@@ -190,7 +190,7 @@ function classeStatut(string $statut): string
                                 </p>
 
                                 <?php if ($aDepot): ?>
-                                    <!-- Code-barre du dépôt -->
+                                    <!-- barcode depot -->
                                     <div class="depot-info">
                                         <i class='bx bx-barcode' style="color:#558b2f;"></i>
                                         <a href="barcode.php?code=<?= urlencode($depot['code_barre_unique']) ?>&id_depot=<?= urlencode($depot['id_depot']) ?>&id_box=<?= urlencode($depot['id_box']) ?>"
@@ -201,7 +201,7 @@ function classeStatut(string $statut): string
                                             onclick="navigator.clipboard.writeText('<?= htmlspecialchars($depot['code_barre_unique']) ?>'); this.textContent='✓'; setTimeout(()=>this.textContent='⎘',1500)">⎘</button>
                                     </div>
                                 <?php elseif ($estValide && !empty($conteneurs_libres)): ?>
-                                    <!-- Bouton déposer en conteneur -->
+                                    <!-- btn depot conteneur -->
                                     <button class="btn-deposer-conteneur bouton bouton--xs"
                                         data-id="<?= $id_objet ?>"
                                         data-nom="<?= $titre ?>">
@@ -352,13 +352,13 @@ function classeStatut(string $statut): string
                 <form id="form-conteneur" method="post" action="traitements/depot.php">
                     <input type="hidden" name="id_objet" id="depot-id-objet">
 
-                    <!-- Nom de l'objet pré-sélectionné (depuis le bouton carte) -->
+                    <!-- objet preselect -->
                     <div id="depot-objet-preselect" style="display:none; margin-bottom:0.75rem;">
                         <p style="font-size:0.9rem; color:#555;">Objet sélectionné :</p>
                         <strong id="depot-nom-objet" style="font-size:1rem;"></strong>
                     </div>
 
-                    <!-- Sélecteur d'objet (depuis le bouton général) -->
+                    <!-- select objet -->
                     <div class="connexion__zone" id="zone-select-objet">
                         <i class='bx bx-package'></i>
                         <select id="select-objet-depot" class="connexion__champ">
@@ -372,7 +372,7 @@ function classeStatut(string $statut): string
                         </select>
                     </div>
 
-                    <!-- Sélecteur de conteneur libre -->
+                    <!-- select conteneur -->
                     <div class="connexion__zone">
                         <i class='bx bx-map'></i>
                         <select name="id_box" class="connexion__champ" required>

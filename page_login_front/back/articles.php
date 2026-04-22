@@ -8,10 +8,10 @@ $token = $_SESSION['token'] ?? null;
 $rArticles = Http::get('http://localhost:8080/articles', [], $token);
 $articles  = is_array($rArticles['data'] ?? null) ? $rArticles['data'] : [];
 
-// Tri par date de publication decroissante
+// tri date desc
 usort($articles, fn($a,$b) => strtotime($b['date_publi'] ?? '0') - strtotime($a['date_publi'] ?? '0'));
 
-// Compteurs par type
+// compteurs type
 $types_count = [];
 foreach ($articles as $a) {
     $t = strtolower($a['type_article'] ?? 'autre');
@@ -91,7 +91,7 @@ $onglet = $_GET['onglet'] ?? 'liste';
                     </a>
                 </div>
 
-                <!-- LISTE ================== -->
+                <!-- liste -->
                 <?php if ($onglet === 'liste'): ?>
                 <section class="accueil__section">
                     <div class="section__entete">
@@ -162,7 +162,7 @@ $onglet = $_GET['onglet'] ?? 'liste';
                     <?php endif; ?>
                 </section>
 
-                <!-- NOUVEL ARTICLE ================== -->
+                <!-- nouvel article -->
                 <?php elseif ($onglet === 'nouveau'): ?>
                 <section class="accueil__section">
                     <div class="section__entete">
@@ -215,7 +215,7 @@ $onglet = $_GET['onglet'] ?? 'liste';
 
     <script src="assets/js/main.js"></script>
     <script>
-    // Filtre par type (masque/affiche les lignes)
+    // filtre type
     document.getElementById('filtre-type')?.addEventListener('change', function() {
         const val = this.value;
         document.querySelectorAll('#table-articles tbody tr').forEach(tr => {
@@ -223,7 +223,7 @@ $onglet = $_GET['onglet'] ?? 'liste';
         });
     });
 
-    // Supprimer un article
+    // supprimer
     document.querySelectorAll('.btn-suppr-article').forEach(btn => {
         btn.addEventListener('click', () => {
             if (confirm('Supprimer cet article ? Cette action est irréversible.')) {

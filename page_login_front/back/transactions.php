@@ -21,12 +21,12 @@ $users_map  = array_column($users,  null, 'id_user');
 $objets_map = array_column($objets, null, 'id_objet');
 $types_map  = array_column($types_abo, null, 'id_type_abo');
 
-// Stats transactions
+// stats transac
 $ca_total          = array_sum(array_column($transactions, 'montant'));
 $commission_totale = array_sum(array_column($transactions, 'commission'));
 $nb_transactions   = count($transactions);
 
-// Stats abonnements
+// stats abos
 $now = time();
 $abos_actifs    = array_filter($abonnements, fn($a) => strtotime($a['date_fin'] ?? '0') >= $now);
 $nb_abos_actifs = count($abos_actifs);
@@ -106,7 +106,7 @@ $onglet = $_GET['onglet'] ?? 'transactions';
                     </a>
                 </div>
 
-                <!-- TRANSACTIONS ==================== -->
+                <!-- transactions -->
                 <?php if ($onglet === 'transactions'): ?>
                 <section class="accueil__section">
                     <div class="section__entete">
@@ -183,7 +183,7 @@ $onglet = $_GET['onglet'] ?? 'transactions';
                     <?php endif; ?>
                 </section>
 
-                <!-- ABONNEMENTS ==================== -->
+                <!-- abonnements -->
                 <?php else: ?>
                 <section class="accueil__section">
                     <div class="section__entete">
@@ -209,7 +209,7 @@ $onglet = $_GET['onglet'] ?? 'transactions';
                             </thead>
                             <tbody>
                             <?php
-                            // Trier : actifs en premier, puis par date de fin décroissante
+                            // actifs d'abord, date desc
                             usort($abonnements, function($a, $b) use ($now) {
                                 $finA = strtotime($a['date_fin'] ?? '0');
                                 $finB = strtotime($b['date_fin'] ?? '0');

@@ -17,7 +17,7 @@ if (empty($id_depot) || empty($id_box)) {
     exit;
 }
 
-// 1. Récupérer le dépôt actuel
+// depot actuel
 $depotResp = Http::get("http://localhost:8080/depots/{$id_depot}", [], $token);
 $depot = $depotResp['data'] ?? null;
 
@@ -26,11 +26,11 @@ if (!$depot) {
     exit;
 }
 
-// 2. Marquer le dépôt comme effectué (date_depot = maintenant)
+// depot effectué
 $depot['date_depot'] = date('Y-m-d\TH:i:s\Z');
 Http::put("http://localhost:8080/depots/{$id_depot}", $depot, [], $token);
 
-// 3. Passer le conteneur à "occupe"
+// conteneur → occupe
 $contResp = Http::get("http://localhost:8080/conteneurs/{$id_box}", [], $token);
 $cont = $contResp['data'] ?? null;
 if ($cont) {
@@ -38,7 +38,7 @@ if ($cont) {
     Http::put("http://localhost:8080/conteneurs/{$id_box}", $cont, [], $token);
 }
 
-// Rediriger vers barcode.php avec le flag de simulation
+// redirect barcode, flag sim
 $params = http_build_query([
     'code'     => $code,
     'id_depot' => $id_depot,

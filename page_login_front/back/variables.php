@@ -5,12 +5,12 @@ $response = Http::get("http://localhost:8080/users", [], $_SESSION['token'] ?? n
 $users = $response['data']; //liste d'users
 
 
-$nbUser = 0;  //----> nb de users
+$nbUser = 0;  // nb users
 if (is_array($users)) {
     $nbUser = count($users);
 }
 
-//récup le nb de user avec le role 'pro'
+// nb pros
 $pro_count = 0;
 if (is_array($users)) {
     foreach ($users as $u) {
@@ -23,7 +23,7 @@ if (is_array($users)) {
 $response = Http::get("http://localhost:8080/objets", [], $_SESSION['token'] ?? null);
 $objets = $response['data'];
 
-$nbObjet = 0;  //----> nb d'objet
+$nbObjet = 0;  // nb objets
 if (is_array($objets)) {
     $nbObjet = count($objets);
 }
@@ -31,7 +31,7 @@ if (is_array($objets)) {
 
 $derniers_inscrits = [];
 if (is_array($users)) {
-    // Trier les utilisateurs par date d'inscription (du plus récent au plus ancien)
+    // tri date inscription
     usort($users, function($a, $b) {
         $dateA = isset($a['date_inscription']) ? strtotime($a['date_inscription']) : 0;
         $dateB = isset($b['date_inscription']) ? strtotime($b['date_inscription']) : 0;
@@ -41,7 +41,7 @@ if (is_array($users)) {
     $derniers_inscrits = array_slice($users, 0, 5);
 }
 
-// Objets en attente de validation (tri par titre croissant)
+// en attente, tri titre
 $objets_en_attente = [];
 if (is_array($objets)) {
     foreach ($objets as $o) {
@@ -52,7 +52,7 @@ if (is_array($objets)) {
     usort($objets_en_attente, fn($a, $b) => strcasecmp($a['titre'] ?? '', $b['titre'] ?? ''));
 }
 
-// Map des utilisateurs par ID pour afficher le nom du déposant
+// map users par id
 $users_map = [];
 if (is_array($users)) {
     foreach ($users as $u) {
@@ -64,7 +64,7 @@ if (is_array($users)) {
 $response_cont = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
 $conteneurs = is_array($response_cont['data']) ? $response_cont['data'] : [];
 
-// Dépôts actifs par conteneur (date_recuperation vide = objet encore en box)
+// depots actifs
 $response_dep = Http::get("http://localhost:8080/depots", [], $_SESSION['token'] ?? null);
 $tous_depots = is_array($response_dep['data']) ? $response_dep['data'] : [];
 

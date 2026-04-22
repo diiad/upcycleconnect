@@ -6,7 +6,7 @@ require_once '../traitements/session_info.php';
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
-// Données API
+// données api
 $responsePros  = Http::get('http://localhost:8080/users',            [], $_SESSION['token'] ?? null);
 $responseAbos  = Http::get('http://localhost:8080/abonnements',      [], $_SESSION['token'] ?? null);
 $responseTypes = Http::get('http://localhost:8080/type-abonnements', [], $_SESSION['token'] ?? null);
@@ -18,21 +18,21 @@ if (!is_array($tous_users))  $tous_users  = [];
 if (!is_array($abonnements)) $abonnements = [];
 if (!is_array($formules))    $formules    = [];
 
-// Filtrer uniquement les pros
+// pros seulement
 $pros = array_values(array_filter($tous_users, fn($u) => ($u['role'] ?? '') === 'pro'));
 usort($pros, fn($a, $b) => strcasecmp($a['nom'] ?? '', $b['nom'] ?? ''));
 
-// Index formules par id
+// index formules
 $formules_map = [];
 foreach ($formules as $f) {
     $formules_map[$f['id_type_abo']] = $f;
 }
 
-// Index abonnements par id_user_pro (dernier abonnement si plusieurs)
+// index abos par pro
 $abos_par_pro = [];
 foreach ($abonnements as $a) {
     $uid = $a['id_user_pro'] ?? '';
-    // Garder le plus récent (date_fin la plus grande)
+    // plus récent
     if (!isset($abos_par_pro[$uid]) ||
         strtotime($a['date_fin'] ?? '0') > strtotime($abos_par_pro[$uid]['date_fin'] ?? '0')) {
         $abos_par_pro[$uid] = $a;
@@ -71,7 +71,7 @@ if ($filtre === 'actif') {
     $pros_affiches = array_values(array_filter($pros, fn($p) => !isset($abos_par_pro[$p['id_user'] ?? ''])));
 }
 
-// Helper statut abonnement
+// statut abo
 function statutAbo(?array $abo): array {
     if (!$abo) return ['classe' => 'inactif', 'label' => 'Sans abonnement'];
     $fin = strtotime($abo['date_fin'] ?? '0');
@@ -245,7 +245,7 @@ function statutAbo(?array $abo): array {
         </div>
     </main>
 
-    <!-- Assigner un abonnement -->
+    <!-- assigner abo -->
     <div id="modal-assigner" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-assigner">&times;</span>
@@ -280,7 +280,7 @@ function statutAbo(?array $abo): array {
         </div>
     </div>
 
-    <!-- Modifier un abonnement -->
+    <!-- modifier abo -->
     <div id="modal-modifier" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-modifier">&times;</span>
@@ -332,7 +332,7 @@ function statutAbo(?array $abo): array {
         });
     });
 
-    // Bouton Abonner
+    // abonner
     document.querySelectorAll('.btn-assigner-abo').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById('assigner-id-user').value = btn.dataset.idUser;
@@ -341,7 +341,7 @@ function statutAbo(?array $abo): array {
         });
     });
 
-    // Bouton Modifier
+    // modifier
     document.querySelectorAll('.btn-modifier-abo').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById('modifier-id-abo').value  = btn.dataset.idAbo;
@@ -354,7 +354,7 @@ function statutAbo(?array $abo): array {
         });
     });
 
-    // Bouton Supprimer
+    // supprimer
     document.querySelectorAll('.btn-supprimer-abo').forEach(btn => {
         btn.addEventListener('click', () => {
             if (confirm(`Supprimer l'abonnement de ${btn.dataset.nom} ?\nCette action est irréversible.`)) {

@@ -176,7 +176,7 @@ if ($filtre_role !== 'tous') {
         </div>
     </main>
 
-    <!-- Créer un utilisateur -->
+    <!-- créer user -->
     <div id="modal-creer-user" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-creer-user">&times;</span>
@@ -214,7 +214,7 @@ if ($filtre_role !== 'tous') {
         </div>
     </div>
 
-    <!-- Modifier un utilisateur -->
+    <!-- modifier user -->
     <div id="modal-modifier-user" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-modifier-user">&times;</span>
@@ -255,7 +255,7 @@ if ($filtre_role !== 'tous') {
 
     <script src="assets/js/main.js"></script>
     <script>
-        // Modaux
+        // modales
         function ouvrirModal(id) { document.getElementById(id).style.display = 'flex'; }
         function fermerModal(id) { document.getElementById(id).style.display = 'none'; }
 
@@ -269,10 +269,10 @@ if ($filtre_role !== 'tous') {
             });
         });
 
-        // Bouton créer
+        // créer
         document.getElementById('btn-creer-user')?.addEventListener('click', () => ouvrirModal('modal-creer-user'));
 
-        // Boutons modifier → pré-remplir le formulaire
+        // modifier, pre-remplir
         document.querySelectorAll('.btn-modifier').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.getElementById('edit-id').value = btn.dataset.id;
@@ -284,7 +284,7 @@ if ($filtre_role !== 'tous') {
             });
         });
 
-        // Boutons supprimer
+        // supprimer
         document.querySelectorAll('.btn-supprimer').forEach(btn => {
             btn.addEventListener('click', () => {
                 const nom = btn.dataset.nom;
@@ -294,7 +294,7 @@ if ($filtre_role !== 'tous') {
             });
         });
 
-        // Changement de rôle inline
+        // role inline
         document.querySelectorAll('.role-select').forEach(select => {
             select.addEventListener('change', () => {
                 const id = select.dataset.id;

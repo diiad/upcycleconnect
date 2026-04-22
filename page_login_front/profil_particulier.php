@@ -16,7 +16,7 @@ require_once 'traitements/session_info.php';
 
     <main class="principal">
 
-        <!-- Bannière -->
+        <!-- banniere -->
         <div class="accueil__bienvenue carte">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Mon profil</h1>
@@ -27,7 +27,7 @@ require_once 'traitements/session_info.php';
             </div>
         </div>
 
-        <!-- Messages succès / erreur -->
+        <!-- alertes -->
         <?php $succes = $_GET['succes'] ?? null; $erreur = $_GET['erreur'] ?? null; ?>
         <?php if ($succes === 'profil'): ?>
             <div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Profil mis à jour avec succès.</div>
@@ -43,7 +43,7 @@ require_once 'traitements/session_info.php';
 
         <div class="profil-grille">
 
-            <!-- Informations personnelles -->
+            <!-- infos perso -->
             <div class="profil-carte">
                 <h2 class="profil-carte__titre">
                     <i class='bx bx-edit-alt'></i> Mes informations

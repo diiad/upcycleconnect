@@ -83,7 +83,7 @@ function iconeArticlePro(string $type): string {
 
     </main>
 
-    <!-- Modal de lecture -->
+    <!-- modal lecture -->
     <div id="modal-article" class="modal-article">
         <div class="modal-article__boite">
             <div class="modal-article__entete">

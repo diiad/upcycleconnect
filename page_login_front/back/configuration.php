@@ -6,12 +6,12 @@ require_once '../traitements/session_info.php';
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
-// Formules d'abonnement
+// formules abo
 $responseAbos = Http::get('http://localhost:8080/type-abonnements', [], $_SESSION['token'] ?? null);
 $formules = $responseAbos['data'] ?? [];
 if (!is_array($formules)) $formules = [];
 
-// Paramètres globaux (fichier PHP)
+// params globaux
 $fichierConfig = __DIR__ . '/config_params.php';
 $config = [
     'validation_auto'     => false,
@@ -157,7 +157,7 @@ if (file_exists($fichierConfig)) {
         </div>
     </main>
 
-    <!-- Modal : Créer une formule -->
+    <!-- modal creer formule -->
     <div id="modal-creer-formule" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-creer-formule">&times;</span>
@@ -180,7 +180,7 @@ if (file_exists($fichierConfig)) {
         </div>
     </div>
 
-    <!-- Modal : Modifier une formule -->
+    <!-- modal modifier formule -->
     <div id="modal-modifier-formule" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-modifier-formule">&times;</span>

@@ -85,14 +85,14 @@
     <span class="code-texte"><?= $code ?></span>
 
     <?php if ($simule): ?>
-        <!-- État : dépôt simulé avec succès -->
+        <!-- depot simulé -->
         <div style="display:flex; flex-direction:column; align-items:center; gap:0.5rem; background:#e8f5e9; border:1px solid #a5d6a7; border-radius:0.75rem; padding:1rem 1.5rem; text-align:center; max-width:340px; width:100%;">
             <p style="font-weight:600; color:#2e7d32;">Objet déposé dans le conteneur !</p>
             <p style="font-size:0.85rem; color:#555;">Le conteneur est marquer comme occupé</p>
         </div>
 
     <?php elseif (!empty($id_depot) && !empty($id_box)): ?>
-        <!-- Bouton de simulation -->
+        <!-- btn sim -->
         <form method="post" action="traitements/simuler_depot.php">
             <input type="hidden" name="id_depot" value="<?= $id_depot ?>">
             <input type="hidden" name="id_box"   value="<?= $id_box ?>">

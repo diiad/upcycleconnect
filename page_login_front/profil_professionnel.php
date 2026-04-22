@@ -2,7 +2,7 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-// Abonnement actif du pro
+// abo actif
 $rAbos    = Http::get('http://localhost:8080/abonnements',      [], $_SESSION['token'] ?? null);
 $rTypes   = Http::get('http://localhost:8080/type-abonnements', [], $_SESSION['token'] ?? null);
 
@@ -10,7 +10,7 @@ $tous_abos  = is_array($rAbos['data']  ?? null) ? $rAbos['data']  : [];
 $tous_types = is_array($rTypes['data'] ?? null) ? $rTypes['data'] : [];
 $types_map  = array_column($tous_types, null, 'id_type_abo');
 
-// Trouver l'abonnement le plus récent de l'utilisateur
+// abo le plus récent
 $mon_abo = null;
 foreach ($tous_abos as $a) {
     if (($a['id_user_pro'] ?? '') === ($_SESSION['id_user'] ?? '')) {
@@ -46,7 +46,7 @@ $erreur = $_GET['erreur'] ?? null;
 
     <main class="principal">
 
-        <!-- Bannière -->
+        <!-- banniere -->
         <div class="accueil__bienvenue carte">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Mon profil</h1>
@@ -57,7 +57,7 @@ $erreur = $_GET['erreur'] ?? null;
             </div>
         </div>
 
-        <!-- Messages succès / erreur -->
+        <!-- alertes -->
         <?php if ($succes === 'profil'): ?>
             <div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Profil mis à jour avec succès.</div>
         <?php elseif ($succes === 'mdp'): ?>
@@ -72,7 +72,7 @@ $erreur = $_GET['erreur'] ?? null;
 
         <div class="profil-grille">
 
-            <!-- Informations personnelles -->
+            <!-- infos perso -->
             <div class="profil-carte">
                 <h2 class="profil-carte__titre">
                     <i class='bx bx-edit-alt'></i> Mes informations
@@ -101,7 +101,7 @@ $erreur = $_GET['erreur'] ?? null;
                 </form>
             </div>
 
-            <!-- Sécurité + infos compte -->
+            <!-- securite -->
             <div class="profil-carte">
                 <h2 class="profil-carte__titre">
                     <i class='bx bx-lock-alt'></i> Sécurité
@@ -125,7 +125,7 @@ $erreur = $_GET['erreur'] ?? null;
                     </button>
                 </form>
 
-                <!-- Infos compte -->
+                <!-- infos compte -->
                 <div class="profil-info-compte">
                     <p class="profil-info-compte__titre">Infos compte</p>
                     <div class="profil-info-ligne">

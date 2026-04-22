@@ -7,7 +7,7 @@ $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 $code   = $_GET['code']   ?? null; // code barre du dernier dépôt créé
 
-// Chargement des conteneurs
+// conteneurs
 $responseConteneurs = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
 $conteneurs = $responseConteneurs['data'] ?? [];
 if (!is_array($conteneurs)) $conteneurs = [];
@@ -22,13 +22,13 @@ foreach ($conteneurs as $c) {
     $conteneurs_map[$c['id_box']] = $c;
 }
 
-// Chargement des objets validés (pour le formulaire de dépôt)
+// objets valides
 $responseObjets = Http::get("http://localhost:8080/objets", [], $_SESSION['token'] ?? null);
 $tous_objets = $responseObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
 $objets_valides = array_filter($tous_objets, fn($o) => ($o['statut_validation'] ?? '') === 'valide');
 
-// Chargement des dépôts si un conteneur est sélectionné
+// depots si conteneur selectionné
 $voir_depots_id        = $_GET['voir_depots'] ?? null;
 $depots                = [];
 $conteneur_selectionne = null;
@@ -45,7 +45,7 @@ if ($voir_depots_id) {
 
 $labels_etat = ['libre' => 'Libre', 'occupe' => 'Occupé', 'reserve' => 'Réservé'];
 
-// Index des objets par id pour affichage rapide
+// index objets
 $objets_map = [];
 foreach ($tous_objets as $o) {
     $objets_map[$o['id_objet']] = $o;
@@ -90,7 +90,7 @@ foreach ($tous_objets as $o) {
                     <div class="alerte alerte--erreur"><i class='bx bx-error-circle'></i> Veuillez remplir tous les champs obligatoires.</div>
                 <?php endif; ?>
 
-                <!-- STATS -->
+                <!-- stats -->
                 <section class="admin-stats">
                     <div class="carte carte--admin-stat">
                         <i class='bx bx-cabinet' style="color:var(--couleur-admin-fonce)"></i>
@@ -110,7 +110,7 @@ foreach ($tous_objets as $o) {
                     </div>
                 </section>
 
-                <!-- LISTE DES CONTENEURS -->
+                <!-- conteneurs -->
                 <section class="accueil__section">
                     <div class="section__entete">
                         <h2 class="section__titre">Liste des conteneurs</h2>
@@ -164,7 +164,7 @@ foreach ($tous_objets as $o) {
                     <?php endif; ?>
                 </section>
 
-                <!-- SECTION DÉPÔTS -->
+                <!-- depots -->
                 <?php if ($voir_depots_id && $conteneur_selectionne): ?>
                     <section class="accueil__section">
                         <a href="conteneurs.php" class="section-depots__retour">
@@ -234,7 +234,7 @@ foreach ($tous_objets as $o) {
         </div>
     </main>
 
-    <!-- Modal : Créer un dépôt -->
+    <!-- modal depot -->
     <div id="modal-creer-depot" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-creer-depot">&times;</span>
@@ -265,7 +265,7 @@ foreach ($tous_objets as $o) {
         </div>
     </div>
 
-    <!-- Modal : Créer un conteneur -->
+    <!-- modal creer conteneur -->
     <div id="modal-creer-conteneur" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-creer-conteneur">&times;</span>
@@ -290,7 +290,7 @@ foreach ($tous_objets as $o) {
         </div>
     </div>
 
-    <!-- Modal : Modifier un conteneur -->
+    <!-- modal modifier conteneur -->
     <div id="modal-modifier-conteneur" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-modifier-conteneur">&times;</span>
@@ -323,7 +323,7 @@ foreach ($tous_objets as $o) {
         function ouvrirModal(id) { document.getElementById(id).style.display = 'flex'; }
         function fermerModal(id) { document.getElementById(id).style.display = 'none'; }
 
-        // Fermer les modals
+        // modales
         document.querySelectorAll('.modal__fermer[data-modal]').forEach(btn => {
             btn.addEventListener('click', () => fermerModal(btn.dataset.modal));
         });
@@ -334,13 +334,13 @@ foreach ($tous_objets as $o) {
             });
         });
 
-        // Bouton créer conteneur
+        // créer conteneur
         document.getElementById('btn-creer-conteneur')?.addEventListener('click', () => ouvrirModal('modal-creer-conteneur'));
 
-        // Bouton générer dépôt
+        // générer depot
         document.getElementById('btn-creer-depot')?.addEventListener('click', () => ouvrirModal('modal-creer-depot'));
 
-        // Boutons modifier → pré-remplir le formulaire
+        // modifier, pre-remplir
         document.querySelectorAll('.btn-modifier').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.getElementById('edit-id').value           = btn.dataset.id;
@@ -350,7 +350,7 @@ foreach ($tous_objets as $o) {
             });
         });
 
-        // Boutons supprimer conteneur
+        // supprimer conteneur
         document.querySelectorAll('.btn-supprimer').forEach(btn => {
             btn.addEventListener('click', () => {
                 if (confirm('Supprimer le conteneur "' + btn.dataset.localisation + '" ?\nCette action est irréversible.')) {
@@ -359,7 +359,7 @@ foreach ($tous_objets as $o) {
             });
         });
 
-        // Boutons marquer récupéré
+        // marquer récupéré
         document.querySelectorAll('.btn-recuperer').forEach(btn => {
             btn.addEventListener('click', () => {
                 if (confirm('Marquer ce dépôt comme récupéré ?')) {
@@ -368,7 +368,7 @@ foreach ($tous_objets as $o) {
             });
         });
 
-        // Boutons supprimer dépôt
+        // supprimer depot
         document.querySelectorAll('.btn-suppr-depot').forEach(btn => {
             btn.addEventListener('click', () => {
                 if (confirm('Supprimer ce dépôt ? Cette action est irréversible.')) {

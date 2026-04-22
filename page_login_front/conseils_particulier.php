@@ -2,17 +2,17 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-// Récupération des articles depuis l'API
+// articles
 $responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
 $tous_articles    = $responseArticles['data'] ?? [];
 if (!is_array($tous_articles)) $tous_articles = [];
 
-// Tri par date de publication (plus récent en premier)
+// tri date desc
 usort($tous_articles, fn($a, $b) =>
     strtotime($b['date_publi'] ?? 0) - strtotime($a['date_publi'] ?? 0)
 );
 
-// Retourne l'icône Boxicons selon le type d'article
+// icone selon type
 function iconeArticle(string $type): string {
     return match(strtolower($type)) {
         'conseil'  => 'bx-bulb',
@@ -36,7 +36,7 @@ function iconeArticle(string $type): string {
 
     <main class="principal">
 
-        <!-- Bannière -->
+        <!-- banniere -->
         <div class="accueil__bienvenue carte">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Espace Conseils</h1>
@@ -45,7 +45,7 @@ function iconeArticle(string $type): string {
             <i class='bx bx-lightbulb' style="font-size:3rem; color:var(--couleur-attention);"></i>
         </div>
 
-        <!-- Liste des articles -->
+        <!-- articles -->
         <div class="accueil__section">
             <div class="section__entete">
                 <h2 class="section__titre">Articles récents</h2>
@@ -69,7 +69,7 @@ function iconeArticle(string $type): string {
                                     <?= date('d/m/Y', strtotime($article['date_publi'])) ?>
                                 </small>
                             <?php endif; ?>
-                            <!-- data-* : données passées à la modal via JS -->
+                            <!-- data-* pour la modal -->
                             <a href="#"
                                class="article__lien ouvrir-article"
                                data-titre="<?= htmlspecialchars($article['titre']) ?>"
@@ -87,7 +87,7 @@ function iconeArticle(string $type): string {
 
     </main>
 
-    <!-- Modal de lecture complète d'un article (alimentée par JS) -->
+    <!-- modal article -->
     <div id="modal-article" class="modal-article">
         <div class="modal-article__boite">
             <div class="modal-article__entete">
@@ -111,7 +111,7 @@ function iconeArticle(string $type): string {
 
     <script src="assets/js/accueil.js"></script>
     <script>
-        // Ouvre la modal et affiche les données de l'article cliqué
+        // ouvre modal article
         document.querySelectorAll('.ouvrir-article').forEach(lien => {
             lien.addEventListener('click', e => {
                 e.preventDefault();
@@ -125,7 +125,7 @@ function iconeArticle(string $type): string {
             });
         });
 
-        // Ferme la modal (bouton × ou clic en dehors)
+        // ferme modal
         function fermerModal() {
             document.getElementById('modal-article').classList.remove('ouvert');
             document.body.style.overflow = '';

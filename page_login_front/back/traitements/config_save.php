@@ -7,7 +7,7 @@ $taille_max_photo_mo = max(1, (int)($_POST['taille_max_photo_mo'] ?? 5));
 
 $contenu = <<<PHP
 <?php
-// Paramètres généraux — généré automatiquement, ne pas modifier manuellement
+// auto-généré, ne pas toucher
 return [
     'validation_auto'     => $validation_auto,
     'max_objets_par_user' => $max_objets_par_user,

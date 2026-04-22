@@ -112,7 +112,7 @@ $onglet = $_GET['onglet'] ?? 'abonnements';
                     </a>
                 </div>
 
-                <!-- LISTE ABONNEMENTS ================== -->
+                <!-- abonnements -->
                 <?php if ($onglet === 'abonnements'): ?>
                 <section class="accueil__section">
                     <div class="section__entete">

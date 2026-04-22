@@ -15,13 +15,13 @@ $users_raw = $responseUsers['data'] ?? [];
 if (!is_array($users_raw)) $users_raw = [];
 $users_map = array_column($users_raw, null, 'id_user');
 
-// Compteurs pour les stats
+// stats
 $count_total   = count($objets_list);
 $count_attente = count(array_filter($objets_list, fn($o) => ($o['statut_validation'] ?? '') === 'en_attente'));
 $count_valide  = count(array_filter($objets_list, fn($o) => in_array($o['statut_validation'] ?? '', ['valide', 'validé'])));
 $count_refuse  = count(array_filter($objets_list, fn($o) => in_array($o['statut_validation'] ?? '', ['refuse', 'refusé'])));
 
-// Filtrage côté serveur
+// filtre
 $filtre_statut = $_GET['statut'] ?? 'tous';
 $filtre_type   = $_GET['type']   ?? 'tous';
 
@@ -37,7 +37,7 @@ if ($filtre_type !== 'tous') {
     $filtered = array_filter($filtered, fn($o) => ($o['type_transaction'] ?? '') === $filtre_type);
 }
 
-// Retourne la classe et le label du badge selon le statut
+// badge statut
 function badgeStatut(string $s): array {
     $s = strtolower($s);
     if ($s === 'en_attente')                        return ['classe' => 'premium',  'label' => 'En attente'];
@@ -215,7 +215,7 @@ function badgeStatut(string $s): array {
         </div>
     </main>
 
-    <!-- Modal : Détail d'un objet -->
+    <!-- modal detail -->
     <div id="modal-detail" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-detail">&times;</span>
@@ -257,7 +257,7 @@ function badgeStatut(string $s): array {
             </div>
 
             <div class="flex-gap mt-md" id="detail-actions">
-                <!-- Boutons valider/rejeter injectés dynamiquement -->
+                <!-- btns valider/rejeter -->
             </div>
         </div>
     </div>
@@ -266,7 +266,7 @@ function badgeStatut(string $s): array {
 
     <script src="assets/js/main.js"></script>
     <script>
-    // Utilitaires modales
+    // modales
     function ouvrirModal(id) { document.getElementById(id).style.display = 'flex'; }
     function fermerModal(id) { document.getElementById(id).style.display = 'none'; }
 
@@ -278,7 +278,7 @@ function badgeStatut(string $s): array {
         if (m && e.target === m) fermerModal('modal-detail');
     });
 
-    // Filtres (rechargement de page)
+    // filtres
     function appliquerFiltres() {
         const statut = document.getElementById('filtre-statut').value;
         const type   = document.getElementById('filtre-type').value;
@@ -290,7 +290,7 @@ function badgeStatut(string $s): array {
     document.getElementById('filtre-statut').addEventListener('change', appliquerFiltres);
     document.getElementById('filtre-type').addEventListener('change', appliquerFiltres);
 
-    // Modal détail
+    // detail
     document.querySelectorAll('.btn-detail').forEach(btn => {
         btn.addEventListener('click', () => {
             const d     = btn.dataset;
@@ -305,7 +305,7 @@ function badgeStatut(string $s): array {
             document.getElementById('detail-statut').textContent      = d.statut || '—';
             document.getElementById('detail-description').textContent = d.description || '(Aucune description)';
 
-            // Photo ou placeholder
+            // photo
             const wrapper = document.getElementById('detail-photo-wrapper');
             if (d.photo && d.photo.trim()) {
                 const src = d.photo.startsWith('http') ? d.photo : '../' + d.photo;
@@ -314,7 +314,7 @@ function badgeStatut(string $s): array {
                 wrapper.innerHTML = `<div class="detail-photo vide"><i class='bx bx-image'></i></div>`;
             }
 
-            // Boutons d'action dans la modal
+            // actions modal
             const actionsDiv = document.getElementById('detail-actions');
             actionsDiv.innerHTML = '';
             const statutLow = d.statut.toLowerCase();
@@ -340,7 +340,7 @@ function badgeStatut(string $s): array {
         return b;
     }
 
-    // Validation / Rejet via fetch
+    // valider/rejeter
     async function envoyerValidation(btn, id_objet, action, dansMod = false) {
         if (!confirm(`Voulez-vous vraiment ${action} cette annonce ?`)) return;
 
@@ -388,7 +388,7 @@ function badgeStatut(string $s): array {
         });
     });
 
-    // Toast (notification bas-droite)
+    // toast
     function afficherToast(message, type) {
         const icons = { succes:'bx-check-circle', refus:'bx-block', erreur:'bx-error-circle' };
         const toast = document.createElement('div');

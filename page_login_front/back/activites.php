@@ -11,7 +11,7 @@ $responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION[
 $toutes = $responseActivites['data'] ?? [];
 if (!is_array($toutes)) $toutes = [];
 
-// Trier par date croissante
+// tri date
 usort($toutes, fn($a, $b) => strtotime($a['date_activite'] ?? 0) - strtotime($b['date_activite'] ?? 0));
 
 $now = time();
@@ -38,7 +38,7 @@ if ($filtre_date === 'avenir') {
     $liste = array_values(array_filter($liste, fn($a) => strtotime($a['date_activite'] ?? 0) < $now));
 }
 
-// Helper badge type
+// badge type
 function badgeType(string $t): array {
     return match($t) {
         'formation' => ['classe' => 'en-cours',  'label' => 'Formation'],
@@ -147,7 +147,7 @@ function badgeType(string $t): array {
                                 $heure    = $ts ? date('H\hi', $ts)     : '';
                                 $cap      = $a['capacite_max'] ?? null;
                                 $prix_val = (float)($a['prix'] ?? 0);
-                                // Formatage de la date pour datetime-local input (YYYY-MM-DDTHH:MM)
+                                // format datetime-local
                                 $date_input = $ts ? date('Y-m-d\TH:i', $ts) : '';
                             ?>
                             <tr class="<?= $passe ? 'tr--passe' : '' ?>">
@@ -211,7 +211,7 @@ function badgeType(string $t): array {
         </div>
     </main>
 
-    <!-- Modal : Créer -->
+    <!-- modal creer -->
     <div id="modal-creer" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-creer">&times;</span>
@@ -278,7 +278,7 @@ function badgeType(string $t): array {
         </div>
     </div>
 
-    <!-- Modal : Modifier -->
+    <!-- modal modifier -->
     <div id="modal-modifier" class="modal" style="display:none;">
         <div class="modal__contenu">
             <span class="modal__fermer" data-modal="modal-modifier">&times;</span>
@@ -347,7 +347,7 @@ function badgeType(string $t): array {
         </div>
     </div>
 
-    <!-- Modal : Inscrits -->
+    <!-- modal inscrits -->
     <div id="modal-inscrits" class="modal" style="display:none;">
         <div class="modal__contenu" style="max-width:700px; width:95%;">
             <span class="modal__fermer" data-modal="modal-inscrits">&times;</span>
@@ -442,10 +442,10 @@ function badgeType(string $t): array {
     document.getElementById('filtre-type').addEventListener('change', appliquerFiltres);
     document.getElementById('filtre-date').addEventListener('change', appliquerFiltres);
 
-    // Bouton créer
+    // créer
     document.getElementById('btn-creer').addEventListener('click', () => ouvrirModal('modal-creer'));
 
-    // Bouton modifier
+    // modifier
     document.querySelectorAll('.btn-modifier').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById('edit-id').value          = btn.dataset.id;
@@ -460,7 +460,7 @@ function badgeType(string $t): array {
         });
     });
 
-    // Bouton supprimer
+    // supprimer
     document.querySelectorAll('.btn-supprimer').forEach(btn => {
         btn.addEventListener('click', () => {
             if (confirm(`Supprimer "${btn.dataset.titre}" ?\nCette action est irréversible.`)) {
@@ -469,7 +469,7 @@ function badgeType(string $t): array {
         });
     });
 
-    // Bouton Inscrits
+    // inscrits
     document.querySelectorAll('.btn-inscrits').forEach(btn => {
         btn.addEventListener('click', () => {
             const id    = btn.dataset.id;
@@ -532,7 +532,7 @@ function badgeType(string $t): array {
                 html += '</tbody></table></div>';
                 document.getElementById('inscrits-contenu').innerHTML = html;
 
-                // Boutons désinscrire
+                // désinscrire
                 document.querySelectorAll('.btn-desinscrire').forEach(b => {
                     b.addEventListener('click', () => {
                         if (!confirm(`Désinscrire ${b.dataset.nom} de cet événement ?`)) return;

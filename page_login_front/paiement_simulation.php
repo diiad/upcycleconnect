@@ -9,7 +9,7 @@ $code     = $_GET['code']     ?? '';
 $titre    = $_GET['titre']    ?? 'Objet';
 $prix     = (float)($_GET['prix'] ?? 0);
 
-// Sécurité : si les paramètres manquent, retour
+// si param en moins, retour
 if (!$id_depot || !$code) {
     header('Location: accueil_professionnel.php');
     exit;
@@ -218,13 +218,13 @@ if (!$id_depot || !$code) {
     <?php require_once 'includes/professionnel_footer.php'; ?>
 
     <script>
-        // Formatage automatique du numéro de carte
+        // format carte
         document.getElementById('num-carte').addEventListener('input', function () {
             let v = this.value.replace(/\D/g, '').substring(0, 16);
             this.value = v.replace(/(.{4})/g, '$1 ').trim();
         });
 
-        // Formatage automatique MM/AA
+        // format MM/AA
         document.getElementById('exp-carte').addEventListener('input', function () {
             let v = this.value.replace(/\D/g, '').substring(0, 4);
             if (v.length >= 3) v = v.substring(0, 2) + '/' + v.substring(2);

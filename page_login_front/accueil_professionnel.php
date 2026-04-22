@@ -38,7 +38,7 @@ foreach ($tous_depots as $dep) {
     }
 }
 
-// tous objets valides en box (pas seulement ceux des autres)
+// valides en box
 $objets_conteneur = array_values(
     array_filter($tous_objets, fn($o) =>
         ($o['statut_validation'] ?? '') === 'validé' &&
@@ -99,7 +99,7 @@ $co2       = round($score * 2.5);
 
     <main class="principal">
 
-        <!-- BIENVENUE -->
+        <!-- bienvenue -->
         <div class="accueil__bienvenue carte professionnel">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Bonjour <?= htmlspecialchars($user['prenom'] ?? '') ?> !</h1>
@@ -175,7 +175,7 @@ $co2       = round($score * 2.5);
         </div>
 
 
-        <!-- EN ATTENTE DE SCAN -->
+        <!-- pending -->
         <?php if (!empty($pending)): ?>
         <div class="accueil__section">
             <div class="section__entete">
@@ -221,7 +221,7 @@ $co2       = round($score * 2.5);
         </div>
         <?php endif; ?>
 
-        <!-- OBJETS EN CONTENEUR -->
+        <!-- conteneur -->
         <div class="accueil__section">
             <div class="section__entete">
                 <h2 class="section__titre">
