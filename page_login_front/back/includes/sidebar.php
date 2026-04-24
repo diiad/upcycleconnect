@@ -55,6 +55,11 @@ $page_courante = basename($_SERVER['PHP_SELF']);
             </a>
         </li> -->
         <li class="admin-sidebar__item">
+            <a href="stats_ia.php" class="admin-sidebar__lien <?= $page_courante === 'stats_ia.php' ? 'actif' : '' ?>">
+                <i class='bx bx-brain'></i> Statistiques
+            </a>
+        </li>
+        <li class="admin-sidebar__item">
             <a href="configuration.php" class="admin-sidebar__lien <?= $page_courante === 'configuration.php' ? 'actif' : '' ?>">
                 <i class='bx bx-cog'></i> Configuration
             </a>
