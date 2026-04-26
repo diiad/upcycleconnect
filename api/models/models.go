@@ -151,3 +151,21 @@ type RecuperationEnAttente struct {
 	IDBox           string    `json:"id_box"`
 	DateReclamation time.Time `json:"date_reclamation"`
 }
+
+type ProjetUpcycling struct {
+	IDProjet     string    `json:"id_projet"`
+	Titre        string    `json:"titre"`
+	Description  string    `json:"description"`
+	Categorie    string    `json:"categorie"`
+	DateCreation time.Time `json:"date_creation"`
+	IDUser       string    `json:"id_user"`
+}
+
+type EtapeProjet struct {
+	IDEtape      string    `json:"id_etape"`
+	IDProjet     string    `json:"id_projet"`
+	Titre        string    `json:"titre"`
+	EstFait      bool      `json:"est_fait"`
+	Ordre        int       `json:"ordre"`
+	DateCreation time.Time `json:"date_creation"`
+}

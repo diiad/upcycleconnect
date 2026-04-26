@@ -742,3 +742,122 @@ func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
+// projets upcycling
+func CreateProjet(w http.ResponseWriter, r *http.Request) {
+	var p models.ProjetUpcycling
+	if err := decodeJSON(r, &p); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	p.IDProjet = uuid.New().String()
+	if err := db.CreateProjet(p); err != nil {
+		http.Error(w, "Erreur lors de la création du projet", 500)
+		return
+	}
+	respondJSON(w, 201, p)
+}
+
+func GetAllProjets(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllProjets()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.ProjetUpcycling{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func GetProjet(w http.ResponseWriter, r *http.Request) {
+	p, err := db.GetProjet(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Projet non trouvé", 404)
+		return
+	}
+	respondJSON(w, 200, p)
+}
+
+func GetProjetsByUser(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetProjetsByUser(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.ProjetUpcycling{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func UpdateProjet(w http.ResponseWriter, r *http.Request) {
+	var p models.ProjetUpcycling
+	if err := decodeJSON(r, &p); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	p.IDProjet = r.PathValue("id")
+	if err := db.UpdateProjet(p); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, p)
+}
+
+func DeleteProjet(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteProjet(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+// etapes de projet
+func CreateEtape(w http.ResponseWriter, r *http.Request) {
+	var e models.EtapeProjet
+	if err := decodeJSON(r, &e); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	e.IDEtape = uuid.New().String()
+	if err := db.CreateEtape(e); err != nil {
+		http.Error(w, "Erreur lors de la création de l'étape", 500)
+		return
+	}
+	respondJSON(w, 201, e)
+}
+
+func GetEtapesByProjet(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetEtapesByProjet(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.EtapeProjet{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func UpdateEtape(w http.ResponseWriter, r *http.Request) {
+	var e models.EtapeProjet
+	if err := decodeJSON(r, &e); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	e.IDEtape = r.PathValue("id")
+	if err := db.UpdateEtape(e); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, e)
+}
+
+func DeleteEtape(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteEtape(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}

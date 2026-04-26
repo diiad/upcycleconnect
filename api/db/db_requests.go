@@ -542,3 +542,103 @@ func DeleteSession(token string) error {
 	_, err := Conn.Exec("DELETE FROM user_session WHERE token = ?", token)
 	return err
 }
+
+// projets upcycling
+func CreateProjet(p models.ProjetUpcycling) error {
+	_, err := Conn.Exec(
+		"INSERT INTO projet_upcycling (id_projet, titre, description, categorie, id_user) VALUES (?, ?, ?, ?, ?)",
+		p.IDProjet, p.Titre, p.Description, p.Categorie, p.IDUser,
+	)
+	return err
+}
+
+func GetProjet(id string) (models.ProjetUpcycling, error) {
+	var p models.ProjetUpcycling
+	err := Conn.QueryRow(
+		"SELECT id_projet, titre, description, categorie, date_creation, id_user FROM projet_upcycling WHERE id_projet = ?", id,
+	).Scan(&p.IDProjet, &p.Titre, &p.Description, &p.Categorie, &p.DateCreation, &p.IDUser)
+	return p, err
+}
+
+func GetAllProjets() ([]models.ProjetUpcycling, error) {
+	rows, err := Conn.Query("SELECT id_projet, titre, description, categorie, date_creation, id_user FROM projet_upcycling ORDER BY date_creation DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.ProjetUpcycling
+	for rows.Next() {
+		var p models.ProjetUpcycling
+		rows.Scan(&p.IDProjet, &p.Titre, &p.Description, &p.Categorie, &p.DateCreation, &p.IDUser)
+		list = append(list, p)
+	}
+	return list, nil
+}
+
+func GetProjetsByUser(idUser string) ([]models.ProjetUpcycling, error) {
+	rows, err := Conn.Query(
+		"SELECT id_projet, titre, description, categorie, date_creation, id_user FROM projet_upcycling WHERE id_user = ? ORDER BY date_creation DESC", idUser,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.ProjetUpcycling
+	for rows.Next() {
+		var p models.ProjetUpcycling
+		rows.Scan(&p.IDProjet, &p.Titre, &p.Description, &p.Categorie, &p.DateCreation, &p.IDUser)
+		list = append(list, p)
+	}
+	return list, nil
+}
+
+func UpdateProjet(p models.ProjetUpcycling) error {
+	_, err := Conn.Exec(
+		"UPDATE projet_upcycling SET titre = ?, description = ?, categorie = ? WHERE id_projet = ?",
+		p.Titre, p.Description, p.Categorie, p.IDProjet,
+	)
+	return err
+}
+
+func DeleteProjet(id string) error {
+	_, err := Conn.Exec("DELETE FROM projet_upcycling WHERE id_projet = ?", id)
+	return err
+}
+
+func CreateEtape(e models.EtapeProjet) error {
+	_, err := Conn.Exec(
+		"INSERT INTO etape_projet (id_etape, id_projet, titre, ordre) VALUES (?, ?, ?, ?)",
+		e.IDEtape, e.IDProjet, e.Titre, e.Ordre,
+	)
+	return err
+}
+
+func GetEtapesByProjet(idProjet string) ([]models.EtapeProjet, error) {
+	rows, err := Conn.Query(
+		"SELECT id_etape, id_projet, titre, est_fait, ordre, date_creation FROM etape_projet WHERE id_projet = ? ORDER BY ordre ASC, date_creation ASC", idProjet,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.EtapeProjet
+	for rows.Next() {
+		var e models.EtapeProjet
+		rows.Scan(&e.IDEtape, &e.IDProjet, &e.Titre, &e.EstFait, &e.Ordre, &e.DateCreation)
+		list = append(list, e)
+	}
+	return list, nil
+}
+
+func UpdateEtape(e models.EtapeProjet) error {
+	_, err := Conn.Exec(
+		"UPDATE etape_projet SET titre = ?, est_fait = ? WHERE id_etape = ?",
+		e.Titre, e.EstFait, e.IDEtape,
+	)
+	return err
+}
+
+func DeleteEtape(id string) error {
+	_, err := Conn.Exec("DELETE FROM etape_projet WHERE id_etape = ?", id)
+	return err
+}

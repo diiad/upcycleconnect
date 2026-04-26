@@ -102,6 +102,18 @@ func main() {
 	http.Handle("GET /recuperations-pending/user/{id}", protected(app.GetRecuperationsByUser))
 	http.Handle("DELETE /recuperations-pending/{id}", protected(app.DeleteRecuperationPending))
 
+	http.Handle("POST /projets", protected(app.CreateProjet))
+	http.Handle("GET /projets", protected(app.GetAllProjets))
+	http.Handle("GET /projets/{id}", protected(app.GetProjet))
+	http.Handle("PUT /projets/{id}", protected(app.UpdateProjet))
+	http.Handle("DELETE /projets/{id}", protected(app.DeleteProjet))
+	http.Handle("GET /projets/user/{id}", protected(app.GetProjetsByUser))
+
+	http.Handle("POST /etapes", protected(app.CreateEtape))
+	http.Handle("GET /projets/{id}/etapes", protected(app.GetEtapesByProjet))
+	http.Handle("PUT /etapes/{id}", protected(app.UpdateEtape))
+	http.Handle("DELETE /etapes/{id}", protected(app.DeleteEtape))
+
 	http.Handle("GET /type-abonnements", protected(app.GetAllTypeAbonnements))
 	http.Handle("POST /type-abonnements", protected(app.CreateTypeAbonnement))
 	http.Handle("PUT /type-abonnements/{id}", protected(app.UpdateTypeAbonnement))
