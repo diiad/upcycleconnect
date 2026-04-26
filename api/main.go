@@ -67,6 +67,7 @@ func main() {
 	http.Handle("DELETE /activites/{id}", protected(app.DeleteActivite))
 
 	http.Handle("POST /reservations", protected(app.CreateReservation))
+	http.Handle("GET /reservations", protected(app.GetAllReservations))
 	http.Handle("GET /reservations/{id}", protected(app.GetReservation))
 	http.Handle("PUT /reservations/{id}", protected(app.UpdateReservation))
 	http.Handle("DELETE /reservations/{id}", protected(app.DeleteReservation))
@@ -97,6 +98,7 @@ func main() {
 	http.Handle("DELETE /articles/{id}", protected(app.DeleteArticle))
 
 	http.Handle("POST /recuperations-pending", protected(app.CreateRecuperationPending))
+	http.Handle("GET /recuperations-pending", protected(app.GetAllRecuperationsPending))
 	http.Handle("GET /recuperations-pending/user/{id}", protected(app.GetRecuperationsByUser))
 	http.Handle("DELETE /recuperations-pending/{id}", protected(app.DeleteRecuperationPending))
 

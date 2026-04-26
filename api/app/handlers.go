@@ -394,6 +394,18 @@ func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, res)
 }
+func GetAllReservations(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllReservations()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.Reservation{}
+	}
+	respondJSON(w, 200, data)
+}
+
 func GetReservation(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetReservation(r.PathValue("id"))
 	if err != nil {
@@ -697,6 +709,18 @@ func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respondJSON(w, 201, rec)
+}
+
+func GetAllRecuperationsPending(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllRecuperationsPending()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.RecuperationEnAttente{}
+	}
+	respondJSON(w, 200, data)
 }
 
 func GetRecuperationsByUser(w http.ResponseWriter, r *http.Request) {

@@ -239,6 +239,21 @@ func CreateReservation(r models.Reservation) error {
 	_, err := Conn.Exec("INSERT INTO reservation (id_reservation, id_user, id_activite) VALUES (?, ?, ?)", r.IDReservation, r.IDUser, r.IDActivite)
 	return err
 }
+func GetAllReservations() ([]models.Reservation, error) {
+	rows, err := Conn.Query("SELECT id_reservation, date_reservation, statut_paiement, id_user, id_activite FROM reservation")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.Reservation
+	for rows.Next() {
+		var r models.Reservation
+		rows.Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite)
+		list = append(list, r)
+	}
+	return list, nil
+}
+
 func GetReservation(id string) (models.Reservation, error) {
 	var r models.Reservation
 	err := Conn.QueryRow("SELECT id_reservation, date_reservation, statut_paiement, id_user, id_activite FROM reservation WHERE id_reservation = ?", id).Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite)
@@ -476,6 +491,21 @@ func CreateRecuperationPending(r models.RecuperationEnAttente) error {
 	)
 	return err
 }
+func GetAllRecuperationsPending() ([]models.RecuperationEnAttente, error) {
+	rows, err := Conn.Query("SELECT id_recup, id_depot, id_user_pro, titre, code, id_box, date_reclamation FROM recuperation_en_attente ORDER BY date_reclamation DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.RecuperationEnAttente
+	for rows.Next() {
+		var rec models.RecuperationEnAttente
+		rows.Scan(&rec.IDRecup, &rec.IDDepot, &rec.IDUserPro, &rec.Titre, &rec.Code, &rec.IDBox, &rec.DateReclamation)
+		list = append(list, rec)
+	}
+	return list, nil
+}
+
 func GetRecuperationsByUser(idUser string) ([]models.RecuperationEnAttente, error) {
 	rows, err := Conn.Query(
 		"SELECT id_recup, id_depot, id_user_pro, titre, code, id_box, date_reclamation FROM recuperation_en_attente WHERE id_user_pro = ? ORDER BY date_reclamation DESC",
