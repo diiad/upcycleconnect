@@ -107,7 +107,7 @@ func main() {
 	http.Handle("GET /projets/{id}", protected(app.GetProjet))
 	http.Handle("PUT /projets/{id}", protected(app.UpdateProjet))
 	http.Handle("DELETE /projets/{id}", protected(app.DeleteProjet))
-	http.Handle("GET /projets/user/{id}", protected(app.GetProjetsByUser))
+	http.Handle("GET /users/{id}/projets", protected(app.GetProjetsByUser))
 
 	http.Handle("POST /etapes", protected(app.CreateEtape))
 	http.Handle("GET /projets/{id}/etapes", protected(app.GetEtapesByProjet))
