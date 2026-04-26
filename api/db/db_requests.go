@@ -323,6 +323,20 @@ func DeleteSujet(id string) error {
 	_, err := Conn.Exec("DELETE FROM sujet_forum WHERE id_sujet = ?", id)
 	return err
 }
+func GetSujetsByForum(idForum string) ([]models.SujetForum, error) {
+	rows, err := Conn.Query("SELECT id_sujet, titre, date_creation, id_user, id_forum FROM sujet_forum WHERE id_forum = ? ORDER BY date_creation DESC", idForum)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var sujets []models.SujetForum
+	for rows.Next() {
+		var s models.SujetForum
+		rows.Scan(&s.IDSujet, &s.Titre, &s.DateCreation, &s.IDUser, &s.IDForum)
+		sujets = append(sujets, s)
+	}
+	return sujets, nil
+}
 func CreateMessage(m models.MessageForum) error {
 	_, err := Conn.Exec("INSERT INTO message_forum (id_message, contenu, id_user, id_sujet) VALUES (?, ?, ?, ?)", m.IDMessage, m.Contenu, m.IDUser, m.IDSujet)
 	return err
@@ -339,6 +353,20 @@ func UpdateMessage(m models.MessageForum) error {
 func DeleteMessage(id string) error {
 	_, err := Conn.Exec("DELETE FROM message_forum WHERE id_message = ?", id)
 	return err
+}
+func GetMessagesBySujet(idSujet string) ([]models.MessageForum, error) {
+	rows, err := Conn.Query("SELECT id_message, contenu, date_post, id_user, id_sujet FROM message_forum WHERE id_sujet = ? ORDER BY date_post ASC", idSujet)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var messages []models.MessageForum
+	for rows.Next() {
+		var m models.MessageForum
+		rows.Scan(&m.IDMessage, &m.Contenu, &m.DatePost, &m.IDUser, &m.IDSujet)
+		messages = append(messages, m)
+	}
+	return messages, nil
 }
 
 // articles

@@ -507,6 +507,17 @@ func DeleteSujet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+func GetSujetsByForum(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetSujetsByForum(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur", 500)
+		return
+	}
+	if data == nil {
+		data = []models.SujetForum{}
+	}
+	respondJSON(w, 200, data)
+}
 func CreateMessage(w http.ResponseWriter, r *http.Request) {
 	var m models.MessageForum
 	decodeJSON(r, &m)
@@ -534,6 +545,17 @@ func UpdateMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respondJSON(w, 200, m)
+}
+func GetMessagesBySujet(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetMessagesBySujet(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur", 500)
+		return
+	}
+	if data == nil {
+		data = []models.MessageForum{}
+	}
+	respondJSON(w, 200, data)
 }
 func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteMessage(r.PathValue("id")); err != nil {

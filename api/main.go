@@ -82,11 +82,13 @@ func main() {
 	http.Handle("GET /sujets/{id}", protected(app.GetSujet))
 	http.Handle("PUT /sujets/{id}", protected(app.UpdateSujet))
 	http.Handle("DELETE /sujets/{id}", protected(app.DeleteSujet))
+	http.Handle("GET /forums/{id}/sujets", protected(app.GetSujetsByForum))
 
 	http.Handle("POST /messages", protected(app.CreateMessage))
 	http.Handle("GET /messages/{id}", protected(app.GetMessage))
 	http.Handle("PUT /messages/{id}", protected(app.UpdateMessage))
 	http.Handle("DELETE /messages/{id}", protected(app.DeleteMessage))
+	http.Handle("GET /sujets/{id}/messages", protected(app.GetMessagesBySujet))
 
 	http.Handle("POST /articles", protected(app.CreateArticle))
 	http.Handle("GET /articles", protected(app.GetAllArticles))
