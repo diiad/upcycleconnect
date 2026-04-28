@@ -11,7 +11,7 @@ if (empty($id_user) || empty($new_role)) {
 }
 
 
-$current = Http::get('http://localhost:8080/users/' . urlencode($id_user), [], $_SESSION['token'] ?? null);
+$current = Http::get('http://localhost:8081/users/' . urlencode($id_user), [], $_SESSION['token'] ?? null);
 $userData = $current['data'] ?? null;
 
 if (!$userData) {
@@ -20,7 +20,7 @@ if (!$userData) {
 }
 
 // maj du rôle
-$response = Http::put('http://localhost:8080/users/' . urlencode($id_user), [
+$response = Http::put('http://localhost:8081/users/' . urlencode($id_user), [
     'nom'    => $userData['nom'] ?? '',
     'prenom' => $userData['prenom'] ?? '',
     'email'  => $userData['email'] ?? '',

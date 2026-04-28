@@ -11,7 +11,7 @@ if (!$id_depot) {
 }
 
 $response = Http::delete(
-    'http://localhost:8080/depots/' . $id_depot,
+    'http://localhost:8081/depots/' . $id_depot,
     [],
     $_SESSION['token'] ?? null
 );

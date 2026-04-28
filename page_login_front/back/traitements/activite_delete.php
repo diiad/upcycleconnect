@@ -10,7 +10,7 @@ if (empty($id)) {
 }
 
 $response = Http::delete(
-    'http://localhost:8080/activites/' . urlencode($id),
+    'http://localhost:8081/activites/' . urlencode($id),
     [],
     $_SESSION['token'] ?? null
 );

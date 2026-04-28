@@ -3,8 +3,8 @@ session_start();
 require_once 'traitements/session_info.php';
 
 // abo actif
-$rAbos    = Http::get('http://localhost:8080/abonnements',      [], $_SESSION['token'] ?? null);
-$rTypes   = Http::get('http://localhost:8080/type-abonnements', [], $_SESSION['token'] ?? null);
+$rAbos    = Http::get('http://localhost:8081/abonnements',      [], $_SESSION['token'] ?? null);
+$rTypes   = Http::get('http://localhost:8081/type-abonnements', [], $_SESSION['token'] ?? null);
 
 $tous_abos  = is_array($rAbos['data']  ?? null) ? $rAbos['data']  : [];
 $tous_types = is_array($rTypes['data'] ?? null) ? $rTypes['data'] : [];

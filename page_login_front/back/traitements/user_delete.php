@@ -10,7 +10,7 @@ if (empty($_GET['id'])) {
 $id_user = $_GET['id'];
 
 $response = Http::delete(
-    'http://localhost:8080/users/' . urlencode($id_user),
+    'http://localhost:8081/users/' . urlencode($id_user),
     [],
     $_SESSION['token'] ?? null
 );

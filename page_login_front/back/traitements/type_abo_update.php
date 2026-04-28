@@ -12,7 +12,7 @@ if (empty($id) || empty($libelle) || $prix === '') {
     exit;
 }
 
-$response = Http::put('http://localhost:8080/type-abonnements/' . urlencode($id), [
+$response = Http::put('http://localhost:8081/type-abonnements/' . urlencode($id), [
     'libelle'     => $libelle,
     'prix'        => (float)$prix,
     'description' => $description,

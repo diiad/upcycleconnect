@@ -7,7 +7,7 @@ $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
 // Données
-$responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
+$responseActivites = Http::get('http://localhost:8081/activites', [], $_SESSION['token'] ?? null);
 $toutes = $responseActivites['data'] ?? [];
 if (!is_array($toutes)) $toutes = [];
 

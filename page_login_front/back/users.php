@@ -6,7 +6,7 @@ require_once '../traitements/session_info.php';
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
-$response = Http::get('http://localhost:8080/users', [], $_SESSION['token'] ?? null);
+$response = Http::get('http://localhost:8081/users', [], $_SESSION['token'] ?? null);
 $users_list = $response['data'] ?? [];
 if (!is_array($users_list))
     $users_list = [];

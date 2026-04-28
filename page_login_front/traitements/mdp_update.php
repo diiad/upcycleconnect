@@ -32,11 +32,11 @@ if (strlen($mdp) < 6) {
 }
 
 // user actuel
-$rUser = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $_SESSION['token'] ?? null);
+$rUser = Http::get('http://localhost:8081/users/' . $_SESSION['id_user'], [], $_SESSION['token'] ?? null);
 $user  = $rUser['data'] ?? [];
 
 $response = Http::put(
-    'http://localhost:8080/users/' . $_SESSION['id_user'],
+    'http://localhost:8081/users/' . $_SESSION['id_user'],
     [
         'nom'    => $user['nom']    ?? '',
         'prenom' => $user['prenom'] ?? '',

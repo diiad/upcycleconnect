@@ -12,7 +12,7 @@ if (!$id || !$localisation) {
 }
 
 $response = Http::put(
-    'http://localhost:8080/conteneurs/' . $id,
+    'http://localhost:8081/conteneurs/' . $id,
     ['localisation' => $localisation, 'etat' => $etat],
     [],
     $_SESSION['token'] ?? null

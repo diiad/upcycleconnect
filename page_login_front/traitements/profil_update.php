@@ -23,7 +23,7 @@ if (!$nom || !$prenom || !$email) {
 }
 
 $response = Http::put(
-    'http://localhost:8080/users/' . $_SESSION['id_user'],
+    'http://localhost:8081/users/' . $_SESSION['id_user'],
     [
         'nom'    => $nom,
         'prenom' => $prenom,

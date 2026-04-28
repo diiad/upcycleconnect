@@ -8,7 +8,7 @@ $erreur = $_GET['erreur'] ?? null;
 $code_depot = htmlspecialchars($_GET['code'] ?? '');
 
 // objets
-$responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
+$responseObjets = Http::get('http://localhost:8081/objets', [], $_SESSION['token'] ?? null);
 $tous_objets = $responseObjets['data'] ?? [];
 
 // normalise statut
@@ -40,13 +40,13 @@ if (is_array($tous_objets)) {
 $nb_en_attente = count(array_filter($mes_objets, fn($o) => estStatut($o['statut_validation'] ?? '', 'en_attente')));
 
 // conteneurs
-$responseConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
+$responseConteneurs = Http::get('http://localhost:8081/conteneurs', [], $_SESSION['token'] ?? null);
 $conteneurs = $responseConteneurs['data'] ?? [];
 // libres seulement
 $conteneurs_libres = array_values(array_filter($conteneurs, fn($c) => ($c['etat'] ?? '') === 'libre'));
 
 // depots, map id_objet
-$responseDepots = Http::get('http://localhost:8080/depots', [], $_SESSION['token'] ?? null);
+$responseDepots = Http::get('http://localhost:8081/depots', [], $_SESSION['token'] ?? null);
 $tous_depots = $responseDepots['data'] ?? [];
 $depots_map = [];
 if (is_array($tous_depots)) {

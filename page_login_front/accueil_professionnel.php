@@ -3,7 +3,7 @@ session_start();
 require_once 'traitements/session_info.php';
 
 
-$rObjets     = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
+$rObjets     = Http::get('http://localhost:8081/objets', [], $_SESSION['token'] ?? null);
 $tous_objets = is_array($rObjets['data'] ?? null) ? $rObjets['data'] : [];
 
 $objets_dispo = [];
@@ -17,9 +17,9 @@ foreach ($tous_objets as $o) {
 }
 usort($objets_dispo, fn($a,$b) => strtotime($b['date_depot'] ?? '0') - strtotime($a['date_depot'] ?? '0'));
 
-$rDepots     = Http::get('http://localhost:8080/depots',     [], $_SESSION['token'] ?? null);
-$rConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
-$rPending    = Http::get('http://localhost:8080/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
+$rDepots     = Http::get('http://localhost:8081/depots',     [], $_SESSION['token'] ?? null);
+$rConteneurs = Http::get('http://localhost:8081/conteneurs', [], $_SESSION['token'] ?? null);
+$rPending    = Http::get('http://localhost:8081/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
 $pending         = is_array($rPending['data']    ?? null) ? $rPending['data']    : [];
 $tous_depots     = is_array($rDepots['data']     ?? null) ? $rDepots['data']     : [];
 $tous_conteneurs = is_array($rConteneurs['data'] ?? null) ? $rConteneurs['data'] : [];
@@ -47,9 +47,9 @@ $objets_conteneur = array_values(
 );
 
 // abo actif
-$rAbos      = Http::get('http://localhost:8080/abonnements', [], $_SESSION['token'] ?? null);
+$rAbos      = Http::get('http://localhost:8081/abonnements', [], $_SESSION['token'] ?? null);
 $tous_abos  = is_array($rAbos['data'] ?? null) ? $rAbos['data'] : [];
-$rTypes     = Http::get('http://localhost:8080/type-abonnements', [], $_SESSION['token'] ?? null);
+$rTypes     = Http::get('http://localhost:8081/type-abonnements', [], $_SESSION['token'] ?? null);
 $tous_types = is_array($rTypes['data'] ?? null) ? $rTypes['data'] : [];
 $types_map  = [];
 foreach ($tous_types as $t) {
@@ -74,7 +74,7 @@ if ($mon_abo) {
 }
 
 
-$rActiv    = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
+$rActiv    = Http::get('http://localhost:8081/activites', [], $_SESSION['token'] ?? null);
 $activites = is_array($rActiv['data'] ?? null) ? $rActiv['data'] : [];
 $a_venir   = array_values(array_filter($activites, fn($a) => strtotime($a['date_activite'] ?? '0') > time()));
 usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));

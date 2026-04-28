@@ -18,7 +18,7 @@ if (empty($id_user) || empty($nom) || empty($prenom) || empty($email)) {
     exit;
 }
 
-$response = Http::put('http://localhost:8080/users/' . urlencode($id_user), [
+$response = Http::put('http://localhost:8081/users/' . urlencode($id_user), [
     'nom'    => $nom,
     'prenom' => $prenom,
     'email'  => $email,

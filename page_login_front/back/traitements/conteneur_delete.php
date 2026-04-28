@@ -10,7 +10,7 @@ if (!$id) {
 }
 
 $response = Http::delete(
-    'http://localhost:8080/conteneurs/' . $id,
+    'http://localhost:8081/conteneurs/' . $id,
     [],
     $_SESSION['token'] ?? null
 );

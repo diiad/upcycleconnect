@@ -2,10 +2,10 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$rObjets     = Http::get('http://localhost:8080/objets',     [], $_SESSION['token'] ?? null);
-$rDepots     = Http::get('http://localhost:8080/depots',     [], $_SESSION['token'] ?? null);
-$rConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
-$rPending    = Http::get('http://localhost:8080/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
+$rObjets     = Http::get('http://localhost:8081/objets',     [], $_SESSION['token'] ?? null);
+$rDepots     = Http::get('http://localhost:8081/depots',     [], $_SESSION['token'] ?? null);
+$rConteneurs = Http::get('http://localhost:8081/conteneurs', [], $_SESSION['token'] ?? null);
+$rPending    = Http::get('http://localhost:8081/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
 
 $tous_objets     = is_array($rObjets['data']     ?? null) ? $rObjets['data']     : [];
 $tous_depots     = is_array($rDepots['data']     ?? null) ? $rDepots['data']     : [];

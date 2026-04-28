@@ -29,7 +29,7 @@ if ($capacite !== '') {
     $body['capacite_max'] = (int)$capacite;
 }
 
-$response = Http::post('http://localhost:8080/activites', $body, [], $_SESSION['token'] ?? null);
+$response = Http::post('http://localhost:8081/activites', $body, [], $_SESSION['token'] ?? null);
 
 if ($response['status'] === 201) {
     header('Location: ../activites.php?succes=cree');

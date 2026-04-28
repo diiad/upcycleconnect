@@ -5,7 +5,7 @@ require_once '../traitements/session_info.php';
 
 $token = $_SESSION['token'] ?? null;
 
-$rArticles = Http::get('http://localhost:8080/articles', [], $token);
+$rArticles = Http::get('http://localhost:8081/articles', [], $token);
 $articles  = is_array($rArticles['data'] ?? null) ? $rArticles['data'] : [];
 
 // tri date desc

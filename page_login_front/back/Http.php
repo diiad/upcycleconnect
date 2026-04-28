@@ -7,19 +7,24 @@ class Http {
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
         $defaultHeaders = ['Content-Type: application/json', 'Accept: application/json'];
         if ($token) $defaultHeaders[] = 'Authorization: Bearer ' . $token;
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge($defaultHeaders, $headers));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $defaultHeaders);
 
-        if ($data) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+        if ($data && ($method === 'POST' || $method === 'PUT')) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+        }
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error    = curl_error($ch);
+        $error = curl_error($ch);
         curl_close($ch);
 
-        if ($error) return ['status' => 0, 'data' => null, 'error' => $error];
+        if ($error) {
+            return ['status' => 0, 'data' => null, 'error' => $error];
+        }
 
         $decoded = json_decode($response, true);
         return [

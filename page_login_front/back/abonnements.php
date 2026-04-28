@@ -5,9 +5,9 @@ require_once '../traitements/session_info.php';
 
 $token = $_SESSION['token'] ?? null;
 
-$rAbonnements = Http::get('http://localhost:8080/abonnements',      [], $token);
-$rTypes       = Http::get('http://localhost:8080/type-abonnements', [], $token);
-$rUsers       = Http::get('http://localhost:8080/users',            [], $token);
+$rAbonnements = Http::get('http://localhost:8081/abonnements',      [], $token);
+$rTypes       = Http::get('http://localhost:8081/type-abonnements', [], $token);
+$rUsers       = Http::get('http://localhost:8081/users',            [], $token);
 
 $abonnements = is_array($rAbonnements['data']) ? $rAbonnements['data'] : [];
 $types_abo   = is_array($rTypes['data'])       ? $rTypes['data']       : [];

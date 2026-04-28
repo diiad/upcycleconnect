@@ -12,7 +12,7 @@ if (empty($titre) || empty($contenu) || empty($type)) {
     exit;
 }
 
-$response = Http::post('http://localhost:8080/articles', [
+$response = Http::post('http://localhost:8081/articles', [
     'titre'        => $titre,
     'contenu'      => $contenu,
     'type_article' => $type,

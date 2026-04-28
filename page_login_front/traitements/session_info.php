@@ -7,7 +7,7 @@ if (empty($_SESSION['id_user']) || empty($_SESSION['token'])) {
     exit;
 }
 
-$response = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $_SESSION['token']);
+$response = Http::get('http://localhost:8081/users/' . $_SESSION['id_user'], [], $_SESSION['token']);
 
 // token invalide ou user 404
 if (in_array($response['status'] ?? 0, [401, 403, 404]) || empty($response['data'])) {

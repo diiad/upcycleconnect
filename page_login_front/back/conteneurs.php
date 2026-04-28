@@ -8,7 +8,7 @@ $erreur = $_GET['erreur'] ?? null;
 $code   = $_GET['code']   ?? null; // code barre du dernier dépôt créé
 
 // conteneurs
-$responseConteneurs = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
+$responseConteneurs = Http::get("http://localhost:8081/conteneurs", [], $_SESSION['token'] ?? null);
 $conteneurs = $responseConteneurs['data'] ?? [];
 if (!is_array($conteneurs)) $conteneurs = [];
 
@@ -23,7 +23,7 @@ foreach ($conteneurs as $c) {
 }
 
 // objets valides
-$responseObjets = Http::get("http://localhost:8080/objets", [], $_SESSION['token'] ?? null);
+$responseObjets = Http::get("http://localhost:8081/objets", [], $_SESSION['token'] ?? null);
 $tous_objets = $responseObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
 $objets_valides = array_filter($tous_objets, fn($o) => ($o['statut_validation'] ?? '') === 'valide');
@@ -34,7 +34,7 @@ $depots                = [];
 $conteneur_selectionne = null;
 if ($voir_depots_id) {
     $responseDepots = Http::get(
-        "http://localhost:8080/conteneurs/" . $voir_depots_id . "/depots",
+        "http://localhost:8081/conteneurs/" . $voir_depots_id . "/depots",
         [],
         $_SESSION['token'] ?? null
     );

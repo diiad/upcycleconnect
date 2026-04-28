@@ -20,7 +20,7 @@ if (!$id_depot || !$code) {
 
 // recup depot complet
 $rDepot = Http::get(
-    'http://localhost:8080/depots/' . $id_depot,
+    'http://localhost:8081/depots/' . $id_depot,
     [],
     $_SESSION['token'] ?? null
 );
@@ -34,7 +34,7 @@ $depot = $rDepot['data'];
 
 // maj recup
 $response = Http::put(
-    'http://localhost:8080/depots/' . $id_depot,
+    'http://localhost:8081/depots/' . $id_depot,
     [
         'code_barre_unique' => $depot['code_barre_unique'] ?? $code,
         'date_depot'        => $depot['date_depot']        ?? null,
@@ -55,7 +55,7 @@ if ($response['status'] !== 200) {
 if ($id_box) {
     // get conteneur
     $rBox = Http::get(
-        'http://localhost:8080/conteneurs/' . $id_box,
+        'http://localhost:8081/conteneurs/' . $id_box,
         [],
         $_SESSION['token'] ?? null
     );
@@ -66,7 +66,7 @@ if ($id_box) {
 
         // update
         Http::put(
-            'http://localhost:8080/conteneurs/' . $id_box,
+            'http://localhost:8081/conteneurs/' . $id_box,
             $box,
             [],
             $_SESSION['token'] ?? null
@@ -77,7 +77,7 @@ if ($id_box) {
 // suppr recup pending
 if ($id_recup) {
     Http::delete(
-        'http://localhost:8080/recuperations-pending/' . $id_recup,
+        'http://localhost:8081/recuperations-pending/' . $id_recup,
         [],
         $_SESSION['token'] ?? null
     );

@@ -13,17 +13,16 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// utils
 func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(data)
 }
+
 func decodeJSON(r *http.Request, v interface{}) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
-// users
 func Login(w http.ResponseWriter, r *http.Request) {
 	var credentials struct {
 		Email string `json:"email"`
@@ -48,7 +47,6 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	token, _ := utils.GenerateToken(u.IDUser)
 
-	// session 24h
 	idSession := uuid.New().String()
 	expiration := time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05")
 	db.CreateSession(idSession, token, expiration, u.IDUser)
@@ -74,6 +72,12 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	existingUser, err := db.GetUserByEmail(u.Email)
+	if err == nil && existingUser.IDUser != "" {
+		http.Error(w, "Un compte existe déjà avec cette adresse email", 409)
+		return
+	}
+
 	hashedMDP, err := bcrypt.GenerateFromPassword([]byte(u.MDP), bcrypt.DefaultCost)
 	if err != nil {
 		http.Error(w, "Erreur lors du hachage du mot de passe", 500)
@@ -88,7 +92,6 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, u)
 }
-
 func GetAllUsers(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetAllUsers()
 	if err != nil {
@@ -140,7 +143,6 @@ func DeleteUser(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// conteneurs & depots
 func CreateConteneur(w http.ResponseWriter, r *http.Request) {
 	var c models.Conteneur
 	decodeJSON(r, &c)
@@ -151,6 +153,7 @@ func CreateConteneur(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, c)
 }
+
 func GetConteneur(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetConteneur(r.PathValue("id"))
 	if err != nil {
@@ -159,10 +162,12 @@ func GetConteneur(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func GetAllConteneurs(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllConteneurs()
 	respondJSON(w, 200, data)
 }
+
 func UpdateConteneur(w http.ResponseWriter, r *http.Request) {
 	var c models.Conteneur
 	decodeJSON(r, &c)
@@ -173,6 +178,7 @@ func UpdateConteneur(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, c)
 }
+
 func DeleteConteneur(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteConteneur(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression du conteneur", 500)
@@ -180,6 +186,7 @@ func DeleteConteneur(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
 func CreateDepot(w http.ResponseWriter, r *http.Request) {
 	var d models.Depot
 	decodeJSON(r, &d)
@@ -193,14 +200,17 @@ func CreateDepot(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, d)
 }
+
 func GetAllDepots(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllDepots()
 	respondJSON(w, 200, data)
 }
+
 func GetDepotsByBox(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetDepotsByBox(r.PathValue("id"))
 	respondJSON(w, 200, data)
 }
+
 func GetDepot(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetDepot(r.PathValue("id"))
 	if err != nil {
@@ -209,6 +219,7 @@ func GetDepot(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateDepot(w http.ResponseWriter, r *http.Request) {
 	var d models.Depot
 	decodeJSON(r, &d)
@@ -219,6 +230,7 @@ func UpdateDepot(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, d)
 }
+
 func DeleteDepot(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteDepot(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression du dépôt", 500)
@@ -227,7 +239,6 @@ func DeleteDepot(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// objets & transac
 func CreateObjet(w http.ResponseWriter, r *http.Request) {
 	var o models.Objet
 	decodeJSON(r, &o)
@@ -238,6 +249,7 @@ func CreateObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, o)
 }
+
 func GetObjet(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetObjet(r.PathValue("id"))
 	if err != nil {
@@ -246,10 +258,12 @@ func GetObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func GetAllObjets(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllObjets()
 	respondJSON(w, 200, data)
 }
+
 func UpdateObjet(w http.ResponseWriter, r *http.Request) {
 	var o models.Objet
 	decodeJSON(r, &o)
@@ -260,6 +274,7 @@ func UpdateObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, o)
 }
+
 func DeleteObjet(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteObjet(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'objet", 500)
@@ -267,10 +282,12 @@ func DeleteObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
 func GetAllTransactions(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTransactions()
 	respondJSON(w, 200, data)
 }
+
 func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	var t models.Transaction
 	decodeJSON(r, &t)
@@ -281,6 +298,7 @@ func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, t)
 }
+
 func GetTransaction(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetTransaction(r.PathValue("id"))
 	if err != nil {
@@ -289,6 +307,7 @@ func GetTransaction(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateTransaction(w http.ResponseWriter, r *http.Request) {
 	var t models.Transaction
 	decodeJSON(r, &t)
@@ -299,6 +318,7 @@ func UpdateTransaction(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, t)
 }
+
 func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteTransaction(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de la transaction", 500)
@@ -307,7 +327,6 @@ func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// factures
 func CreateFacture(w http.ResponseWriter, r *http.Request) {
 	var f models.Facture
 	decodeJSON(r, &f)
@@ -318,6 +337,7 @@ func CreateFacture(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, f)
 }
+
 func GetFacture(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetFacture(r.PathValue("id"))
 	if err != nil {
@@ -326,6 +346,7 @@ func GetFacture(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateFacture(w http.ResponseWriter, r *http.Request) {
 	var f models.Facture
 	decodeJSON(r, &f)
@@ -336,6 +357,7 @@ func UpdateFacture(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, f)
 }
+
 func DeleteFacture(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteFacture(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de la facture", 500)
@@ -344,7 +366,6 @@ func DeleteFacture(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// activités & resas
 func CreateActivite(w http.ResponseWriter, r *http.Request) {
 	var a models.Activite
 	decodeJSON(r, &a)
@@ -355,6 +376,7 @@ func CreateActivite(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, a)
 }
+
 func GetActivite(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetActivite(r.PathValue("id"))
 	if err != nil {
@@ -363,10 +385,12 @@ func GetActivite(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func GetAllActivites(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllActivites()
 	respondJSON(w, 200, data)
 }
+
 func UpdateActivite(w http.ResponseWriter, r *http.Request) {
 	var a models.Activite
 	decodeJSON(r, &a)
@@ -377,6 +401,7 @@ func UpdateActivite(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, a)
 }
+
 func DeleteActivite(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteActivite(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'activité", 500)
@@ -384,6 +409,7 @@ func DeleteActivite(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
 func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	var res models.Reservation
 	decodeJSON(r, &res)
@@ -394,6 +420,7 @@ func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, res)
 }
+
 func GetAllReservations(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetAllReservations()
 	if err != nil {
@@ -414,6 +441,7 @@ func GetReservation(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateReservation(w http.ResponseWriter, r *http.Request) {
 	var res models.Reservation
 	decodeJSON(r, &res)
@@ -424,6 +452,7 @@ func UpdateReservation(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, res)
 }
+
 func DeleteReservation(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteReservation(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de la réservation", 500)
@@ -444,7 +473,6 @@ func GetReservationsByActivite(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, data)
 }
 
-// forum
 func CreateForum(w http.ResponseWriter, r *http.Request) {
 	var f models.Forum
 	decodeJSON(r, &f)
@@ -455,6 +483,7 @@ func CreateForum(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, f)
 }
+
 func GetForum(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetForum(r.PathValue("id"))
 	if err != nil {
@@ -463,10 +492,12 @@ func GetForum(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func GetAllForums(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllForums()
 	respondJSON(w, 200, data)
 }
+
 func UpdateForum(w http.ResponseWriter, r *http.Request) {
 	var f models.Forum
 	decodeJSON(r, &f)
@@ -477,6 +508,7 @@ func UpdateForum(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, f)
 }
+
 func DeleteForum(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteForum(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression du forum", 500)
@@ -484,6 +516,7 @@ func DeleteForum(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
 func CreateSujet(w http.ResponseWriter, r *http.Request) {
 	var s models.SujetForum
 	decodeJSON(r, &s)
@@ -494,6 +527,7 @@ func CreateSujet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, s)
 }
+
 func GetSujet(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetSujet(r.PathValue("id"))
 	if err != nil {
@@ -502,6 +536,7 @@ func GetSujet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateSujet(w http.ResponseWriter, r *http.Request) {
 	var s models.SujetForum
 	decodeJSON(r, &s)
@@ -512,6 +547,7 @@ func UpdateSujet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, s)
 }
+
 func DeleteSujet(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteSujet(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression du sujet", 500)
@@ -519,6 +555,7 @@ func DeleteSujet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
 func GetSujetsByForum(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetSujetsByForum(r.PathValue("id"))
 	if err != nil {
@@ -530,6 +567,7 @@ func GetSujetsByForum(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func CreateMessage(w http.ResponseWriter, r *http.Request) {
 	var m models.MessageForum
 	decodeJSON(r, &m)
@@ -540,6 +578,7 @@ func CreateMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, m)
 }
+
 func GetMessage(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetMessage(r.PathValue("id"))
 	if err != nil {
@@ -548,6 +587,7 @@ func GetMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateMessage(w http.ResponseWriter, r *http.Request) {
 	var m models.MessageForum
 	decodeJSON(r, &m)
@@ -558,6 +598,7 @@ func UpdateMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, m)
 }
+
 func GetMessagesBySujet(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetMessagesBySujet(r.PathValue("id"))
 	if err != nil {
@@ -569,6 +610,7 @@ func GetMessagesBySujet(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteMessage(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression du message", 500)
@@ -577,7 +619,6 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// articles
 func CreateArticle(w http.ResponseWriter, r *http.Request) {
 	var article models.Article
 	decodeJSON(r, &article)
@@ -588,6 +629,7 @@ func CreateArticle(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, article)
 }
+
 func GetArticle(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetArticle(r.PathValue("id"))
 	if err != nil {
@@ -596,10 +638,12 @@ func GetArticle(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func GetAllArticles(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllArticles()
 	respondJSON(w, 200, data)
 }
+
 func UpdateArticle(w http.ResponseWriter, r *http.Request) {
 	var ar models.Article
 	decodeJSON(r, &ar)
@@ -610,6 +654,7 @@ func UpdateArticle(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, ar)
 }
+
 func DeleteArticle(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteArticle(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'article", 500)
@@ -618,11 +663,11 @@ func DeleteArticle(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// types abo
 func GetAllTypeAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTypeAbonnements()
 	respondJSON(w, 200, data)
 }
+
 func CreateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	var t models.TypeAbonnement
 	decodeJSON(r, &t)
@@ -633,6 +678,7 @@ func CreateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, t)
 }
+
 func UpdateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	t, err := db.GetTypeAbonnement(r.PathValue("id"))
 	if err != nil {
@@ -647,6 +693,7 @@ func UpdateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, t)
 }
+
 func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteTypeAbonnement(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression", 500)
@@ -655,11 +702,11 @@ func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// abos
 func GetAllAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllAbonnements()
 	respondJSON(w, 200, data)
 }
+
 func CreateAbonnement(w http.ResponseWriter, r *http.Request) {
 	var abonnement models.Abonnement
 	decodeJSON(r, &abonnement)
@@ -670,6 +717,7 @@ func CreateAbonnement(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, abonnement)
 }
+
 func GetAbonnement(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetAbonnement(r.PathValue("id"))
 	if err != nil {
@@ -678,6 +726,7 @@ func GetAbonnement(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, data)
 }
+
 func UpdateAbonnement(w http.ResponseWriter, r *http.Request) {
 	var a models.Abonnement
 	decodeJSON(r, &a)
@@ -688,6 +737,7 @@ func UpdateAbonnement(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, a)
 }
+
 func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteAbonnement(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'abonnement", 500)
@@ -696,7 +746,6 @@ func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// recup pending
 func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	var rec models.RecuperationEnAttente
 	if err := decodeJSON(r, &rec); err != nil {
@@ -743,7 +792,6 @@ func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// projets upcycling
 func CreateProjet(w http.ResponseWriter, r *http.Request) {
 	var p models.ProjetUpcycling
 	if err := decodeJSON(r, &p); err != nil {
@@ -813,7 +861,6 @@ func DeleteProjet(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// etapes de projet
 func CreateEtape(w http.ResponseWriter, r *http.Request) {
 	var e models.EtapeProjet
 	if err := decodeJSON(r, &e); err != nil {

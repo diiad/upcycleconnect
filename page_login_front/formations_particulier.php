@@ -2,7 +2,7 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
+$responseActivites = Http::get('http://localhost:8081/activites', [], $_SESSION['token'] ?? null);
 $toutes_activites  = $responseActivites['data'] ?? [];
 
 $formations = [];

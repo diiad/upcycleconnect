@@ -12,7 +12,7 @@ if (empty($_SESSION['token']) || empty($_GET['id_activite'])) {
 
 $id = $_GET['id_activite'];
 $response = Http::get(
-    'http://localhost:8080/activites/' . urlencode($id) . '/reservations',
+    'http://localhost:8081/activites/' . urlencode($id) . '/reservations',
     [],
     $_SESSION['token']
 );

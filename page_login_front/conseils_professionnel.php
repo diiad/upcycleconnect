@@ -2,7 +2,7 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
+$responseArticles = Http::get('http://localhost:8081/articles', [], $_SESSION['token'] ?? null);
 $tous_articles    = $responseArticles['data'] ?? [];
 if (!is_array($tous_articles)) $tous_articles = [];
 

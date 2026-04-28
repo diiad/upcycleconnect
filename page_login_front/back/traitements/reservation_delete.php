@@ -12,7 +12,7 @@ if (empty($_SESSION['token']) || empty($_GET['id'])) {
 
 $id = $_GET['id'];
 $response = Http::delete(
-    'http://localhost:8080/reservations/' . urlencode($id),
+    'http://localhost:8081/reservations/' . urlencode($id),
     [],
     $_SESSION['token']
 );

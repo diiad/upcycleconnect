@@ -2,19 +2,19 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$responseObjets = Http::get('http://localhost:8080/objets',    [], $_SESSION['token'] ?? null);
+$responseObjets = Http::get('http://localhost:8081/objets',    [], $_SESSION['token'] ?? null);
 $tous_objets    = $responseObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
 
 // events, 2 prochains
-$responseActiv = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
+$responseActiv = Http::get('http://localhost:8081/activites', [], $_SESSION['token'] ?? null);
 $toutes_activ  = is_array($responseActiv['data'] ?? null) ? $responseActiv['data'] : [];
 $a_venir = array_values(array_filter($toutes_activ, fn($a) => strtotime($a['date_activite'] ?? '0') > time()));
 usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));
 $proch_events = array_slice($a_venir, 0, 2);
 
 // articles, 2 recents
-$responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
+$responseArticles = Http::get('http://localhost:8081/articles', [], $_SESSION['token'] ?? null);
 $tous_articles    = is_array($responseArticles['data'] ?? null) ? $responseArticles['data'] : [];
 usort($tous_articles, fn($a,$b) => strtotime($b['date_publi'] ?? '0') - strtotime($a['date_publi'] ?? '0'));
 $conseils = array_slice($tous_articles, 0, 2);

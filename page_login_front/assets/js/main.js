@@ -15,7 +15,9 @@ function activerOnglet(onglets, champCache, ongletChoisi) {
         onglet.classList.remove('actif');
     });
     ongletChoisi.classList.add('actif');
-    champCache.value = ongletChoisi.getAttribute('data-type');
+    if (champCache) {
+        champCache.value = ongletChoisi.getAttribute('data-type');
+    }
 }
 
 if (ongletsConnexion.length > 0 && typeUtilisateur) {
@@ -58,4 +60,3 @@ if (motDePasseOublie) {
         alert('Fonctionnalité "Mot de passe oublié" en cours de développement.');
     });
 }
-

@@ -23,7 +23,7 @@ $nouveau_statut = $action === 'valider' ? 'validé' : 'refusé';
 
 // 1. Récupérer l'objet complet (PUT nécessite tous les champs)
 $getResponse = Http::get(
-    'http://localhost:8080/objets/' . urlencode($id_objet),
+    'http://localhost:8081/objets/' . urlencode($id_objet),
     [],
     $token
 );
@@ -52,7 +52,7 @@ $body = [
 
 
 $putResponse = Http::put(
-    'http://localhost:8080/objets/' . urlencode($id_objet),
+    'http://localhost:8081/objets/' . urlencode($id_objet),
     $body,
     [],
     $token

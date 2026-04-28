@@ -6,11 +6,11 @@ require_once '../traitements/session_info.php';
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
-$responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
+$responseObjets = Http::get('http://localhost:8081/objets', [], $_SESSION['token'] ?? null);
 $objets_list = $responseObjets['data'] ?? [];
 if (!is_array($objets_list)) $objets_list = [];
 
-$responseUsers = Http::get('http://localhost:8080/users', [], $_SESSION['token'] ?? null);
+$responseUsers = Http::get('http://localhost:8081/users', [], $_SESSION['token'] ?? null);
 $users_raw = $responseUsers['data'] ?? [];
 if (!is_array($users_raw)) $users_raw = [];
 $users_map = array_column($users_raw, null, 'id_user');

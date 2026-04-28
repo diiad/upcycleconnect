@@ -18,7 +18,7 @@ if (empty($nom) || empty($prenom) || empty($email) || empty($mdp)) {
     exit;
 }
 
-$response = Http::post('http://localhost:8080/users', [
+$response = Http::post('http://localhost:8081/users', [
     'nom'    => $nom,
     'prenom' => $prenom,
     'email'  => $email,

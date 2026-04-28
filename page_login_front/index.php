@@ -1,21 +1,6 @@
 <?php
 require_once 'traitements/login.php';
 
-#if( isset($_SESSION['token']) || isset($_SESSION['id_user'])){
- #   require_once 'traitements/session_info.php';
- #   if ($user['role'] == 'admin') {
- #       header('Location: back/backoffice.php');
- #       exit;
-  #  }
-  #  if ($user['role'] == 'pro') {
-  #      header('Location: accueil_professionnel.php');
-  #      exit;
-  #  }
-   # if ($user['role'] == 'salarie') {
-   #     header('Location: accueil_salarie.php');
-    #    exit;
-   # }
-#}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -43,7 +28,7 @@ require_once 'traitements/login.php';
                         <span class="connexion__onglet" data-type="pro">PROFESSIONNEL</span>
                         <span class="connexion__onglet" data-type="salarie">SALARIÉ</span>
                     </div>
-                    <input type="hidden" id="type-utilisateur" value="particulier">
+                    <input type="hidden" id="type-utilisateur" name="role" value="particulier">
 
                     <?php if (isset($_GET['succes']) && $_GET['succes'] === 'inscrit'): ?>
                         <p class="connexion__succes">Compte créé avec succès ! Vous pouvez vous connecter.</p>
@@ -84,10 +69,11 @@ require_once 'traitements/login.php';
                     <?php
                     $erreur_inscription = $_GET['erreur_inscription'] ?? null;
                     $messages_erreur = [
-                        'champs' => 'Veuillez remplir tous les champs.',
-                        'email'  => 'Adresse email invalide.',
-                        'mdp'    => 'Le mot de passe doit faire au moins 6 caractères.',
-                        'api'    => 'Cette adresse email est déjà utilisée ou une erreur est survenue.',
+                        'champs'       => 'Veuillez remplir tous les champs.',
+                        'email'        => 'Adresse email invalide.',
+                        'mdp'          => 'Le mot de passe doit faire au moins 6 caractères.',
+                        'api'          => 'Une erreur est survenue, veuillez réessayer.',
+                        'email_exists' => 'Un compte particulier ou professionnel existe déjà avec cette adresse email.',
                     ];
                     if ($erreur_inscription && isset($messages_erreur[$erreur_inscription])): ?>
                         <p class="connexion__erreur"><?= $messages_erreur[$erreur_inscription] ?></p>
@@ -124,6 +110,82 @@ require_once 'traitements/login.php';
         </div>
     </div>
 
+    <script>
+        const hash = window.location.hash;
+        if (hash === '#inscription') {
+            const connexionForm = document.getElementById('connexion-form');
+            const creationForm = document.getElementById('creation-form');
+            if (connexionForm && creationForm) {
+                connexionForm.classList.remove('visible');
+                connexionForm.classList.add('cache');
+                creationForm.classList.remove('cache');
+                creationForm.classList.add('visible');
+            }
+        }
+
+        const ongletsConnexion = document.querySelectorAll('#connexion-form .connexion__onglet');
+        const typeUtilisateur = document.getElementById('type-utilisateur');
+
+        const ongletsCreation = document.querySelectorAll('#creation-form .connexion__onglet');
+        const typeInscription = document.getElementById('type-inscription');
+
+        function activerOnglet(onglets, champCache, ongletChoisi) {
+            onglets.forEach(onglet => {
+                onglet.classList.remove('actif');
+            });
+            ongletChoisi.classList.add('actif');
+            if (champCache) {
+                champCache.value = ongletChoisi.getAttribute('data-type');
+            }
+        }
+
+        if (ongletsConnexion.length > 0 && typeUtilisateur) {
+            ongletsConnexion.forEach(onglet => {
+                onglet.addEventListener('click', function() {
+                    activerOnglet(ongletsConnexion, typeUtilisateur, this);
+                });
+            });
+        }
+
+        if (ongletsCreation.length > 0 && typeInscription) {
+            ongletsCreation.forEach(onglet => {
+                onglet.addEventListener('click', function() {
+                    activerOnglet(ongletsCreation, typeInscription, this);
+                });
+            });
+        }
+
+        const creerCompte = document.getElementById('creer-compte');
+        const connecter = document.getElementById('connecter');
+        const connexionForm = document.getElementById('connexion-form');
+        const creationForm = document.getElementById('creation-form');
+        const motDePasseOublie = document.getElementById('mot-de-passe-oublie');
+
+        if (creerCompte) {
+            creerCompte.addEventListener('click', () => {
+                connexionForm.classList.remove('visible');
+                connexionForm.classList.add('cache');
+                creationForm.classList.remove('cache');
+                creationForm.classList.add('visible');
+            });
+        }
+
+        if (connecter) {
+            connecter.addEventListener('click', () => {
+                creationForm.classList.remove('visible');
+                creationForm.classList.add('cache');
+                connexionForm.classList.remove('cache');
+                connexionForm.classList.add('visible');
+            });
+        }
+
+        if (motDePasseOublie) {
+            motDePasseOublie.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Fonctionnalité "Mot de passe oublié" en cours de développement.');
+            });
+        }
+    </script>
     <script src="assets/js/http.js"></script>
     <script src="assets/js/main.js"></script>
 </body>
