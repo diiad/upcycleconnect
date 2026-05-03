@@ -11,6 +11,7 @@ type User struct {
 	DateInscription time.Time `json:"date_inscription"`
 	UpcyclingScore  int       `json:"upcycling_score"`
 	Role            string    `json:"role"`
+	Statut          int       `json:"statut"`
 }
 
 type Conteneur struct {
@@ -37,6 +38,7 @@ type Depot struct {
 	DateDepot        *time.Time `json:"date_depot"`
 	DateRecuperation *time.Time `json:"date_recuperation"`
 	IDBox            string     `json:"id_box"`
+	IDObjet          string     `json:"id_objet"`
 }
 
 type Activite struct {
@@ -57,6 +59,16 @@ type Reservation struct {
 	StatutPaiement  string    `json:"statut_paiement"`
 	IDUser          string    `json:"id_user"`
 	IDActivite      string    `json:"id_activite"`
+}
+
+type ReservationDetail struct {
+	IDReservation   string    `json:"id_reservation"`
+	DateReservation time.Time `json:"date_reservation"`
+	StatutPaiement  string    `json:"statut_paiement"`
+	IDUser          string    `json:"id_user"`
+	Nom             string    `json:"nom"`
+	Prenom          string    `json:"prenom"`
+	Email           string    `json:"email"`
 }
 
 type TypeAbonnement struct {
@@ -128,4 +140,32 @@ type UserSession struct {
 	DateCreation   time.Time `json:"date_creation"`
 	DateExpiration time.Time `json:"date_expiration"`
 	IDUser         string    `json:"id_user"`
+}
+
+type RecuperationEnAttente struct {
+	IDRecup         string    `json:"id_recup"`
+	IDDepot         string    `json:"id_depot"`
+	IDUserPro       string    `json:"id_user_pro"`
+	Titre           string    `json:"titre"`
+	Code            string    `json:"code"`
+	IDBox           string    `json:"id_box"`
+	DateReclamation time.Time `json:"date_reclamation"`
+}
+
+type ProjetUpcycling struct {
+	IDProjet     string    `json:"id_projet"`
+	Titre        string    `json:"titre"`
+	Description  string    `json:"description"`
+	Categorie    string    `json:"categorie"`
+	DateCreation time.Time `json:"date_creation"`
+	IDUser       string    `json:"id_user"`
+}
+
+type EtapeProjet struct {
+	IDEtape      string    `json:"id_etape"`
+	IDProjet     string    `json:"id_projet"`
+	Titre        string    `json:"titre"`
+	EstFait      bool      `json:"est_fait"`
+	Ordre        int       `json:"ordre"`
+	DateCreation time.Time `json:"date_creation"`
 }

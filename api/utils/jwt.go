@@ -8,7 +8,7 @@ import (
 
 var SecretKey = []byte("ma_cle_secrete_hyper_protegee")
 
-// crée un token valable 6h
+// token 6h
 func GenerateToken(userID string) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": userID,

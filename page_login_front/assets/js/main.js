@@ -59,14 +59,3 @@ if (motDePasseOublie) {
     });
 }
 
-const formulaires = document.querySelectorAll('form');
-formulaires.forEach(formulaire => {
-    formulaire.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const formulaireActif = formulaire.classList.contains('visible') ? formulaire : null;
-        if (formulaireActif) {
-            const type = formulaireActif.querySelector('input[type="hidden"]')?.value || 'non spécifié';
-            alert(`Connexion en tant que ${type} simulée.`);
-        }
-    });
-});

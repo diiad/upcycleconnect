@@ -13,7 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// --- UTILITAIRES ---
+// utils
 func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -23,7 +23,7 @@ func decodeJSON(r *http.Request, v interface{}) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
-// --- UTILISATEURS ---
+// users
 func Login(w http.ResponseWriter, r *http.Request) {
 	var credentials struct {
 		Email string `json:"email"`
@@ -48,7 +48,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	token, _ := utils.GenerateToken(u.IDUser)
 
-	// Enregistrement de la session avec expiration (24h)
+	// session 24h
 	idSession := uuid.New().String()
 	expiration := time.Now().Add(24 * time.Hour).Format("2006-01-02 15:04:05")
 	db.CreateSession(idSession, token, expiration, u.IDUser)
@@ -140,7 +140,7 @@ func DeleteUser(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- CONTENEURS & DEPOTS ---
+// conteneurs & depots
 func CreateConteneur(w http.ResponseWriter, r *http.Request) {
 	var c models.Conteneur
 	decodeJSON(r, &c)
@@ -184,11 +184,22 @@ func CreateDepot(w http.ResponseWriter, r *http.Request) {
 	var d models.Depot
 	decodeJSON(r, &d)
 	d.IDDepot = uuid.New().String()
+	if d.CodeBarreUnique == "" {
+		d.CodeBarreUnique = "UCB-" + time.Now().Format("20060102") + "-" + strings.ToUpper(uuid.New().String()[:8])
+	}
 	if err := db.CreateDepot(d); err != nil {
 		http.Error(w, "Erreur lors du dépôt", 500)
 		return
 	}
 	respondJSON(w, 201, d)
+}
+func GetAllDepots(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetAllDepots()
+	respondJSON(w, 200, data)
+}
+func GetDepotsByBox(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetDepotsByBox(r.PathValue("id"))
+	respondJSON(w, 200, data)
 }
 func GetDepot(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetDepot(r.PathValue("id"))
@@ -216,7 +227,7 @@ func DeleteDepot(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- OBJETS & TRANSACTIONS ---
+// objets & transac
 func CreateObjet(w http.ResponseWriter, r *http.Request) {
 	var o models.Objet
 	decodeJSON(r, &o)
@@ -256,6 +267,10 @@ func DeleteObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+func GetAllTransactions(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetAllTransactions()
+	respondJSON(w, 200, data)
+}
 func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	var t models.Transaction
 	decodeJSON(r, &t)
@@ -292,7 +307,7 @@ func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- FACTURES ---
+// factures
 func CreateFacture(w http.ResponseWriter, r *http.Request) {
 	var f models.Facture
 	decodeJSON(r, &f)
@@ -329,7 +344,7 @@ func DeleteFacture(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ACTIVITÉS & RÉSERVATIONS ---
+// activités & resas
 func CreateActivite(w http.ResponseWriter, r *http.Request) {
 	var a models.Activite
 	decodeJSON(r, &a)
@@ -379,6 +394,18 @@ func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 201, res)
 }
+func GetAllReservations(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllReservations()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.Reservation{}
+	}
+	respondJSON(w, 200, data)
+}
+
 func GetReservation(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetReservation(r.PathValue("id"))
 	if err != nil {
@@ -405,7 +432,19 @@ func DeleteReservation(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- FORUM ---
+func GetReservationsByActivite(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetReservationsByActivite(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération des inscrits", 500)
+		return
+	}
+	if data == nil {
+		data = []models.ReservationDetail{}
+	}
+	respondJSON(w, 200, data)
+}
+
+// forum
 func CreateForum(w http.ResponseWriter, r *http.Request) {
 	var f models.Forum
 	decodeJSON(r, &f)
@@ -480,6 +519,17 @@ func DeleteSujet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+func GetSujetsByForum(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetSujetsByForum(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur", 500)
+		return
+	}
+	if data == nil {
+		data = []models.SujetForum{}
+	}
+	respondJSON(w, 200, data)
+}
 func CreateMessage(w http.ResponseWriter, r *http.Request) {
 	var m models.MessageForum
 	decodeJSON(r, &m)
@@ -508,6 +558,17 @@ func UpdateMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	respondJSON(w, 200, m)
 }
+func GetMessagesBySujet(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetMessagesBySujet(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur", 500)
+		return
+	}
+	if data == nil {
+		data = []models.MessageForum{}
+	}
+	respondJSON(w, 200, data)
+}
 func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteMessage(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression du message", 500)
@@ -516,7 +577,7 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ARTICLES ---
+// articles
 func CreateArticle(w http.ResponseWriter, r *http.Request) {
 	var article models.Article
 	decodeJSON(r, &article)
@@ -557,9 +618,46 @@ func DeleteArticle(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// --- ABONNEMENTS ---
+// types abo
 func GetAllTypeAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTypeAbonnements()
+	respondJSON(w, 200, data)
+}
+func CreateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
+	var t models.TypeAbonnement
+	decodeJSON(r, &t)
+	t.IDTypeAbo = uuid.New().String()
+	if err := db.CreateTypeAbonnement(t); err != nil {
+		http.Error(w, "Erreur lors de la création", 500)
+		return
+	}
+	respondJSON(w, 201, t)
+}
+func UpdateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
+	t, err := db.GetTypeAbonnement(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Type d'abonnement introuvable", 404)
+		return
+	}
+	decodeJSON(r, &t)
+	t.IDTypeAbo = r.PathValue("id")
+	if err := db.UpdateTypeAbonnement(t); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, t)
+}
+func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteTypeAbonnement(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+// abos
+func GetAllAbonnements(w http.ResponseWriter, r *http.Request) {
+	data, _ := db.GetAllAbonnements()
 	respondJSON(w, 200, data)
 }
 func CreateAbonnement(w http.ResponseWriter, r *http.Request) {
@@ -593,6 +691,172 @@ func UpdateAbonnement(w http.ResponseWriter, r *http.Request) {
 func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteAbonnement(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'abonnement", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+// recup pending
+func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
+	var rec models.RecuperationEnAttente
+	if err := decodeJSON(r, &rec); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	rec.IDRecup = uuid.New().String()
+	if err := db.CreateRecuperationPending(rec); err != nil {
+		http.Error(w, "Erreur lors de la création de la récupération en attente", 500)
+		return
+	}
+	respondJSON(w, 201, rec)
+}
+
+func GetAllRecuperationsPending(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllRecuperationsPending()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.RecuperationEnAttente{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func GetRecuperationsByUser(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetRecuperationsByUser(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.RecuperationEnAttente{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteRecuperationPending(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+// projets upcycling
+func CreateProjet(w http.ResponseWriter, r *http.Request) {
+	var p models.ProjetUpcycling
+	if err := decodeJSON(r, &p); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	p.IDProjet = uuid.New().String()
+	if err := db.CreateProjet(p); err != nil {
+		http.Error(w, "Erreur lors de la création du projet", 500)
+		return
+	}
+	respondJSON(w, 201, p)
+}
+
+func GetAllProjets(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllProjets()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.ProjetUpcycling{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func GetProjet(w http.ResponseWriter, r *http.Request) {
+	p, err := db.GetProjet(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Projet non trouvé", 404)
+		return
+	}
+	respondJSON(w, 200, p)
+}
+
+func GetProjetsByUser(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetProjetsByUser(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.ProjetUpcycling{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func UpdateProjet(w http.ResponseWriter, r *http.Request) {
+	var p models.ProjetUpcycling
+	if err := decodeJSON(r, &p); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	p.IDProjet = r.PathValue("id")
+	if err := db.UpdateProjet(p); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, p)
+}
+
+func DeleteProjet(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteProjet(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+// etapes de projet
+func CreateEtape(w http.ResponseWriter, r *http.Request) {
+	var e models.EtapeProjet
+	if err := decodeJSON(r, &e); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	e.IDEtape = uuid.New().String()
+	if err := db.CreateEtape(e); err != nil {
+		http.Error(w, "Erreur lors de la création de l'étape", 500)
+		return
+	}
+	respondJSON(w, 201, e)
+}
+
+func GetEtapesByProjet(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetEtapesByProjet(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	if data == nil {
+		data = []models.EtapeProjet{}
+	}
+	respondJSON(w, 200, data)
+}
+
+func UpdateEtape(w http.ResponseWriter, r *http.Request) {
+	var e models.EtapeProjet
+	if err := decodeJSON(r, &e); err != nil {
+		http.Error(w, "Données invalides", 400)
+		return
+	}
+	e.IDEtape = r.PathValue("id")
+	if err := db.UpdateEtape(e); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, e)
+}
+
+func DeleteEtape(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteEtape(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
 		return
 	}
 	w.WriteHeader(200)
