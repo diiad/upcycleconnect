@@ -6,27 +6,27 @@ require_once '../traitements/session_info.php';
 // graphs ia — chemins relatifs depuis back/
 $graphs = [
     [
-        'fichier' => '../../camembert_roles.png',
+        'fichier' => '../../ia_output/camembert_roles.png',
         'titre'   => 'Répartition des rôles',
         'desc'    => 'Distribution particuliers / professionnels',
     ],
     [
-        'fichier' => '../../distrib_age.png',
+        'fichier' => '../../ia_output/distrib_age.png',
         'titre'   => 'Distribution des âges',
         'desc'    => 'Histogramme de l\'âge des utilisateurs',
     ],
     [
-        'fichier' => '../../avg_budget.png',
+        'fichier' => '../../ia_output/avg_budget.png',
         'titre'   => 'Budget moyen',
         'desc'    => 'Budget moyen par catégorie d\'utilisateur',
     ],
     [
-        'fichier' => '../../repart_presta.png',
+        'fichier' => '../../ia_output/repart_presta.png',
         'titre'   => 'Répartition des prestations',
         'desc'    => 'Types de transactions (don / vente / échange)',
     ],
     [
-        'fichier' => '../../repartition_lvl_exp.png',
+        'fichier' => '../../ia_output/repartition_lvl_exp.png',
         'titre'   => 'Niveau d\'expérience',
         'desc'    => 'Répartition des niveaux d\'expérience utilisateur',
     ]
