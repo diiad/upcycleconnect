@@ -3,24 +3,29 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"os"
 
 	_ "github.com/go-sql-driver/mysql"
 )
 
 var Conn *sql.DB
 
-const (
-	DB_USER     = "root"
-	DB_PASSWORD = "root"
-	DB_HOST     = "localhost"
-	DB_PORT     = "3306"
-	DB_NAME     = "PA2026"
-)
+func getEnv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
 
 func NewDB() {
 	var err error
+	dbUser := getEnv("DB_USER", "root")
+	dbPassword := getEnv("DB_PASSWORD", "root")
+	dbHost := getEnv("DB_HOST", "localhost")
+	dbPort := getEnv("DB_PORT", "3306")
+	dbName := getEnv("DB_NAME", "PA2026")
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true",
-		DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME)
+		dbUser, dbPassword, dbHost, dbPort, dbName)
 
 	Conn, err = sql.Open("mysql", dsn)
 	if err != nil {

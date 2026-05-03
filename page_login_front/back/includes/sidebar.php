@@ -55,6 +55,16 @@ $page_courante = basename($_SERVER['PHP_SELF']);
             </a>
         </li> -->
         <li class="admin-sidebar__item">
+            <a href="projets.php" class="admin-sidebar__lien <?= $page_courante === 'projets.php' ? 'actif' : '' ?>">
+                <i class='bx bx-folder-open'></i> Projets upcycling
+            </a>
+        </li>
+        <li class="admin-sidebar__item">
+            <a href="forum.php" class="admin-sidebar__lien <?= $page_courante === 'forum.php' ? 'actif' : '' ?>">
+                <i class='bx bx-chat'></i> Forum
+            </a>
+        </li>
+        <li class="admin-sidebar__item">
             <a href="stats_ia.php" class="admin-sidebar__lien <?= $page_courante === 'stats_ia.php' ? 'actif' : '' ?>">
                 <i class='bx bx-brain'></i> Statistiques
             </a>

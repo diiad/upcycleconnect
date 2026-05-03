@@ -2,15 +2,17 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$rObjets     = Http::get('http://localhost:8080/objets',     [], $_SESSION['token'] ?? null);
-$rDepots     = Http::get('http://localhost:8080/depots',     [], $_SESSION['token'] ?? null);
-$rConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
-$rPending    = Http::get('http://localhost:8080/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
+$rObjets      = Http::get('http://localhost:8080/objets',                [], $_SESSION['token'] ?? null);
+$rDepots      = Http::get('http://localhost:8080/depots',                [], $_SESSION['token'] ?? null);
+$rConteneurs  = Http::get('http://localhost:8080/conteneurs',            [], $_SESSION['token'] ?? null);
+$rPending     = Http::get('http://localhost:8080/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
+$rAllPending  = Http::get('http://localhost:8080/recuperations-pending', [], $_SESSION['token'] ?? null);
 
-$tous_objets     = is_array($rObjets['data']     ?? null) ? $rObjets['data']     : [];
-$tous_depots     = is_array($rDepots['data']     ?? null) ? $rDepots['data']     : [];
-$tous_conteneurs = is_array($rConteneurs['data'] ?? null) ? $rConteneurs['data'] : [];
-$pending         = is_array($rPending['data']    ?? null) ? $rPending['data']    : [];
+$tous_objets     = is_array($rObjets['data']      ?? null) ? $rObjets['data']      : [];
+$tous_depots     = is_array($rDepots['data']      ?? null) ? $rDepots['data']      : [];
+$tous_conteneurs = is_array($rConteneurs['data']  ?? null) ? $rConteneurs['data']  : [];
+$pending         = is_array($rPending['data']     ?? null) ? $rPending['data']     : [];
+$all_pending     = is_array($rAllPending['data']  ?? null) ? $rAllPending['data']  : [];
 
 // id_box → conteneur
 $conteneurs_map = [];
@@ -18,10 +20,22 @@ foreach ($tous_conteneurs as $c) {
     $conteneurs_map[$c['id_box']] = $c;
 }
 
-// depots actifs (pas encore recupérés)
+// depots réclamés par n'importe quel pro (pas encore confirmés)
+$depots_claimed = [];
+foreach ($all_pending as $p) {
+    $depots_claimed[$p['id_depot'] ?? ''] = true;
+}
+
+// id_objet → depot (tous, pour le filtre "tout")
+$tous_depots_map = [];
+foreach ($tous_depots as $dep) {
+    $tous_depots_map[$dep['id_objet']] = $dep;
+}
+
+// depots actifs = pas encore récupérés ET pas réclamés par un pro
 $depots_actifs = [];
 foreach ($tous_depots as $dep) {
-    if (empty($dep['date_recuperation'])) {
+    if (empty($dep['date_recuperation']) && !isset($depots_claimed[$dep['id_depot'] ?? ''])) {
         $depots_actifs[$dep['id_objet']] = $dep;
     }
 }
@@ -42,7 +56,17 @@ if ($filtre === 'conteneur') {
         fn($o) => isset($depots_actifs[$o['id_objet'] ?? ''])
     ));
 } else {
-    $objets_affiches = $objets_valides;
+    // filtre "tout" : exclure les objets déjà pris par un pro (récupérés ou réclamés)
+    $objets_affiches = array_values(array_filter(
+        $objets_valides,
+        function ($o) use ($tous_depots_map, $depots_claimed) {
+            $dep = $tous_depots_map[$o['id_objet'] ?? ''] ?? null;
+            if (!$dep) return true;
+            if (!empty($dep['date_recuperation'])) return false;
+            if (isset($depots_claimed[$dep['id_depot'] ?? ''])) return false;
+            return true;
+        }
+    ));
 }
 
 usort($objets_affiches, fn($a, $b) =>

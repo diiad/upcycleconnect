@@ -17,12 +17,14 @@ foreach ($tous_objets as $o) {
 }
 usort($objets_dispo, fn($a,$b) => strtotime($b['date_depot'] ?? '0') - strtotime($a['date_depot'] ?? '0'));
 
-$rDepots     = Http::get('http://localhost:8080/depots',     [], $_SESSION['token'] ?? null);
-$rConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
+$rDepots     = Http::get('http://localhost:8080/depots',                [], $_SESSION['token'] ?? null);
+$rConteneurs = Http::get('http://localhost:8080/conteneurs',            [], $_SESSION['token'] ?? null);
 $rPending    = Http::get('http://localhost:8080/recuperations-pending/user/' . ($_SESSION['id_user'] ?? ''), [], $_SESSION['token'] ?? null);
+$rAllPending = Http::get('http://localhost:8080/recuperations-pending', [], $_SESSION['token'] ?? null);
 $pending         = is_array($rPending['data']    ?? null) ? $rPending['data']    : [];
 $tous_depots     = is_array($rDepots['data']     ?? null) ? $rDepots['data']     : [];
 $tous_conteneurs = is_array($rConteneurs['data'] ?? null) ? $rConteneurs['data'] : [];
+$all_pending     = is_array($rAllPending['data'] ?? null) ? $rAllPending['data'] : [];
 
 // id_box → conteneur
 $conteneurs_map = [];
@@ -30,15 +32,21 @@ foreach ($tous_conteneurs as $c) {
     $conteneurs_map[$c['id_box']] = $c;
 }
 
-// depots sans date_recuperation = encore en box
+// depots réclamés par n'importe quel pro
+$depots_claimed = [];
+foreach ($all_pending as $p) {
+    $depots_claimed[$p['id_depot'] ?? ''] = true;
+}
+
+// depots encore disponibles = pas récupérés ET pas réclamés
 $depots_actifs = [];
 foreach ($tous_depots as $dep) {
-    if (empty($dep['date_recuperation'])) {
+    if (empty($dep['date_recuperation']) && !isset($depots_claimed[$dep['id_depot'] ?? ''])) {
         $depots_actifs[$dep['id_objet']] = $dep;
     }
 }
 
-// valides en box
+// valides en box et non pris
 $objets_conteneur = array_values(
     array_filter($tous_objets, fn($o) =>
         ($o['statut_validation'] ?? '') === 'validé' &&

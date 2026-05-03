@@ -246,3 +246,23 @@ INSERT INTO forum (id_forum, titre, description) VALUES
     ('forum-001-0000-0000-000000000001', 'Conseils upcycling',     'Partage de conseils et bonnes pratiques'),
     ('forum-002-0000-0000-000000000002', 'Ateliers et événements', 'Discussions autour des ateliers et événements'),
     ('forum-003-0000-0000-000000000003', 'Projets et créations',   'Partage des projets réalisés');
+
+CREATE TABLE projet_upcycling (
+    id_projet     CHAR(36)      PRIMARY KEY,
+    titre         VARCHAR(200)  NOT NULL,
+    description   TEXT,
+    categorie     VARCHAR(100),
+    date_creation TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_user       CHAR(36)      NOT NULL,
+    FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE
+);
+
+CREATE TABLE etape_projet (
+    id_etape      CHAR(36)      PRIMARY KEY,
+    id_projet     CHAR(36)      NOT NULL,
+    titre         VARCHAR(200)  NOT NULL,
+    est_fait      TINYINT(1)    NOT NULL DEFAULT 0,
+    ordre         INT           NOT NULL DEFAULT 0,
+    date_creation TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_projet) REFERENCES projet_upcycling(id_projet) ON DELETE CASCADE
+);

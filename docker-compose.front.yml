@@ -1,0 +1,8 @@
+services:
+
+  front:
+    build: ./page_login_front
+    ports:
+      - "8088:80"
+    environment:
+      API_URL: http://${API_HOST:-localhost}:8080

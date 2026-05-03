@@ -8,7 +8,12 @@ if (!is_array($tous_objets)) $tous_objets = [];
 
 // events, 2 prochains
 $responseActiv = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
-$toutes_activ  = is_array($responseActiv['data'] ?? null) ? $responseActiv['data'] : [];
+$rUsersAccueil = Http::get('http://localhost:8080/users',     [], $_SESSION['token'] ?? null);
+$toutes_activ  = is_array($responseActiv['data']    ?? null) ? $responseActiv['data']    : [];
+$users_accueil = [];
+foreach (is_array($rUsersAccueil['data'] ?? null) ? $rUsersAccueil['data'] : [] as $u) {
+    $users_accueil[$u['id_user']] = $u;
+}
 $a_venir = array_values(array_filter($toutes_activ, fn($a) => strtotime($a['date_activite'] ?? '0') > time()));
 usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));
 $proch_events = array_slice($a_venir, 0, 2);
@@ -151,6 +156,8 @@ function labelStatutAccueil(string $statut): string {
                         $nb    = (int)($ev['capacite_max'] ?? 0);
                         $type  = strtolower($ev['type_activite'] ?? '');
                         $gratuit = (float)($ev['prix'] ?? 0) <= 0;
+                        $creat_ev = $users_accueil[$ev['id_salarie'] ?? ''] ?? null;
+                        $nom_creat_ev = $creat_ev ? htmlspecialchars(($creat_ev['prenom'] ?? '') . ' ' . strtoupper($creat_ev['nom'] ?? '')) : null;
                     ?>
                         <article class="carte evenement">
                             <div class="carte__date">
@@ -170,6 +177,9 @@ function labelStatutAccueil(string $statut): string {
                                 </p>
                                 <?php if ($nb > 0): ?>
                                     <span class="carte__badge info"><?= $nb ?> place(s)</span>
+                                <?php endif; ?>
+                                <?php if ($nom_creat_ev): ?>
+                                    <p class="carte__info" style="font-size:.78rem; color:#aaa; margin-top:.3rem;"><i class='bx bx-user'></i> <?= $nom_creat_ev ?></p>
                                 <?php endif; ?>
                             </div>
                         </article>

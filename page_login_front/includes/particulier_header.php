@@ -15,6 +15,8 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                 <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien <?= $page_courante === 'evenements_particulier.php' ? 'actif' : '' ?>">Événements</a></li>
                 <li class="nav__item"><a href="formations_particulier.php" class="nav__lien <?= $page_courante === 'formations_particulier.php' ? 'actif' : '' ?>">Formations</a></li>
                 <li class="nav__item"><a href="conseils_particulier.php" class="nav__lien <?= $page_courante === 'conseils_particulier.php' ? 'actif' : '' ?>">Conseils</a></li>
+                <li class="nav__item"><a href="projets_particulier.php" class="nav__lien <?= $page_courante === 'projets_particulier.php' ? 'actif' : '' ?>">Projets pros</a></li>
+                <li class="nav__item"><a href="forum_particulier.php" class="nav__lien <?= $page_courante === 'forum_particulier.php' || $page_courante === 'sujet_particulier.php' ? 'actif' : '' ?>">Forum</a></li>
                 <li class="nav__item nav__utilisateur">
                     <div class="nav__profil" id="nav-profil">
                         <span class="nav__nom"><?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?></span>

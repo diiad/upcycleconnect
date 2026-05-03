@@ -36,6 +36,11 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                         Conseils
                     </a>
                 </li>
+                <li class="nav__item">
+                    <a href="projets_professionnel.php" class="nav__lien <?= $page_courante === 'projets_professionnel.php' ? 'actif' : '' ?>">
+                        Mes projets
+                    </a>
+                </li>
                 <li class="nav__item nav__utilisateur">
                     <div class="nav__profil" id="nav-profil">
                         <span class="nav__nom"><?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?></span>

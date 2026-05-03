@@ -7,9 +7,23 @@ $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
 // Données
-$responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
-$toutes = $responseActivites['data'] ?? [];
-if (!is_array($toutes)) $toutes = [];
+$responseActivites = Http::get('http://localhost:8080/activites',    [], $_SESSION['token'] ?? null);
+$rReservations     = Http::get('http://localhost:8080/reservations', [], $_SESSION['token'] ?? null);
+$rUsers            = Http::get('http://localhost:8080/users',        [], $_SESSION['token'] ?? null);
+$toutes       = is_array($responseActivites['data'] ?? null) ? $responseActivites['data'] : [];
+$reservations = is_array($rReservations['data']     ?? null) ? $rReservations['data']     : [];
+
+$users_map = [];
+foreach (is_array($rUsers['data'] ?? null) ? $rUsers['data'] : [] as $u) {
+    $users_map[$u['id_user']] = $u;
+}
+
+// nb inscrits par activité
+$inscrits_count = [];
+foreach ($reservations as $r) {
+    $ida = $r['id_activite'] ?? '';
+    $inscrits_count[$ida] = ($inscrits_count[$ida] ?? 0) + 1;
+}
 
 // tri date
 usort($toutes, fn($a, $b) => strtotime($a['date_activite'] ?? 0) - strtotime($b['date_activite'] ?? 0));
@@ -131,6 +145,7 @@ function badgeType(string $t): array {
                                     <th>Type</th>
                                     <th>Date</th>
                                     <th>Lieu</th>
+                                    <th>Créé par</th>
                                     <th>Places</th>
                                     <th>Prix</th>
                                     <th>Actions</th>
@@ -145,7 +160,10 @@ function badgeType(string $t): array {
                                 $passe    = $ts < $now;
                                 $date_fmt = $ts ? date('d/m/Y', $ts)   : '—';
                                 $heure    = $ts ? date('H\hi', $ts)     : '';
-                                $cap      = $a['capacite_max'] ?? null;
+                                $cap         = $a['capacite_max'] ?? null;
+                                $nb_inscrits = $inscrits_count[$id] ?? 0;
+                                $createur    = $users_map[$a['id_salarie'] ?? ''] ?? null;
+                                $nom_creat   = $createur ? htmlspecialchars(($createur['prenom'] ?? '') . ' ' . strtoupper($createur['nom'] ?? '')) : '—';
                                 $prix_val = (float)($a['prix'] ?? 0);
                                 // format datetime-local
                                 $date_input = $ts ? date('Y-m-d\TH:i', $ts) : '';
@@ -168,7 +186,22 @@ function badgeType(string $t): array {
                                     </div>
                                 </td>
                                 <td><?= htmlspecialchars($a['lieu'] ?? '—') ?></td>
-                                <td><?= $cap !== null ? htmlspecialchars($cap) . ' pl.' : '<span style="color:#aaa">∞</span>' ?></td>
+                                <td style="font-size:.82rem;"><?= $nom_creat ?></td>
+                                <td>
+                                    <?php if ($cap !== null): ?>
+                                        <?php
+                                            $dispo = max(0, (int)$cap - $nb_inscrits);
+                                            $pct   = (int)$cap > 0 ? round($nb_inscrits / (int)$cap * 100) : 0;
+                                            $couleur = $dispo === 0 ? '#c62828' : ($dispo <= 3 ? '#e65100' : 'var(--premiere-couleur)');
+                                        ?>
+                                        <span style="font-weight:700; color:<?= $couleur ?>;"><?= $nb_inscrits ?></span><span style="color:#aaa;">/<?= htmlspecialchars($cap) ?> pl.</span>
+                                    <?php else: ?>
+                                        <span style="color:#aaa;">∞</span>
+                                        <?php if ($nb_inscrits > 0): ?>
+                                            <span style="font-size:.75rem; color:#888;">(<?= $nb_inscrits ?> inscrit<?= $nb_inscrits > 1 ? 's' : '' ?>)</span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
                                 <td>
                                     <?php if ($prix_val > 0): ?>
                                         <span class="prix-cell"><?= number_format($prix_val, 2, ',', ' ') ?> €</span>
