@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Notifications - UpcycleConnect</title>
+    <style>
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .btn-marquer-tout {
+            background: none;
+            border: none;
+            color: var(--premiere-couleur);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 0.8rem;
+            border: 1px solid var(--couleur-bordure);
+            margin-bottom: 0.8rem;
+            transition: background 0.2s;
+        }
+        .notification-item.non-lu {
+            background: var(--premiere-couleur-claire);
+            border-left: 4px solid var(--premiere-couleur);
+        }
+        .notification-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            background: var(--fond-clair);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .notification-icon i {
+            font-size: 1.2rem;
+            color: var(--premiere-couleur);
+        }
+        .notification-content {
+            flex: 1;
+        }
+        .notification-title {
+            font-weight: 700;
+            margin: 0 0 0.25rem;
+        }
+        .notification-message {
+            font-size: 0.85rem;
+            color: #666;
+            margin: 0 0 0.3rem;
+        }
+        .notification-date {
+            font-size: 0.7rem;
+            color: #999;
+        }
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .btn-notif {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #999;
+            font-size: 1.1rem;
+        }
+        .btn-notif:hover {
+            color: var(--premiere-couleur);
+        }
+        .notification-empty {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        .notification-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_particulier.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien">Accueil</a></li>
+                    <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien">Événements</a></li>
+                    <li class="nav__item"><a href="notifications.html" class="nav__lien actif">Notifications</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_particulier.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <div class="accueil__bienvenue carte">
+            <div class="accueil__bienvenue-texte">
+                <h1 class="accueil__titre">Notifications</h1>
+                <p>Restez informé de votre activité sur UpcycleConnect</p>
+            </div>
+            <i class='bx bx-bell' style="font-size:3rem; color:var(--premiere-couleur);"></i>
+        </div>
+
+        <div class="notifications-header">
+            <span class="section__badge" id="notif-count">4 non lues</span>
+            <button class="btn-marquer-tout" id="mark-all-read">
+                <i class='bx bx-check-double'></i> Tout marquer comme lu
+            </button>
+        </div>
+
+        <div class="accueil__section" id="notifications-list">
+            <div class="notification-item non-lu" data-id="1">
+                <div class="notification-icon">
+                    <i class='bx bx-check-circle'></i>
+                </div>
+                <div class="notification-content">
+                    <p class="notification-title">Annonce validée</p>
+                    <p class="notification-message">Votre annonce "Table basse en bois" a été validée par notre équipe.</p>
+                    <p class="notification-date">Il y a 2 heures</p>
+                </div>
+                <div class="notification-actions">
+                    <button class="btn-notif btn-mark-read" title="Marquer comme lu"><i class='bx bx-check'></i></button>
+                    <button class="btn-notif btn-delete-notif" title="Supprimer"><i class='bx bx-trash'></i></button>
+                </div>
+            </div>
+
+            <div class="notification-item non-lu" data-id="2">
+                <div class="notification-icon">
+                    <i class='bx bx-calendar-event'></i>
+                </div>
+                <div class="notification-content">
+                    <p class="notification-title">Rappel d'événement</p>
+                    <p class="notification-message">L'atelier "Customisation textile" aura lieu demain à 14h.</p>
+                    <p class="notification-date">Il y a 1 jour</p>
+                </div>
+                <div class="notification-actions">
+                    <button class="btn-notif btn-mark-read"><i class='bx bx-check'></i></button>
+                    <button class="btn-notif btn-delete-notif"><i class='bx bx-trash'></i></button>
+                </div>
+            </div>
+
+            <div class="notification-item non-lu" data-id="3">
+                <div class="notification-icon">
+                    <i class='bx bx-message-dots'></i>
+                </div>
+                <div class="notification-content">
+                    <p class="notification-title">Nouveau message sur le forum</p>
+                    <p class="notification-message">UpcyclerPro a répondu à votre sujet "Comment débuter ?"</p>
+                    <p class="notification-date">Il y a 2 jours</p>
+                </div>
+                <div class="notification-actions">
+                    <button class="btn-notif btn-mark-read"><i class='bx bx-check'></i></button>
+                    <button class="btn-notif btn-delete-notif"><i class='bx bx-trash'></i></button>
+                </div>
+            </div>
+
+            <div class="notification-item" data-id="4">
+                <div class="notification-icon">
+                    <i class='bx bx-leaf'></i>
+                </div>
+                <div class="notification-content">
+                    <p class="notification-title">Félicitations !</p>
+                    <p class="notification-message">Votre upcycling score a dépassé les 100 kg de déchets évités.</p>
+                    <p class="notification-date">Il y a 3 jours</p>
+                </div>
+                <div class="notification-actions">
+                    <button class="btn-notif btn-mark-read"><i class='bx bx-check'></i></button>
+                    <button class="btn-notif btn-delete-notif"><i class='bx bx-trash'></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace particulier</h4>
+                <ul>
+                    <li><a href="accueil_particulier.php">Accueil</a></li>
+                    <li><a href="annonces_particulier.php">Annonces</a></li>
+                    <li><a href="evenements_particulier.php">Événements</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+
+        function updateNotifCount() {
+            const unread = document.querySelectorAll('.notification-item.non-lu').length;
+            const countSpan = document.getElementById('notif-count');
+            if (unread === 0) {
+                countSpan.textContent = '0 non lue';
+            } else {
+                countSpan.textContent = unread + ' non lue' + (unread > 1 ? 's' : '');
+            }
+        }
+
+        document.querySelectorAll('.btn-mark-read').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const item = btn.closest('.notification-item');
+                item.classList.remove('non-lu');
+                updateNotifCount();
+            });
+        });
+
+        document.querySelectorAll('.btn-delete-notif').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const item = btn.closest('.notification-item');
+                item.remove();
+                updateNotifCount();
+                
+                const remaining = document.querySelectorAll('.notification-item').length;
+                if (remaining === 0) {
+                    document.getElementById('notifications-list').innerHTML = `
+                        <div class="notification-empty">
+                            <i class='bx bx-bell-off'></i>
+                            <p>Aucune notification pour le moment</p>
+                        </div>
+                    `;
+                }
+            });
+        });
+
+        document.getElementById('mark-all-read')?.addEventListener('click', () => {
+            document.querySelectorAll('.notification-item.non-lu').forEach(item => {
+                item.classList.remove('non-lu');
+            });
+            updateNotifCount();
+        });
+    </script>
+</body>
+</html>

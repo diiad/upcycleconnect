@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Tutoriel - UpcycleConnect</title>
+    <style>
+        .tutoriel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tutoriel-modal {
+            background: white;
+            border-radius: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .tutoriel-modal__header {
+            background: var(--premiere-couleur);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tutoriel-modal__header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        .tutoriel-modal__close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .tutoriel-modal__body {
+            padding: 1.5rem;
+        }
+        .tutoriel-step {
+            display: none;
+        }
+        .tutoriel-step.active {
+            display: block;
+        }
+        .tutoriel-step__title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--premiere-couleur);
+            margin-bottom: 1rem;
+        }
+        .tutoriel-step__content {
+            line-height: 1.6;
+            color: #444;
+        }
+        .tutoriel-step__image {
+            background: var(--fond-clair);
+            border-radius: 0.8rem;
+            padding: 1rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        .tutoriel-step__image i {
+            font-size: 3rem;
+            color: var(--premiere-couleur);
+        }
+        .tutoriel-modal__footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--couleur-bordure);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tutoriel-progress {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .tutoriel-btn {
+            background: var(--premiere-couleur);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .tutoriel-btn--skip {
+            background: none;
+            color: #999;
+        }
+        .btn-redemarrer {
+            background: var(--premiere-couleur-claire);
+            color: var(--premiere-couleur-foncee);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="tutoriel-overlay" id="tutoriel-overlay">
+        <div class="tutoriel-modal">
+            <div class="tutoriel-modal__header">
+                <h3><i class='bx bx-rocket'></i> Bienvenue sur UpcycleConnect !</h3>
+                <button class="tutoriel-modal__close" id="close-tutoriel">&times;</button>
+            </div>
+            <div class="tutoriel-modal__body">
+                <div class="tutoriel-step active" data-step="1">
+                    <div class="tutoriel-step__title">Étape 1 : Déposer une annonce</div>
+                    <div class="tutoriel-step__image">
+                        <i class='bx bx-plus-circle'></i>
+                    </div>
+                    <div class="tutoriel-step__content">
+                        <p>Cliquez sur <strong>"Déposer une annonce"</strong> pour partager vos objets à donner ou vendre.</p>
+                        <p>Remplissez les informations (titre, description, photo) et choisissez le type de transaction.</p>
+                    </div>
+                </div>
+                <div class="tutoriel-step" data-step="2">
+                    <div class="tutoriel-step__title">Étape 2 : Utiliser un conteneur</div>
+                    <div class="tutoriel-step__image">
+                        <i class='bx bx-cube'></i>
+                    </div>
+                    <div class="tutoriel-step__content">
+                        <p>Après validation de votre annonce, vous pouvez déposer votre objet dans un conteneur.</p>
+                        <p>Un code-barre unique vous sera envoyé pour ouvrir le conteneur.</p>
+                    </div>
+                </div>
+                <div class="tutoriel-step" data-step="3">
+                    <div class="tutoriel-step__title">Étape 3 : Participer aux événements</div>
+                    <div class="tutoriel-step__image">
+                        <i class='bx bx-calendar-event'></i>
+                    </div>
+                    <div class="tutoriel-step__content">
+                        <p>Consultez les formations, ateliers et événements près de chez vous.</p>
+                        <p>Inscrivez-vous en un clic et suivez votre planning personnalisé.</p>
+                    </div>
+                </div>
+                <div class="tutoriel-step" data-step="4">
+                    <div class="tutoriel-step__title">Étape 4 : Suivre votre impact</div>
+                    <div class="tutoriel-step__image">
+                        <i class='bx bx-leaf'></i>
+                    </div>
+                    <div class="tutoriel-step__content">
+                        <p>Votre <strong>Upcycling Score</strong> mesure les déchets évités grâce à vos actions.</p>
+                        <p>Plus vous donnez, récupérez et participez, plus votre score augmente !</p>
+                    </div>
+                </div>
+            </div>
+            <div class="tutoriel-modal__footer">
+                <span class="tutoriel-progress">Étape <span id="current-step">1</span> / <span id="total-steps">4</span></span>
+                <div>
+                    <button class="tutoriel-btn tutoriel-btn--skip" id="skip-tutoriel">Passer</button>
+                    <button class="tutoriel-btn" id="next-tutoriel">Suivant</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_particulier.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien">Accueil</a></li>
+                    <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien">Événements</a></li>
+                    <li class="nav__item"><a href="formations_particulier.php" class="nav__lien">Formations</a></li>
+                    <li class="nav__item"><a href="tutoriel.html" class="nav__lien actif">Tutoriel</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_particulier.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <div class="accueil__bienvenue carte">
+            <div class="accueil__bienvenue-texte">
+                <h1 class="accueil__titre">Tutoriel</h1>
+                <p>Apprenez à utiliser toutes les fonctionnalités d'UpcycleConnect</p>
+            </div>
+            <i class='bx bx-help-circle' style="font-size:3rem; color:var(--premiere-couleur);"></i>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <button class="btn-redemarrer" id="restart-tutoriel">
+                <i class='bx bx-refresh'></i> Revoir le tutoriel
+            </button>
+        </div>
+
+        <div class="accueil__section">
+            <h2 class="section__titre">Guide rapide</h2>
+            <div class="grille-cartes grille-cartes--deux">
+                <div class="carte">
+                    <i class='bx bx-purchase-tag' style="font-size: 2rem; color: var(--premiere-couleur);"></i>
+                    <h3 style="margin: 0.5rem 0;">Déposer un objet</h3>
+                    <p style="color: #666;">Publiez une annonce pour donner ou vendre vos objets inutilisés.</p>
+                </div>
+                <div class="carte">
+                    <i class='bx bx-cube' style="font-size: 2rem; color: var(--premiere-couleur);"></i>
+                    <h3 style="margin: 0.5rem 0;">Conteneurs</h3>
+                    <p style="color: #666;">Déposez vos objets validés dans nos conteneurs sécurisés.</p>
+                </div>
+                <div class="carte">
+                    <i class='bx bx-calendar-event' style="font-size: 2rem; color: var(--premiere-couleur);"></i>
+                    <h3 style="margin: 0.5rem 0;">Événements</h3>
+                    <p style="color: #666;">Participez à des ateliers et formations près de chez vous.</p>
+                </div>
+                <div class="carte">
+                    <i class='bx bx-leaf' style="font-size: 2rem; color: var(--premiere-couleur);"></i>
+                    <h3 style="margin: 0.5rem 0;">Impact écologique</h3>
+                    <p style="color: #666;">Suivez votre score upcycling et vos économies de CO₂.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace particulier</h4>
+                <ul>
+                    <li><a href="accueil_particulier.php">Accueil</a></li>
+                    <li><a href="annonces_particulier.php">Annonces</a></li>
+                    <li><a href="evenements_particulier.php">Événements</a></li>
+                    <li><a href="formations_particulier.php">Formations</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+
+        let currentStep = 1;
+        const totalSteps = 4;
+        const overlay = document.getElementById('tutoriel-overlay');
+        const steps = document.querySelectorAll('.tutoriel-step');
+        const currentStepSpan = document.getElementById('current-step');
+        const totalStepsSpan = document.getElementById('total-steps');
+        const nextBtn = document.getElementById('next-tutoriel');
+        const skipBtn = document.getElementById('skip-tutoriel');
+        const closeBtn = document.getElementById('close-tutoriel');
+        const restartBtn = document.getElementById('restart-tutoriel');
+
+        totalStepsSpan.textContent = totalSteps;
+
+        function showStep(step) {
+            steps.forEach((s, index) => {
+                if (index + 1 === step) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+            currentStepSpan.textContent = step;
+            if (step === totalSteps) {
+                nextBtn.textContent = 'Terminer';
+            } else {
+                nextBtn.textContent = 'Suivant';
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            } else {
+                overlay.style.display = 'none';
+                localStorage.setItem('tutorielVu', 'true');
+            }
+        }
+
+        function closeTutoriel() {
+            overlay.style.display = 'none';
+            localStorage.setItem('tutorielVu', 'true');
+        }
+
+        nextBtn.addEventListener('click', nextStep);
+        skipBtn.addEventListener('click', closeTutoriel);
+        closeBtn.addEventListener('click', closeTutoriel);
+        restartBtn.addEventListener('click', () => {
+            currentStep = 1;
+            showStep(1);
+            overlay.style.display = 'flex';
+        });
+
+        if (localStorage.getItem('tutorielVu') === 'true') {
+            overlay.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

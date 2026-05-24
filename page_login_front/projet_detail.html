@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Détail du projet - UpcycleConnect</title>
+    <style>
+        .projet-detail-header {
+            margin-bottom: 1.5rem;
+        }
+        .projet-detail-titre {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem;
+        }
+        .etapes-liste {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        .etape-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--fond-clair);
+            border-radius: 0.8rem;
+            border: 1px solid var(--couleur-bordure);
+        }
+        .etape-check {
+            width: 1.8rem;
+            height: 1.8rem;
+            border-radius: 50%;
+            border: 2px solid var(--premiere-couleur);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: white;
+        }
+        .etape-check.fait {
+            background: var(--premiere-couleur);
+            color: white;
+        }
+        .etape-info {
+            flex: 1;
+        }
+        .etape-titre {
+            font-weight: 600;
+            margin: 0;
+        }
+        .etape-date {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        .ajouter-etape {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .ajouter-etape input {
+            flex: 1;
+            padding: 0.7rem;
+            border: 1px solid var(--couleur-bordure);
+            border-radius: 0.5rem;
+        }
+        .btn-ajouter {
+            background: var(--premiere-couleur);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+        .photos-projet {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .photo-item {
+            aspect-ratio: 1;
+            background: var(--fond-clair);
+            border-radius: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--couleur-bordure);
+            cursor: pointer;
+        }
+        .photo-item i {
+            font-size: 2rem;
+            color: #ccc;
+        }
+        .btn-retour {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--premiere-couleur);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_particulier.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien">Accueil</a></li>
+                    <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="projets_upcycling.html" class="nav__lien actif">Mes projets</a></li>
+                    <li class="nav__item"><a href="formations_particulier.php" class="nav__lien">Formations</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_particulier.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <a href="projets_upcycling.html" class="btn-retour">
+            <i class='bx bx-arrow-back'></i> Retour à mes projets
+        </a>
+
+        <div class="projet-detail-header">
+            <h1 class="projet-detail-titre">Table basse en palettes recyclées</h1>
+            <div class="sujet-meta">
+                <span><i class='bx bx-category'></i> Mobilier</span>
+                <span><i class='bx bx-calendar'></i> Démarré le 10/02/2025</span>
+                <span><i class='bx bx-leaf'></i> 12 kg de déchets évités</span>
+            </div>
+        </div>
+
+        <div class="accueil__section">
+            <h2 class="section__titre">Description</h2>
+            <p style="margin-bottom: 1.5rem;">Transformation de palettes en bois en une table basse design pour le salon. Projet réalisé avec des matériaux 100% récupérés. Les palettes proviennent d'un chantier local et ont été poncées, traitées puis assemblées.</p>
+        </div>
+
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Étapes du projet</h2>
+                <span class="section__badge">3/4 réalisées</span>
+            </div>
+
+            <div class="etapes-liste">
+                <div class="etape-item">
+                    <div class="etape-check fait"><i class='bx bx-check'></i></div>
+                    <div class="etape-info">
+                        <p class="etape-titre">Récupération des palettes</p>
+                        <p class="etape-date">Réalisé le 10/02/2025</p>
+                    </div>
+                </div>
+                <div class="etape-item">
+                    <div class="etape-check fait"><i class='bx bx-check'></i></div>
+                    <div class="etape-info">
+                        <p class="etape-titre">Ponçage et traitement du bois</p>
+                        <p class="etape-date">Réalisé le 15/02/2025</p>
+                    </div>
+                </div>
+                <div class="etape-item">
+                    <div class="etape-check fait"><i class='bx bx-check'></i></div>
+                    <div class="etape-info">
+                        <p class="etape-titre">Assemblage de la structure</p>
+                        <p class="etape-date">Réalisé le 20/02/2025</p>
+                    </div>
+                </div>
+                <div class="etape-item">
+                    <div class="etape-check"></div>
+                    <div class="etape-info">
+                        <p class="etape-titre">Finition et vernis</p>
+                        <p class="etape-date">En cours</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ajouter-etape">
+                <input type="text" placeholder="Nouvelle étape...">
+                <button class="btn-ajouter"><i class='bx bx-plus'></i> Ajouter</button>
+            </div>
+        </div>
+
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Photos du projet</h2>
+                <button class="bouton bouton--petit"><i class='bx bx-upload'></i> Ajouter</button>
+            </div>
+
+            <div class="photos-projet">
+                <div class="photo-item"><i class='bx bx-image-alt'></i></div>
+                <div class="photo-item"><i class='bx bx-image-alt'></i></div>
+                <div class="photo-item"><i class='bx bx-plus'></i></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace particulier</h4>
+                <ul>
+                    <li><a href="accueil_particulier.php">Accueil</a></li>
+                    <li><a href="annonces_particulier.php">Annonces</a></li>
+                    <li><a href="projets_upcycling.html">Projets</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+    </script>
+</body>
+</html>

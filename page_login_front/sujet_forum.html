@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Sujet - UpcycleConnect</title>
+    <style>
+        .sujet-header {
+            margin-bottom: 1.5rem;
+        }
+        .sujet-titre {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--texte-sombre);
+            margin: 0 0 0.5rem;
+        }
+        .sujet-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+        .message {
+            background: #fff;
+            border-radius: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .message__entete {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: var(--premiere-couleur-claire);
+            border-bottom: 1px solid var(--couleur-bordure);
+        }
+        .message__auteur {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .message__avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .message__nom {
+            font-weight: 700;
+            color: var(--texte-sombre);
+        }
+        .message__date {
+            font-size: 0.75rem;
+            color: #999;
+        }
+        .message__contenu {
+            padding: 1.5rem;
+            line-height: 1.6;
+            color: #444;
+        }
+        .message__actions {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--fond-clair);
+            border-top: 1px solid var(--couleur-bordure);
+        }
+        .btn-reponse {
+            background: none;
+            border: none;
+            color: var(--premiere-couleur);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .form-reponse {
+            background: #fff;
+            border-radius: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        .form-reponse textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            border-radius: 0.8rem;
+            font-family: var(--police-corps);
+            resize: vertical;
+            min-height: 120px;
+        }
+        .btn-answer {
+            margin-top: 1rem;
+            background: var(--premiere-couleur);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-retour {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--premiere-couleur);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_particulier.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien">Accueil</a></li>
+                    <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien">Événements</a></li>
+                    <li class="nav__item"><a href="formations_particulier.php" class="nav__lien">Formations</a></li>
+                    <li class="nav__item"><a href="conseils_particulier.php" class="nav__lien">Conseils</a></li>
+                    <li class="nav__item"><a href="forums_particulier.html" class="nav__lien actif">Forums</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_particulier.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <a href="forums_particulier.html" class="btn-retour">
+            <i class='bx bx-arrow-back'></i> Retour aux forums
+        </a>
+
+        <div class="sujet-header">
+            <h1 class="sujet-titre">Comment bien débuter en upcycling ?</h1>
+            <div class="sujet-meta">
+                <span><i class='bx bx-user'></i> Posté par Marie_Upcycle</span>
+                <span><i class='bx bx-calendar'></i> 12 mars 2025</span>
+                <span><i class='bx bx-message'></i> 24 réponses</span>
+                <span><i class='bx bx-show'></i> 156 vues</span>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message__entete">
+                <div class="message__auteur">
+                    <img src="assets/img/user-default.png" alt="Avatar" class="message__avatar">
+                    <div>
+                        <div class="message__nom">Marie_Upcycle</div>
+                        <div class="message__date">12 mars 2025 à 14h23</div>
+                    </div>
+                </div>
+                <span class="badge-statut actif">Membre</span>
+            </div>
+            <div class="message__contenu">
+                <p>Bonjour à tous ! 👋</p>
+                <p>Je suis nouvelle dans l'univers de l'upcycling et j'aimerais savoir par où commencer. Quels sont les meilleurs conseils pour débuter ?</p>
+                <p>J'ai récupéré quelques palettes et des bocaux en verre, mais je ne sais pas trop comment m'y prendre.</p>
+                <p>Merci d'avance pour vos retours ! 😊</p>
+            </div>
+            <div class="message__actions">
+                <button class="btn-reponse" onclick="document.getElementById('form-reponse').scrollIntoView({behavior:'smooth'})">
+                    <i class='bx bx-reply'></i> Répondre
+                </button>
+                <button class="btn-reponse"><i class='bx bx-flag'></i> Signaler</button>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message__entete">
+                <div class="message__auteur">
+                    <img src="assets/img/user-default.png" alt="Avatar" class="message__avatar">
+                    <div>
+                        <div class="message__nom">UpcyclerPro</div>
+                        <div class="message__date">12 mars 2025 à 15h47</div>
+                    </div>
+                </div>
+                <span class="badge-statut premium">Expert</span>
+            </div>
+            <div class="message__contenu">
+                <p>Bienvenue Marie ! 🎉</p>
+                <p>Voici quelques conseils pour bien commencer :</p>
+                <ul>
+                    <li>Commence par des petits projets (décos, rangements)</li>
+                    <li>Investis dans du matériel de base (ponceuse, peinture non-toxique)</li>
+                    <li>Regarde des tutoriels vidéo sur notre espace conseils</li>
+                    <li>Pour les palettes, pense à bien les poncer avant utilisation</li>
+                </ul>
+                <p>N'hésite pas si tu as d'autres questions !</p>
+            </div>
+            <div class="message__actions">
+                <button class="btn-reponse" onclick="document.getElementById('form-reponse').scrollIntoView({behavior:'smooth'})">
+                    <i class='bx bx-reply'></i> Répondre
+                </button>
+                <button class="btn-reponse"><i class='bx bx-flag'></i> Signaler</button>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message__entete">
+                <div class="message__auteur">
+                    <img src="assets/img/user-default.png" alt="Avatar" class="message__avatar">
+                    <div>
+                        <div class="message__nom">EcoCreatif</div>
+                        <div class="message__date">13 mars 2025 à 09h12</div>
+                    </div>
+                </div>
+                <span class="badge-statut actif">Membre</span>
+            </div>
+            <div class="message__contenu">
+                <p>Je te conseille aussi de rejoindre un atelier près de chez toi ! C'est super pour apprendre avec d'autres passionnés.</p>
+                <p>Regarde dans la rubrique Événements, il y a un atelier "Initiation à l'upcycling" le mois prochain à Paris 10ème.</p>
+            </div>
+            <div class="message__actions">
+                <button class="btn-reponse" onclick="document.getElementById('form-reponse').scrollIntoView({behavior:'smooth'})">
+                    <i class='bx bx-reply'></i> Répondre
+                </button>
+                <button class="btn-reponse"><i class='bx bx-flag'></i> Signaler</button>
+            </div>
+        </div>
+
+        <div id="form-reponse" class="form-reponse">
+            <h3 style="margin: 0 0 1rem;">Votre réponse</h3>
+            <textarea placeholder="Rédigez votre réponse..."></textarea>
+            <button class="btn-answer"><i class='bx bx-send'></i> Publier la réponse</button>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace particulier</h4>
+                <ul>
+                    <li><a href="accueil_particulier.php">Accueil</a></li>
+                    <li><a href="annonces_particulier.php">Annonces</a></li>
+                    <li><a href="evenements_particulier.php">Événements</a></li>
+                    <li><a href="formations_particulier.php">Formations</a></li>
+                    <li><a href="conseils_particulier.php">Conseils</a></li>
+                    <li><a href="forums_particulier.html">Forums</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                    <li><a href="evenements_professionnel.php">Événements</a></li>
+                    <li><a href="formations_professionnel.php">Formations</a></li>
+                    <li><a href="conseils_professionnel.php">Conseils</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+    </script>
+</body>
+</html>

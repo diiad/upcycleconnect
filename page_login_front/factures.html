@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Mes factures - UpcycleConnect</title>
+    <style>
+        .facture-card {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .facture-card:hover {
+            transform: translateY(-2px);
+        }
+        .facture-header {
+            padding: 1rem 1.5rem;
+            background: var(--premiere-couleur-claire);
+            border-bottom: 1px solid var(--couleur-bordure);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .facture-numero {
+            font-weight: 700;
+            color: var(--premiere-couleur-foncee);
+        }
+        .facture-date {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .facture-body {
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .facture-objet {
+            flex: 1;
+        }
+        .facture-objet p {
+            margin: 0;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        .facture-montant {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--premiere-couleur);
+        }
+        .facture-statut {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .facture-statut.payee {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .facture-statut.impayee {
+            background: #fdecea;
+            color: #c62828;
+        }
+        .facture-statut.attente {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .facture-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-facture {
+            background: none;
+            border: 1px solid var(--couleur-bordure);
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .btn-facture:hover {
+            background: var(--premiere-couleur-claire);
+            border-color: var(--premiere-couleur);
+        }
+        .btn-payer {
+            background: var(--premiere-couleur);
+            color: white;
+            border: none;
+        }
+        .btn-payer:hover {
+            background: var(--premiere-couleur-foncee);
+        }
+        .filtre-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_professionnel.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_professionnel.php" class="nav__lien">Tableau de bord</a></li>
+                    <li class="nav__item"><a href="annonces_professionnel.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="factures.html" class="nav__lien actif">Factures</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_professionnel.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <div class="accueil__bienvenue carte">
+            <div class="accueil__bienvenue-texte">
+                <h1 class="accueil__titre">Mes factures</h1>
+                <p>Consultez et téléchargez vos factures d'abonnement et transactions</p>
+            </div>
+            <i class='bx bx-receipt' style="font-size:3rem; color:var(--premiere-couleur);"></i>
+        </div>
+
+        <div class="filtre-bar">
+            <button class="bouton bouton--petit actif-filtre" data-filtre="toutes">Toutes</button>
+            <button class="bouton bouton--petit" data-filtre="payees">Payées</button>
+            <button class="bouton bouton--petit" data-filtre="impayees">Impayées</button>
+        </div>
+
+        <div class="accueil__section">
+            <div class="facture-card" data-statut="payee">
+                <div class="facture-header">
+                    <span class="facture-numero">FACT-2025-0042</span>
+                    <span class="facture-date">15 mars 2025</span>
+                </div>
+                <div class="facture-body">
+                    <div class="facture-objet">
+                        <strong>Abonnement Premium - Mars 2025</strong>
+                        <p>Formule Mensuelle - Facture n°F-2025-0042</p>
+                    </div>
+                    <div class="facture-montant">29,90 €</div>
+                    <span class="facture-statut payee"><i class='bx bx-check-circle'></i> Payée</span>
+                    <div class="facture-actions">
+                        <button class="btn-facture"><i class='bx bx-download'></i> PDF</button>
+                        <button class="btn-facture"><i class='bx bx-envelope'></i> Envoyer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="facture-card" data-statut="payee">
+                <div class="facture-header">
+                    <span class="facture-numero">FACT-2025-0030</span>
+                    <span class="facture-date">28 février 2025</span>
+                </div>
+                <div class="facture-body">
+                    <div class="facture-objet">
+                        <strong>Commission transaction</strong>
+                        <p>Transaction #TRX-2025-001 - Vélo recyclé</p>
+                    </div>
+                    <div class="facture-montant">12,50 €</div>
+                    <span class="facture-statut payee"><i class='bx bx-check-circle'></i> Payée</span>
+                    <div class="facture-actions">
+                        <button class="btn-facture"><i class='bx bx-download'></i> PDF</button>
+                        <button class="btn-facture"><i class='bx bx-envelope'></i> Envoyer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="facture-card" data-statut="impayee">
+                <div class="facture-header">
+                    <span class="facture-numero">FACT-2025-0050</span>
+                    <span class="facture-date">01 avril 2025</span>
+                </div>
+                <div class="facture-body">
+                    <div class="facture-objet">
+                        <strong>Abonnement Premium - Avril 2025</strong>
+                        <p>Formule Mensuelle - Facture n°F-2025-0050</p>
+                    </div>
+                    <div class="facture-montant">29,90 €</div>
+                    <span class="facture-statut impayee"><i class='bx bx-x-circle'></i> En attente</span>
+                    <div class="facture-actions">
+                        <button class="btn-facture btn-payer"><i class='bx bx-credit-card'></i> Payer</button>
+                        <button class="btn-facture"><i class='bx bx-download'></i> PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="facture-card" data-statut="payee">
+                <div class="facture-header">
+                    <span class="facture-numero">FACT-2025-0020</span>
+                    <span class="facture-date">30 janvier 2025</span>
+                </div>
+                <div class="facture-body">
+                    <div class="facture-objet">
+                        <strong>Commission transaction</strong>
+                        <p>Transaction #TRX-2025-002 - Set de chaises</p>
+                    </div>
+                    <div class="facture-montant">8,75 €</div>
+                    <span class="facture-statut payee"><i class='bx bx-check-circle'></i> Payée</span>
+                    <div class="facture-actions">
+                        <button class="btn-facture"><i class='bx bx-download'></i> PDF</button>
+                        <button class="btn-facture"><i class='bx bx-envelope'></i> Envoyer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                    <li><a href="factures.html">Factures</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+
+        const filtres = document.querySelectorAll('[data-filtre]');
+        const factures = document.querySelectorAll('.facture-card');
+
+        filtres.forEach(filtre => {
+            filtre.addEventListener('click', () => {
+                filtres.forEach(f => f.classList.remove('actif-filtre'));
+                filtre.classList.add('actif-filtre');
+                const valeur = filtre.dataset.filtre;
+                
+                factures.forEach(facture => {
+                    if (valeur === 'toutes') {
+                        facture.style.display = '';
+                    } else if (facture.dataset.statut === valeur) {
+                        facture.style.display = '';
+                    } else {
+                        facture.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Mon planning - UpcycleConnect</title>
+    <style>
+        .planning-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .planning-nav {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .planning-nav button {
+            background: white;
+            border: 1px solid var(--couleur-bordure);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .planning-nav button:hover {
+            background: var(--premiere-couleur-claire);
+        }
+        .calendrier {
+            background: white;
+            border-radius: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            overflow: hidden;
+        }
+        .calendrier-jours {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background: var(--premiere-couleur-claire);
+            border-bottom: 1px solid var(--couleur-bordure);
+        }
+        .calendrier-jour-header {
+            padding: 1rem;
+            text-align: center;
+            font-weight: 700;
+            color: var(--premiere-couleur-foncee);
+        }
+        .calendrier-cellules {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+        .cellule-jour {
+            min-height: 120px;
+            border-right: 1px solid var(--couleur-bordure);
+            border-bottom: 1px solid var(--couleur-bordure);
+            padding: 0.5rem;
+            position: relative;
+        }
+        .cellule-jour:nth-child(7n) {
+            border-right: none;
+        }
+        .num-jour {
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+        .evenement-plannings {
+            background: var(--premiere-couleur-claire);
+            border-left: 3px solid var(--premiere-couleur);
+            padding: 0.3rem 0.5rem;
+            margin-bottom: 0.3rem;
+            border-radius: 0.3rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .evenement-plannings:hover {
+            background: var(--couleur-bordure);
+        }
+        .evenement-plannings--formation {
+            border-left-color: #1565c0;
+            background: #e3f2fd;
+        }
+        .evenement-plannings--atelier {
+            border-left-color: #e65100;
+            background: #fff3e0;
+        }
+        .legende {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 0.8rem;
+            border: 1px solid var(--couleur-bordure);
+        }
+        .legende-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+        .legende-couleur {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 0.2rem;
+        }
+        .legende-couleur.formation { background: #e3f2fd; border-left: 3px solid #1565c0; }
+        .legende-couleur.atelier { background: #fff3e0; border-left: 3px solid #e65100; }
+        .legende-couleur.event { background: var(--premiere-couleur-claire); border-left: 3px solid var(--premiere-couleur); }
+    </style>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_particulier.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien">Accueil</a></li>
+                    <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien">Événements</a></li>
+                    <li class="nav__item"><a href="formations_particulier.php" class="nav__lien">Formations</a></li>
+                    <li class="nav__item"><a href="planning_particulier.html" class="nav__lien actif">Mon planning</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_particulier.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <div class="accueil__bienvenue carte">
+            <div class="accueil__bienvenue-texte">
+                <h1 class="accueil__titre">Mon planning</h1>
+                <p>Gérez vos cours, ateliers et événements</p>
+            </div>
+            <i class='bx bx-calendar' style="font-size:3rem; color:var(--premiere-couleur);"></i>
+        </div>
+
+        <div class="planning-header">
+            <div class="planning-nav">
+                <button><i class='bx bx-chevron-left'></i></button>
+                <span style="font-weight: 700; min-width: 200px; text-align: center;">Mars 2025</span>
+                <button><i class='bx bx-chevron-right'></i></button>
+            </div>
+            <button class="bouton bouton--secondaire" style="padding: 0.5rem 1rem;">
+                <i class='bx bx-download'></i> Exporter
+            </button>
+        </div>
+
+        <div class="calendrier">
+            <div class="calendrier-jours">
+                <div class="calendrier-jour-header">Lundi</div>
+                <div class="calendrier-jour-header">Mardi</div>
+                <div class="calendrier-jour-header">Mercredi</div>
+                <div class="calendrier-jour-header">Jeudi</div>
+                <div class="calendrier-jour-header">Vendredi</div>
+                <div class="calendrier-jour-header">Samedi</div>
+                <div class="calendrier-jour-header">Dimanche</div>
+            </div>
+            <div class="calendrier-cellules">
+                <div class="cellule-jour"><div class="num-jour">24</div></div>
+                <div class="cellule-jour"><div class="num-jour">25</div></div>
+                <div class="cellule-jour"><div class="num-jour">26</div></div>
+                <div class="cellule-jour"><div class="num-jour">27</div></div>
+                <div class="cellule-jour"><div class="num-jour">28</div></div>
+                <div class="cellule-jour"><div class="num-jour">1</div></div>
+                <div class="cellule-jour"><div class="num-jour">2</div></div>
+                <div class="cellule-jour"><div class="num-jour">3</div></div>
+                <div class="cellule-jour"><div class="num-jour">4</div></div>
+                <div class="cellule-jour"><div class="num-jour">5</div>
+                    <div class="evenement-plannings evenement-plannings--formation">
+                        <i class='bx bx-book-reader'></i> Formation Upcycling (14h-17h)
+                    </div>
+                </div>
+                <div class="cellule-jour"><div class="num-jour">6</div></div>
+                <div class="cellule-jour"><div class="num-jour">7</div></div>
+                <div class="cellule-jour"><div class="num-jour">8</div></div>
+                <div class="cellule-jour"><div class="num-jour">9</div></div>
+                <div class="cellule-jour"><div class="num-jour">10</div>
+                    <div class="evenement-plannings evenement-plannings--atelier">
+                        <i class='bx bx-wrench'></i> Atelier customisation (10h-12h)
+                    </div>
+                </div>
+                <div class="cellule-jour"><div class="num-jour">11</div></div>
+                <div class="cellule-jour"><div class="num-jour">12</div></div>
+                <div class="cellule-jour"><div class="num-jour">13</div>
+                    <div class="evenement-plannings">
+                        <i class='bx bx-calendar-event'></i> Conférence upcycling (18h-20h)
+                    </div>
+                </div>
+                <div class="cellule-jour"><div class="num-jour">14</div></div>
+                <div class="cellule-jour"><div class="num-jour">15</div></div>
+                <div class="cellule-jour"><div class="num-jour">16</div></div>
+            </div>
+        </div>
+
+        <div class="legende">
+            <div class="legende-item"><div class="legende-couleur formation"></div> Formation</div>
+            <div class="legende-item"><div class="legende-couleur atelier"></div> Atelier</div>
+            <div class="legende-item"><div class="legende-couleur event"></div> Événement</div>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace particulier</h4>
+                <ul>
+                    <li><a href="accueil_particulier.php">Accueil</a></li>
+                    <li><a href="annonces_particulier.php">Annonces</a></li>
+                    <li><a href="evenements_particulier.php">Événements</a></li>
+                    <li><a href="formations_particulier.php">Formations</a></li>
+                    <li><a href="conseils_particulier.php">Conseils</a></li>
+                    <li><a href="planning_particulier.html">Mon planning</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                    <li><a href="evenements_professionnel.php">Événements</a></li>
+                    <li><a href="formations_professionnel.php">Formations</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+    </script>
+</body>
+</html>

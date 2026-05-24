@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+    <title>Sujet professionnel - UpcycleConnect</title>
+    <style>
+        .sujet-header {
+            margin-bottom: 1.5rem;
+        }
+        .sujet-titre {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--texte-sombre);
+            margin: 0 0 0.5rem;
+        }
+        .sujet-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+        .message {
+            background: #fff;
+            border-radius: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .message__entete {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: var(--premiere-couleur-claire);
+            border-bottom: 1px solid var(--couleur-bordure);
+        }
+        .message__auteur {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .message__avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .message__nom {
+            font-weight: 700;
+            color: var(--texte-sombre);
+        }
+        .message__date {
+            font-size: 0.75rem;
+            color: #999;
+        }
+        .message__contenu {
+            padding: 1.5rem;
+            line-height: 1.6;
+            color: #444;
+        }
+        .message__actions {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--fond-clair);
+            border-top: 1px solid var(--couleur-bordure);
+        }
+        .btn-reponse {
+            background: none;
+            border: none;
+            color: var(--premiere-couleur);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .form-reponse {
+            background: #fff;
+            border-radius: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        .form-reponse textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--couleur-bordure);
+            border-radius: 0.8rem;
+            font-family: var(--police-corps);
+            resize: vertical;
+            min-height: 120px;
+        }
+        .btn-answer {
+            margin-top: 1rem;
+            background: var(--premiere-couleur);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-retour {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--premiere-couleur);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="en-tete">
+        <nav class="nav bd-grid">
+            <div>
+                <a href="accueil_professionnel.php" class="nav__logo">
+                    <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="nav__logo-img">
+                </a>
+            </div>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__liste">
+                    <li class="nav__item"><a href="accueil_professionnel.php" class="nav__lien">Accueil</a></li>
+                    <li class="nav__item"><a href="annonces_professionnel.php" class="nav__lien">Annonces</a></li>
+                    <li class="nav__item"><a href="forums_professionnel.html" class="nav__lien actif">Forums</a></li>
+                    <li class="nav__item nav__utilisateur">
+                        <div class="nav__profil" id="nav-profil">
+                            <span class="nav__nom">Jean DUPONT</span>
+                            <img src="assets/img/user-default.png" alt="Profil" class="nav__avatar">
+                            <i class='bx bx-chevron-down nav__chevron'></i>
+                            <div class="nav__dropdown">
+                                <a href="profil_professionnel.php" class="nav__dropdown-item"><i class='bx bx-user-circle'></i> Mon profil</a>
+                                <a href="index.php" class="nav__dropdown-item nav__dropdown-item--deco"><i class='bx bx-log-out'></i> Déconnexion</a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class='bx bx-menu'></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="principal">
+        <a href="forums_professionnel.html" class="btn-retour">
+            <i class='bx bx-arrow-back'></i> Retour aux forums
+        </a>
+
+        <div class="sujet-header">
+            <h1 class="sujet-titre">Recherche fournisseurs de matériaux recyclés</h1>
+            <div class="sujet-meta">
+                <span><i class='bx bx-user'></i> Posté par AtelierBois78</span>
+                <span><i class='bx bx-calendar'></i> 10 mars 2025</span>
+                <span><i class='bx bx-message'></i> 18 réponses</span>
+                <span><i class='bx bx-show'></i> 45 vues</span>
+                <span><i class='bx bx-briefcase'></i> Professionnel</span>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message__entete">
+                <div class="message__auteur">
+                    <img src="assets/img/user-default.png" alt="Avatar" class="message__avatar">
+                    <div>
+                        <div class="message__nom">AtelierBois78</div>
+                        <div class="message__date">10 mars 2025 à 09h23</div>
+                    </div>
+                </div>
+                <span class="badge-statut premium">Artisan</span>
+            </div>
+            <div class="message__contenu">
+                <p>Bonjour à tous,</p>
+                <p>Je suis artisan ébéniste et je cherche à développer ma production avec des matériaux 100% recyclés.</p>
+                <p>Je recherche des fournisseurs réguliers de :</p>
+                <ul>
+                    <li>Palettes en bois de qualité</li>
+                    <li>Chutes de bois massif</li>
+                    <li>Meubles en bois à démonter</li>
+                </ul>
+                <p>Si vous avez des contacts ou des suggestions, je suis preneur !</p>
+                <p>Merci d'avance.</p>
+            </div>
+            <div class="message__actions">
+                <button class="btn-reponse" onclick="document.getElementById('form-reponse').scrollIntoView({behavior:'smooth'})">
+                    <i class='bx bx-reply'></i> Répondre
+                </button>
+                <button class="btn-reponse"><i class='bx bx-flag'></i> Signaler</button>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message__entete">
+                <div class="message__auteur">
+                    <img src="assets/img/user-default.png" alt="Avatar" class="message__avatar">
+                    <div>
+                        <div class="message__nom">RecyclePro</div>
+                        <div class="message__date">10 mars 2025 à 11h45</div>
+                    </div>
+                </div>
+                <span class="badge-statut premium">Fournisseur</span>
+            </div>
+            <div class="message__contenu">
+                <p>Bonjour,</p>
+                <p>Je suis fournisseur de matériaux recyclés en Île-de-France. Je peux vous fournir :</p>
+                <ul>
+                    <li>Palettes standard et sur-mesure</li>
+                    <li>Madriers et poutres de récupération</li>
+                    <li>Chutes de bois traité</li>
+                </ul>
+                <p>Contactez-moi en message privé pour discuter des quantités et tarifs.</p>
+            </div>
+            <div class="message__actions">
+                <button class="btn-reponse" onclick="document.getElementById('form-reponse').scrollIntoView({behavior:'smooth'})">
+                    <i class='bx bx-reply'></i> Répondre
+                </button>
+                <button class="btn-reponse"><i class='bx bx-flag'></i> Signaler</button>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message__entete">
+                <div class="message__auteur">
+                    <img src="assets/img/user-default.png" alt="Avatar" class="message__avatar">
+                    <div>
+                        <div class="message__nom">EcoMateriaux</div>
+                        <div class="message__date">11 mars 2025 à 14h20</div>
+                    </div>
+                </div>
+                <span class="badge-statut premium">Plateforme</span>
+            </div>
+            <div class="message__contenu">
+                <p>Bonjour,</p>
+                <p>Je vous invite à consulter notre annuaire de fournisseurs certifiés sur la plateforme.</p>
+                <p>Vous y trouverez une dizaine de partenaires dans votre région qui proposent des matériaux issus du réemploi.</p>
+                <p>N'hésitez pas à filtrer par "bois" et "Île-de-France".</p>
+            </div>
+            <div class="message__actions">
+                <button class="btn-reponse" onclick="document.getElementById('form-reponse').scrollIntoView({behavior:'smooth'})">
+                    <i class='bx bx-reply'></i> Répondre
+                </button>
+                <button class="btn-reponse"><i class='bx bx-flag'></i> Signaler</button>
+            </div>
+        </div>
+
+        <div id="form-reponse" class="form-reponse">
+            <h3 style="margin: 0 0 1rem;">Votre réponse</h3>
+            <textarea placeholder="Rédigez votre réponse..."></textarea>
+            <button class="btn-answer"><i class='bx bx-send'></i> Publier la réponse</button>
+        </div>
+    </main>
+
+    <footer class="pied-page">
+        <div class="pied-page__contenu bd-grid">
+            <div class="pied-page__apropos">
+                <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="pied-page__logo">
+                <p>La plateforme de l'upcycling intelligent</p>
+            </div>
+            <div class="pied-page__liens">
+                <h4>Espace professionnel</h4>
+                <ul>
+                    <li><a href="accueil_professionnel.php">Tableau de bord</a></li>
+                    <li><a href="annonces_professionnel.php">Annonces</a></li>
+                    <li><a href="forums_professionnel.html">Forums</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__liens">
+                <h4>À propos</h4>
+                <ul>
+                    <li><a href="qui_sommes_nous.html">Qui sommes-nous</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="mentions_legales.html">Mentions légales</a></li>
+                    <li><a href="cgu.html">CGU</a></li>
+                    <li><a href="confidentialite.html">Confidentialité</a></li>
+                </ul>
+            </div>
+            <div class="pied-page__social">
+                <h4>Suivez-nous</h4>
+                <div>
+                    <a href="#"><i class='bx bxl-facebook'></i></a>
+                    <a href="#"><i class='bx bxl-instagram'></i></a>
+                    <a href="#"><i class='bx bxl-linkedin'></i></a>
+                    <a href="#"><i class='bx bxl-twitter'></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="pied-page__copyright">
+            <p>© 2025 UpcycleConnect - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        const navToggle = document.getElementById('nav-toggle');
+        const navMenu = document.getElementById('nav-menu');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.toggle('show'));
+        }
+        const profil = document.getElementById('nav-profil');
+        if (profil) {
+            profil.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profil.classList.toggle('ouvert');
+            });
+            document.addEventListener('click', () => profil.classList.remove('ouvert'));
+        }
+    </script>
+</body>
+</html>
