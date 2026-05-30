@@ -124,6 +124,8 @@ func main() {
 	http.Handle("PUT /abonnements/{id}", protected(app.UpdateAbonnement))
 	http.Handle("DELETE /abonnements/{id}", protected(app.DeleteAbonnement))
 
+	http.Handle("POST /upcycling-score", protected(app.GetUpcyclingScore))
+
 	port := ":8080"
 	fmt.Printf("API PA2026 sur http://localhost%s\n", port)
 	if err := http.ListenAndServe(port, nil); err != nil {

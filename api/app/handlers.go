@@ -577,6 +577,24 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
+// upcycling score
+func GetUpcyclingScore(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Categorie string `json:"categorie"`
+		Etat      string `json:"etat"`
+	}
+	if err := decodeJSON(r, &body); err != nil || body.Categorie == "" || body.Etat == "" {
+		http.Error(w, "Champs manquants : categorie et etat requis", 400)
+		return
+	}
+	score := utils.CalcUpcyclingScore(body.Categorie, body.Etat)
+	respondJSON(w, 200, map[string]interface{}{
+		"categorie": body.Categorie,
+		"etat":      body.Etat,
+		"score":     score,
+	})
+}
+
 // articles
 func CreateArticle(w http.ResponseWriter, r *http.Request) {
 	var article models.Article
