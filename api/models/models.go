@@ -12,6 +12,7 @@ type User struct {
 	UpcyclingScore  int       `json:"upcycling_score"`
 	Role            string    `json:"role"`
 	Statut          int       `json:"statut"`
+	TutorielVu      int       `json:"tutoriel_vu"`
 }
 
 type Conteneur struct {
@@ -59,6 +60,16 @@ type Reservation struct {
 	StatutPaiement  string    `json:"statut_paiement"`
 	IDUser          string    `json:"id_user"`
 	IDActivite      string    `json:"id_activite"`
+}
+
+type ReservationWithActivite struct {
+	IDReservation   string    `json:"id_reservation"`
+	DateReservation time.Time `json:"date_reservation"`
+	StatutPaiement  string    `json:"statut_paiement"`
+	IDUser          string    `json:"id_user"`
+	IDActivite      string    `json:"id_activite"`
+	Titre           string    `json:"titre"`
+	TypeActivite    string    `json:"type_activite"`
 }
 
 type ReservationDetail struct {

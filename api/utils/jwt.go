@@ -1,12 +1,18 @@
 package utils
 
 import (
+	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var SecretKey = []byte("ma_cle_secrete_hyper_protegee")
+var SecretKey = func() []byte {
+	if s := os.Getenv("JWT_SECRET"); s != "" {
+		return []byte(s)
+	}
+	return []byte("ma_cle_secrete_hyper_protegee")
+}()
 
 // token 6h
 func GenerateToken(userID string) (string, error) {

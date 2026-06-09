@@ -11,13 +11,17 @@ func CreateUser(u models.User) error {
 }
 func GetUser(id string) (models.User, error) {
 	var u models.User
-	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut, tutoriel_vu FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut, &u.TutorielVu)
 	return u, err
 }
 func GetUserByEmail(email string) (models.User, error) {
 	var u models.User
-	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut, tutoriel_vu FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut, &u.TutorielVu)
 	return u, err
+}
+func MarkTutorielVu(id string) error {
+	_, err := Conn.Exec("UPDATE utilisateur SET tutoriel_vu = 1 WHERE id_user = ?", id)
+	return err
 }
 func GetAllUsers() ([]models.User, error) {
 	rows, err := Conn.Query("SELECT id_user, nom, prenom, email, date_inscription, upcycling_score, role, statut FROM utilisateur")
@@ -203,6 +207,31 @@ func DeleteFacture(id string) error {
 	return err
 }
 
+func GetFacturesByUser(userID string) ([]models.Facture, error) {
+	rows, err := Conn.Query(`
+		SELECT f.id_facture, f.date_emission, f.montant_ttc, f.url_pdf, f.id_transaction
+		FROM facture f
+		JOIN `+"`transaction`"+` t ON f.id_transaction = t.id_transaction
+		WHERE t.id_acheteur = ?
+		ORDER BY f.date_emission DESC`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.Facture
+	for rows.Next() {
+		var f models.Facture
+		if err := rows.Scan(&f.IDFacture, &f.DateEmission, &f.MontantTTC, &f.UrlPDF, &f.IDTransaction); err != nil {
+			return nil, err
+		}
+		list = append(list, f)
+	}
+	if list == nil {
+		list = []models.Facture{}
+	}
+	return list, nil
+}
+
 // activités & resas
 func CreateActivite(a models.Activite) error {
 	_, err := Conn.Exec("INSERT INTO activite (id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", a.IDActivite, a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDSalarie)
@@ -239,16 +268,20 @@ func CreateReservation(r models.Reservation) error {
 	_, err := Conn.Exec("INSERT INTO reservation (id_reservation, id_user, id_activite) VALUES (?, ?, ?)", r.IDReservation, r.IDUser, r.IDActivite)
 	return err
 }
-func GetAllReservations() ([]models.Reservation, error) {
-	rows, err := Conn.Query("SELECT id_reservation, date_reservation, statut_paiement, id_user, id_activite FROM reservation")
+func GetAllReservations() ([]models.ReservationWithActivite, error) {
+	rows, err := Conn.Query(`
+		SELECT r.id_reservation, r.date_reservation, r.statut_paiement, r.id_user, r.id_activite,
+		       COALESCE(a.titre, ''), COALESCE(a.type_activite, '')
+		FROM reservation r
+		LEFT JOIN activite a ON r.id_activite = a.id_activite`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var list []models.Reservation
+	var list []models.ReservationWithActivite
 	for rows.Next() {
-		var r models.Reservation
-		rows.Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite)
+		var r models.ReservationWithActivite
+		rows.Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite, &r.Titre, &r.TypeActivite)
 		list = append(list, r)
 	}
 	return list, nil

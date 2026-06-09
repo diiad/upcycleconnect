@@ -132,6 +132,15 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, u)
 }
 
+func MarkTutorielVu(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if err := db.MarkTutorielVu(id); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, map[string]bool{"ok": true})
+}
+
 func DeleteUser(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteUser(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'utilisateur", 500)
@@ -401,7 +410,7 @@ func GetAllReservations(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if data == nil {
-		data = []models.Reservation{}
+		data = []models.ReservationWithActivite{}
 	}
 	respondJSON(w, 200, data)
 }
@@ -575,6 +584,27 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(200)
+}
+
+// notifications (stub — aucune table BDD pour l'instant)
+func GetNotifications(w http.ResponseWriter, r *http.Request) {
+	respondJSON(w, 200, []struct{}{})
+}
+
+// factures — liste des factures de l'utilisateur connecté
+func GetFacturesForUser(w http.ResponseWriter, r *http.Request) {
+	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	session, err := db.GetSessionByToken(token)
+	if err != nil {
+		http.Error(w, "Session invalide", http.StatusUnauthorized)
+		return
+	}
+	factures, err := db.GetFacturesByUser(session.IDUser)
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération des factures", http.StatusInternalServerError)
+		return
+	}
+	respondJSON(w, 200, factures)
 }
 
 // upcycling score

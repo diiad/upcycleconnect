@@ -29,6 +29,7 @@ func main() {
 	http.Handle("GET /users/{id}", protected(app.GetUser))
 	http.Handle("PUT /users/{id}", protected(app.UpdateUser))
 	http.Handle("DELETE /users/{id}", protected(app.DeleteUser))
+	http.Handle("POST /users/{id}/tutoriel-vu", protected(app.MarkTutorielVu))
 
 	http.Handle("POST /conteneurs", protected(app.CreateConteneur))
 	http.Handle("GET /conteneurs", protected(app.GetAllConteneurs))
@@ -56,6 +57,7 @@ func main() {
 	http.Handle("DELETE /transactions/{id}", protected(app.DeleteTransaction))
 
 	http.Handle("POST /factures", protected(app.CreateFacture))
+	http.Handle("GET /factures", protected(app.GetFacturesForUser))
 	http.Handle("GET /factures/{id}", protected(app.GetFacture))
 	http.Handle("PUT /factures/{id}", protected(app.UpdateFacture))
 	http.Handle("DELETE /factures/{id}", protected(app.DeleteFacture))
@@ -123,6 +125,8 @@ func main() {
 	http.Handle("GET /abonnements/{id}", protected(app.GetAbonnement))
 	http.Handle("PUT /abonnements/{id}", protected(app.UpdateAbonnement))
 	http.Handle("DELETE /abonnements/{id}", protected(app.DeleteAbonnement))
+
+	http.Handle("GET /notifications", protected(app.GetNotifications))
 
 	http.Handle("POST /upcycling-score", protected(app.GetUpcyclingScore))
 
