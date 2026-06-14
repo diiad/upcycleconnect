@@ -49,6 +49,7 @@ func main() {
 	http.Handle("GET /objets/{id}", protected(app.GetObjet))
 	http.Handle("PUT /objets/{id}", protected(app.UpdateObjet))
 	http.Handle("DELETE /objets/{id}", protected(app.DeleteObjet))
+	http.Handle("PUT /objets/{id}/sponsoriser", protected(app.SponsoriserObjet))
 
 	http.Handle("GET /transactions", protected(app.GetAllTransactions))
 	http.Handle("POST /transactions", protected(app.CreateTransaction))
@@ -125,6 +126,7 @@ func main() {
 	http.Handle("GET /abonnements/{id}", protected(app.GetAbonnement))
 	http.Handle("PUT /abonnements/{id}", protected(app.UpdateAbonnement))
 	http.Handle("DELETE /abonnements/{id}", protected(app.DeleteAbonnement))
+	http.Handle("GET /users/{id}/abonnement-actif", protected(app.GetAbonnementActifForUser))
 
 	http.Handle("GET /notifications", protected(app.GetNotifications))
 

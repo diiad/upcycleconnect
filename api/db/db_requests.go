@@ -131,11 +131,11 @@ func CreateObjet(o models.Objet) error {
 }
 func GetObjet(id string) (models.Objet, error) {
 	var o models.Objet
-	err := Conn.QueryRow("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box FROM objet WHERE id_objet = ?", id).Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.IDUser, &o.IDBox)
+	err := Conn.QueryRow("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, sponsorise, id_user, id_box FROM objet WHERE id_objet = ?", id).Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.Sponsorise, &o.IDUser, &o.IDBox)
 	return o, err
 }
 func GetAllObjets() ([]models.Objet, error) {
-	rows, err := Conn.Query("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box FROM objet")
+	rows, err := Conn.Query("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, sponsorise, id_user, id_box FROM objet ORDER BY sponsorise DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -143,10 +143,14 @@ func GetAllObjets() ([]models.Objet, error) {
 	var objets []models.Objet
 	for rows.Next() {
 		var o models.Objet
-		rows.Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.IDUser, &o.IDBox)
+		rows.Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.Sponsorise, &o.IDUser, &o.IDBox)
 		objets = append(objets, o)
 	}
 	return objets, nil
+}
+func SetSponsorise(id string, val int) error {
+	_, err := Conn.Exec("UPDATE objet SET sponsorise = ? WHERE id_objet = ?", val, id)
+	return err
 }
 func UpdateObjet(o models.Objet) error {
 	_, err := Conn.Exec("UPDATE objet SET titre = ?, description = ?, photo_url = ?, prix = ?, type_transaction = ?, statut_validation = ?, id_box = ? WHERE id_objet = ?", o.Titre, o.Description, o.PhotoURL, o.Prix, o.TypeTransaction, o.StatutValidation, o.IDBox, o.IDObjet)
@@ -514,6 +518,19 @@ func UpdateAbonnement(a models.Abonnement) error {
 func DeleteAbonnement(id string) error {
 	_, err := Conn.Exec("DELETE FROM abonnement WHERE id_abo = ?", id)
 	return err
+}
+func GetAbonnementActifByUser(idUser string) (models.AbonnementDetail, error) {
+	var a models.AbonnementDetail
+	err := Conn.QueryRow(`
+		SELECT a.id_abo, a.date_debut, a.date_fin, a.id_user_pro, a.id_type_abo,
+		       t.libelle, t.prix, t.description
+		FROM abonnement a
+		JOIN type_abonnement t ON a.id_type_abo = t.id_type_abo
+		WHERE a.id_user_pro = ? AND a.date_fin >= NOW()
+		ORDER BY a.date_fin DESC LIMIT 1`, idUser,
+	).Scan(&a.IDAbo, &a.DateDebut, &a.DateFin, &a.IDUserPro, &a.IDTypeAbo,
+		&a.Libelle, &a.Prix, &a.Description)
+	return a, err
 }
 
 // recup en attente

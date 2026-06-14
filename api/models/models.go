@@ -29,6 +29,7 @@ type Objet struct {
 	Prix             float64 `json:"prix"`
 	TypeTransaction  string  `json:"type_transaction"`
 	StatutValidation string  `json:"statut_validation"`
+	Sponsorise       int     `json:"sponsorise"`
 	IDUser           string  `json:"id_user"`
 	IDBox            *string `json:"id_box"`
 }
@@ -170,6 +171,17 @@ type ProjetUpcycling struct {
 	Categorie    string    `json:"categorie"`
 	DateCreation time.Time `json:"date_creation"`
 	IDUser       string    `json:"id_user"`
+}
+
+type AbonnementDetail struct {
+	IDAbo       string    `json:"id_abo"`
+	DateDebut   time.Time `json:"date_debut"`
+	DateFin     time.Time `json:"date_fin"`
+	IDUserPro   string    `json:"id_user_pro"`
+	IDTypeAbo   string    `json:"id_type_abo"`
+	Libelle     string    `json:"libelle"`
+	Prix        float64   `json:"prix"`
+	Description string    `json:"description"`
 }
 
 type EtapeProjet struct {

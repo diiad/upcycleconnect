@@ -1,5 +1,5 @@
 
---  Mot de passe admin : Admin1234!
+--  Mot de passe admin : d
 
 
 SET FOREIGN_KEY_CHECKS = 0;
@@ -36,7 +36,8 @@ CREATE TABLE utilisateur (
     date_inscription TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     upcycling_score  INT          NOT NULL DEFAULT 0,
     role             VARCHAR(20)  NOT NULL DEFAULT 'particulier' CHECK (role IN ('particulier', 'pro', 'salarie', 'admin')),
-    statut           TINYINT      NOT NULL DEFAULT 1 COMMENT '1 = actif, 0 = désactivé'
+    statut           TINYINT      NOT NULL DEFAULT 1 COMMENT '1 = actif, 0 = désactivé',
+    tutoriel_vu      TINYINT(1)   NOT NULL DEFAULT 0
 );
 
 CREATE TABLE user_session (
@@ -62,6 +63,7 @@ CREATE TABLE objet (
     prix              DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     type_transaction  VARCHAR(10)   NOT NULL CHECK (type_transaction IN ('don', 'vente')),
     statut_validation VARCHAR(20)   NOT NULL DEFAULT 'en_attente' CHECK (statut_validation IN ('en_attente', 'valide', 'rejete')),
+    sponsorise        TINYINT(1)    NOT NULL DEFAULT 0,
     id_user           CHAR(36)      NOT NULL,
     id_box            CHAR(36),
     FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE,
