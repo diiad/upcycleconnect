@@ -533,6 +533,34 @@ func GetAbonnementActifByUser(idUser string) (models.AbonnementDetail, error) {
 	return a, err
 }
 
+// quota abonnement
+func GetQuotaMensuelForUser(idUser string) (int, error) {
+	var quota int
+	err := Conn.QueryRow(`
+		SELECT t.quota_mensuel
+		FROM abonnement a
+		JOIN type_abonnement t ON a.id_type_abo = t.id_type_abo
+		WHERE a.id_user_pro = ? AND a.date_fin >= NOW()
+		ORDER BY a.date_fin DESC LIMIT 1`, idUser,
+	).Scan(&quota)
+	if err != nil {
+		return 1, nil // pas d'abonnement actif → quota freemium par défaut
+	}
+	return quota, nil
+}
+
+func CountRecuperationsThisMonth(idUser string) (int, error) {
+	var count int
+	err := Conn.QueryRow(
+		`SELECT COUNT(*) FROM recuperation_en_attente
+		 WHERE id_user_pro = ?
+		   AND MONTH(date_reclamation) = MONTH(NOW())
+		   AND YEAR(date_reclamation) = YEAR(NOW())`,
+		idUser,
+	).Scan(&count)
+	return count, err
+}
+
 // recup en attente
 func CreateRecuperationPending(r models.RecuperationEnAttente) error {
 	_, err := Conn.Exec(

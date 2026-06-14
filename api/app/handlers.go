@@ -765,12 +765,31 @@ func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Données invalides", 400)
 		return
 	}
+	quota, _ := db.GetQuotaMensuelForUser(rec.IDUserPro)
+	if quota != -1 {
+		count, _ := db.CountRecuperationsThisMonth(rec.IDUserPro)
+		if count >= quota {
+			http.Error(w, "Quota mensuel d'achats atteint", 429)
+			return
+		}
+	}
 	rec.IDRecup = uuid.New().String()
 	if err := db.CreateRecuperationPending(rec); err != nil {
 		http.Error(w, "Erreur lors de la création de la récupération en attente", 500)
 		return
 	}
 	respondJSON(w, 201, rec)
+}
+
+func GetQuotaRestant(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	quota, _ := db.GetQuotaMensuelForUser(id)
+	count, _ := db.CountRecuperationsThisMonth(id)
+	restant := quota - count
+	if quota == -1 {
+		restant = -1
+	}
+	respondJSON(w, 200, map[string]int{"quota": quota, "utilise": count, "restant": restant})
 }
 
 func GetAllRecuperationsPending(w http.ResponseWriter, r *http.Request) {

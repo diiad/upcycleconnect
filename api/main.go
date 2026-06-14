@@ -127,6 +127,7 @@ func main() {
 	http.Handle("PUT /abonnements/{id}", protected(app.UpdateAbonnement))
 	http.Handle("DELETE /abonnements/{id}", protected(app.DeleteAbonnement))
 	http.Handle("GET /users/{id}/abonnement-actif", protected(app.GetAbonnementActifForUser))
+	http.Handle("GET /users/{id}/quota-restant", protected(app.GetQuotaRestant))
 
 	http.Handle("GET /notifications", protected(app.GetNotifications))
 

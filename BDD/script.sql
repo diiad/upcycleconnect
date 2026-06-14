@@ -106,10 +106,11 @@ CREATE TABLE reservation (
 );
 
 CREATE TABLE type_abonnement (
-    id_type_abo CHAR(36)      PRIMARY KEY,
-    libelle     VARCHAR(100)  NOT NULL UNIQUE,
-    prix        DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    description TEXT
+    id_type_abo    CHAR(36)      PRIMARY KEY,
+    libelle        VARCHAR(100)  NOT NULL UNIQUE,
+    prix           DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    description    TEXT,
+    quota_mensuel  INT           NOT NULL DEFAULT 1
 );
 
 CREATE TABLE abonnement (
@@ -230,10 +231,10 @@ INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role, statut) VALUES 
 );
 
 -- Types d'abonnements
-INSERT INTO type_abonnement (id_type_abo, libelle, prix, description) VALUES
-    ('abo-free-0001-0000-000000000001', 'freemium', 0.00,   'Accès aux fonctionnalités de base'),
-    ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel'),
-    ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel');
+INSERT INTO type_abonnement (id_type_abo, libelle, prix, description, quota_mensuel) VALUES
+    ('abo-free-0001-0000-000000000001', 'freemium', 0.00,   'Accès aux fonctionnalités de base',     1),
+    ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel',      10),
+    ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel',       -1);
 
 -- Conteneurs de dépôt (box)
 INSERT INTO conteneur (id_box, localisation, etat) VALUES
