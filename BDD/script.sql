@@ -106,11 +106,12 @@ CREATE TABLE reservation (
 );
 
 CREATE TABLE type_abonnement (
-    id_type_abo    CHAR(36)      PRIMARY KEY,
-    libelle        VARCHAR(100)  NOT NULL UNIQUE,
-    prix           DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    description    TEXT,
-    quota_mensuel  INT           NOT NULL DEFAULT 1
+    id_type_abo     CHAR(36)      PRIMARY KEY,
+    libelle         VARCHAR(100)  NOT NULL UNIQUE,
+    prix            DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    description     TEXT,
+    quota_mensuel   INT           NOT NULL DEFAULT 1,
+    taux_commission DECIMAL(5,2)  NOT NULL DEFAULT 5.00 COMMENT 'Taux de commission prélevé sur chaque transaction (%)'
 );
 
 CREATE TABLE abonnement (
@@ -138,9 +139,12 @@ CREATE TABLE facture (
     id_facture     CHAR(36)      PRIMARY KEY,
     date_emission  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     montant_ttc    DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    libelle        VARCHAR(255)  NOT NULL DEFAULT '',
     url_pdf        VARCHAR(255),
-    id_transaction CHAR(36)      NOT NULL UNIQUE,
-    FOREIGN KEY (id_transaction) REFERENCES `transaction`(id_transaction) ON DELETE CASCADE
+    id_transaction CHAR(36)      NULL,
+    id_abonnement  CHAR(36)      NULL,
+    FOREIGN KEY (id_transaction) REFERENCES `transaction`(id_transaction) ON DELETE SET NULL,
+    FOREIGN KEY (id_abonnement)  REFERENCES abonnement(id_abo)            ON DELETE SET NULL
 );
 
 CREATE TABLE article (
@@ -231,10 +235,10 @@ INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role, statut) VALUES 
 );
 
 -- Types d'abonnements
-INSERT INTO type_abonnement (id_type_abo, libelle, prix, description, quota_mensuel) VALUES
-    ('abo-free-0001-0000-000000000001', 'freemium', 0.00,   'Accès aux fonctionnalités de base',     1),
-    ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel',      10),
-    ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel',       -1);
+INSERT INTO type_abonnement (id_type_abo, libelle, prix, description, quota_mensuel, taux_commission) VALUES
+    ('abo-free-0001-0000-000000000001', 'freemium', 0.00,   'Accès aux fonctionnalités de base',     1,  10.00),
+    ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel',      10,  7.00),
+    ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel',       -1,  5.00);
 
 -- Conteneurs de dépôt (box)
 INSERT INTO conteneur (id_box, localisation, etat) VALUES

@@ -1,3 +1,11 @@
+// Package db gère la connexion MySQL et expose Conn (*sql.DB) utilisé par db_requests.go.
+//
+// Configuration par variables d'environnement (valeurs par défaut pour dev local) :
+//   DB_USER     → root
+//   DB_PASSWORD → root
+//   DB_HOST     → 127.0.0.1
+//   DB_PORT     → 3306
+//   DB_NAME     → PA2026
 package db
 
 import (

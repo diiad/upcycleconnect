@@ -24,7 +24,7 @@ if (!$response['error'] && !empty($response['data']['code_barre_unique'])) {
     $code      = urlencode($response['data']['code_barre_unique']);
     $id_depot  = urlencode($response['data']['id_depot']);
     $id_box_enc = urlencode($id_box);
-    header("Location: ../annonces_particulier.php?succes=depot&code={$code}&id_depot={$id_depot}&id_box={$id_box_enc}");
+    header('Location: ../annonces_particulier.php?succes=depot&code=' . $code . '&id_depot=' . $id_depot . '&id_box=' . $id_box_enc);
 } else {
     header('Location: ../annonces_particulier.php?erreur=depot_api');
 }

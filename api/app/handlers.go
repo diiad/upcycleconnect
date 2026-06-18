@@ -1,3 +1,12 @@
+// Package app contient tous les handlers HTTP de l'API UpcycleConnect.
+//
+// Chaque handler suit le même schéma :
+//  1. decodeJSON  → lire le corps de la requête dans un struct Go
+//  2. appel db.*  → exécuter la requête SQL
+//  3. respondJSON → sérialiser le résultat en JSON
+//
+// Toutes les routes sauf POST /login et POST /users passent par le middleware
+// protected() (main.go) qui vérifie le token Bearer dans user_session.
 package app
 
 import (
@@ -13,6 +22,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+// respondJSON écrit le code HTTP et sérialise data en JSON.
+// Le frontend PHP lit la réponse directement via $r['data'] (pas de wrapper).
 func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -22,7 +33,7 @@ func decodeJSON(r *http.Request, v interface{}) error {
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
-// orEmpty garantit qu'une slice nil est sérialisée en [] plutôt que null en JSON.
+// orEmpty évite de renvoyer null au lieu de [] dans le JSON quand la slice est vide.
 func orEmpty[T any](s []T) []T {
 	if s == nil {
 		return []T{}
@@ -422,11 +433,7 @@ func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 201, res)
 }
 func GetAllReservations(w http.ResponseWriter, r *http.Request) {
-	data, err := db.GetAllReservations()
-	if err != nil {
-		http.Error(w, "Erreur lors de la récupération", 500)
-		return
-	}
+	data, _ := db.GetAllReservations()
 	respondJSON(w, 200, orEmpty(data))
 }
 
@@ -597,17 +604,19 @@ func GetNotifications(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, []struct{}{})
 }
 
-// factures — liste des factures de l'utilisateur connecté
+// GetFacturesForUser liste les factures de l'utilisateur connecté.
+// On extrait l'id_user depuis la session en BDD plutôt qu'un paramètre URL
+// pour éviter qu'un utilisateur puisse lire les factures d'un autre.
 func GetFacturesForUser(w http.ResponseWriter, r *http.Request) {
 	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 	session, err := db.GetSessionByToken(token)
 	if err != nil {
-		http.Error(w, "Session invalide", http.StatusUnauthorized)
+		http.Error(w, "Session invalide", 401)
 		return
 	}
 	factures, err := db.GetFacturesByUser(session.IDUser)
 	if err != nil {
-		http.Error(w, "Erreur lors de la récupération des factures", http.StatusInternalServerError)
+		http.Error(w, "Erreur lors de la récupération des factures", 500)
 		return
 	}
 	respondJSON(w, 200, factures)
@@ -758,7 +767,12 @@ func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// recup pending
+// recup pending — déclenché après un paiement Stripe réussi (paiement_succes.php)
+
+// CreateRecuperationPending crée une entrée "en attente de récupération" après paiement.
+// Quota : -1 = illimité (abonnement premium). Si le quota du mois est atteint → 429.
+// Le quota est compté depuis la table `transaction` (permanente), pas depuis cette table
+// qui est supprimée dès confirmation de récupération.
 func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	var rec models.RecuperationEnAttente
 	if err := decodeJSON(r, &rec); err != nil {
@@ -781,6 +795,8 @@ func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 201, rec)
 }
 
+// GetQuotaRestant retourne {"quota": N, "utilise": N, "restant": N}.
+// quota = -1 signifie illimité (abonnement sans limite) → restant vaut aussi -1.
 func GetQuotaRestant(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	quota, _ := db.GetQuotaMensuelForUser(id)
@@ -793,11 +809,7 @@ func GetQuotaRestant(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetAllRecuperationsPending(w http.ResponseWriter, r *http.Request) {
-	data, err := db.GetAllRecuperationsPending()
-	if err != nil {
-		http.Error(w, "Erreur lors de la récupération", 500)
-		return
-	}
+	data, _ := db.GetAllRecuperationsPending()
 	respondJSON(w, 200, orEmpty(data))
 }
 
@@ -821,10 +833,7 @@ func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
 // projets upcycling
 func CreateProjet(w http.ResponseWriter, r *http.Request) {
 	var p models.ProjetUpcycling
-	if err := decodeJSON(r, &p); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &p)
 	p.IDProjet = uuid.New().String()
 	if err := db.CreateProjet(p); err != nil {
 		http.Error(w, "Erreur lors de la création du projet", 500)
@@ -834,11 +843,7 @@ func CreateProjet(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetAllProjets(w http.ResponseWriter, r *http.Request) {
-	data, err := db.GetAllProjets()
-	if err != nil {
-		http.Error(w, "Erreur lors de la récupération", 500)
-		return
-	}
+	data, _ := db.GetAllProjets()
 	respondJSON(w, 200, orEmpty(data))
 }
 
@@ -862,10 +867,7 @@ func GetProjetsByUser(w http.ResponseWriter, r *http.Request) {
 
 func UpdateProjet(w http.ResponseWriter, r *http.Request) {
 	var p models.ProjetUpcycling
-	if err := decodeJSON(r, &p); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &p)
 	p.IDProjet = r.PathValue("id")
 	if err := db.UpdateProjet(p); err != nil {
 		http.Error(w, "Erreur lors de la mise à jour", 500)
@@ -885,10 +887,7 @@ func DeleteProjet(w http.ResponseWriter, r *http.Request) {
 // etapes de projet
 func CreateEtape(w http.ResponseWriter, r *http.Request) {
 	var e models.EtapeProjet
-	if err := decodeJSON(r, &e); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &e)
 	e.IDEtape = uuid.New().String()
 	if err := db.CreateEtape(e); err != nil {
 		http.Error(w, "Erreur lors de la création de l'étape", 500)
@@ -908,10 +907,7 @@ func GetEtapesByProjet(w http.ResponseWriter, r *http.Request) {
 
 func UpdateEtape(w http.ResponseWriter, r *http.Request) {
 	var e models.EtapeProjet
-	if err := decodeJSON(r, &e); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &e)
 	e.IDEtape = r.PathValue("id")
 	if err := db.UpdateEtape(e); err != nil {
 		http.Error(w, "Erreur lors de la mise à jour", 500)

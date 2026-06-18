@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 
 $rObjets     = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);

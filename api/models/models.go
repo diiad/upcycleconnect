@@ -84,10 +84,12 @@ type ReservationDetail struct {
 }
 
 type TypeAbonnement struct {
-	IDTypeAbo   string  `json:"id_type_abo"`
-	Libelle     string  `json:"libelle"`
-	Prix        float64 `json:"prix"`
-	Description string  `json:"description"`
+	IDTypeAbo       string  `json:"id_type_abo"`
+	Libelle         string  `json:"libelle"`
+	Prix            float64 `json:"prix"`
+	Description     string  `json:"description"`
+	QuotaMensuel    int     `json:"quota_mensuel"`
+	TauxCommission  float64 `json:"taux_commission"`
 }
 
 type Abonnement struct {
@@ -111,8 +113,10 @@ type Facture struct {
 	IDFacture     string    `json:"id_facture"`
 	DateEmission  time.Time `json:"date_emission"`
 	MontantTTC    float64   `json:"montant_ttc"`
-	UrlPDF        string    `json:"url_pdf"`
-	IDTransaction string    `json:"id_transaction"`
+	Libelle       string    `json:"libelle"`
+	UrlPDF        string    `json:"url_pdf,omitempty"`
+	IDTransaction *string   `json:"id_transaction,omitempty"`
+	IDAbonnement  *string   `json:"id_abonnement,omitempty"`
 }
 
 type Article struct {
@@ -174,14 +178,15 @@ type ProjetUpcycling struct {
 }
 
 type AbonnementDetail struct {
-	IDAbo       string    `json:"id_abo"`
-	DateDebut   time.Time `json:"date_debut"`
-	DateFin     time.Time `json:"date_fin"`
-	IDUserPro   string    `json:"id_user_pro"`
-	IDTypeAbo   string    `json:"id_type_abo"`
-	Libelle     string    `json:"libelle"`
-	Prix        float64   `json:"prix"`
-	Description string    `json:"description"`
+	IDAbo          string    `json:"id_abo"`
+	DateDebut      time.Time `json:"date_debut"`
+	DateFin        time.Time `json:"date_fin"`
+	IDUserPro      string    `json:"id_user_pro"`
+	IDTypeAbo      string    `json:"id_type_abo"`
+	Libelle        string    `json:"libelle"`
+	Prix           float64   `json:"prix"`
+	Description    string    `json:"description"`
+	TauxCommission float64   `json:"taux_commission"`
 }
 
 type EtapeProjet struct {

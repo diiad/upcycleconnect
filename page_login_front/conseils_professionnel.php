@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 $responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
 $tous_articles    = $responseArticles['data'] ?? [];

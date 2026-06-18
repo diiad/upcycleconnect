@@ -4,8 +4,8 @@
         <div class="part-footer__marque">
             <img src="assets/img/logo-recyclage.png" alt="UpcycleConnect" class="part-footer__logo"
                 onerror="this.src='assets/img/user-default.png'">
-            <p class="part-footer__desc">La plateforme de l'upcycling intelligent</p>
-            <p class="part-footer__slogan">Donnez une seconde vie à vos objets,<br>ensemble et localement.</p>
+            <p class="part-footer__desc"><?= __('footer_desc') ?></p>
+            <p class="part-footer__slogan"><?= __('footer_slogan') ?></p>
             <div class="part-footer__social">
                 <a href="#" aria-label="Facebook"><i class='bx bxl-facebook'></i></a>
                 <a href="#" aria-label="Instagram"><i class='bx bxl-instagram'></i></a>
@@ -15,42 +15,42 @@
         </div>
 
         <div class="part-footer__col">
-            <h4 class="part-footer__titre">Navigation</h4>
+            <h4 class="part-footer__titre"><?= __('footer_navigation') ?></h4>
             <ul class="part-footer__liste">
-                <li><a href="accueil_particulier.php"><i class='bx bx-home-alt'></i> Accueil</a></li>
-                <li><a href="annonces_particulier.php"><i class='bx bx-purchase-tag'></i> Annonces</a></li>
-                <li><a href="evenements_particulier.php"><i class='bx bx-calendar-event'></i> Événements</a></li>
-                <li><a href="formations_particulier.php"><i class='bx bx-book-reader'></i> Formations</a></li>
-                <li><a href="conseils_particulier.php"><i class='bx bx-bulb'></i> Conseils</a></li>
+                <li><a href="accueil_particulier.php"><i class='bx bx-home-alt'></i> <?= __('nav_accueil') ?></a></li>
+                <li><a href="annonces_particulier.php"><i class='bx bx-purchase-tag'></i> <?= __('nav_annonces') ?></a></li>
+                <li><a href="evenements_particulier.php"><i class='bx bx-calendar-event'></i> <?= __('nav_evenements') ?></a></li>
+                <li><a href="formations_particulier.php"><i class='bx bx-book-reader'></i> <?= __('nav_formations') ?></a></li>
+                <li><a href="conseils_particulier.php"><i class='bx bx-bulb'></i> <?= __('nav_conseils') ?></a></li>
             </ul>
         </div>
 
         <div class="part-footer__col">
-            <h4 class="part-footer__titre">À propos</h4>
+            <h4 class="part-footer__titre"><?= __('footer_a_propos') ?></h4>
             <ul class="part-footer__liste">
-                <li><a href="#"><i class='bx bx-info-circle'></i> Qui sommes-nous</a></li>
-                <li><a href="#"><i class='bx bx-envelope'></i> Contact</a></li>
-                <li><a href="#"><i class='bx bx-file-blank'></i> Mentions légales</a></li>
-                <li><a href="#"><i class='bx bx-shield-alt-2'></i> CGU</a></li>
-                <li><a href="#"><i class='bx bx-lock-alt'></i> Confidentialité</a></li>
+                <li><a href="qui_sommes_nous.php"><i class='bx bx-info-circle'></i> <?= __('footer_qui_sommes_nous') ?></a></li>
+                <li><a href="contact.php"><i class='bx bx-envelope'></i> <?= __('footer_contact') ?></a></li>
+                <li><a href="#"><i class='bx bx-file-blank'></i> <?= __('footer_mentions') ?></a></li>
+                <li><a href="#"><i class='bx bx-shield-alt-2'></i> <?= __('footer_cgu') ?></a></li>
+                <li><a href="#"><i class='bx bx-lock-alt'></i> <?= __('footer_confidentialite') ?></a></li>
             </ul>
         </div>
 
         <div class="part-footer__col">
-            <h4 class="part-footer__titre">Mon compte</h4>
+            <h4 class="part-footer__titre"><?= __('footer_mon_compte') ?></h4>
             <ul class="part-footer__liste">
-                <li><a href="annonces_particulier.php"><i class='bx bx-purchase-tag-alt'></i> Mes annonces</a></li>
-                <li><a href="#"><i class='bx bx-star'></i> Mes favoris</a></li>
-                <li><a href="#"><i class='bx bx-trophy'></i> Mon score upcycling</a></li>
-                <li><a href="traitements/deconnexion.php" class="part-footer__deco"><i class='bx bx-log-out'></i> Déconnexion</a></li>
+                <li><a href="annonces_particulier.php"><i class='bx bx-purchase-tag-alt'></i> <?= __('footer_mes_annonces') ?></a></li>
+                <li><a href="#"><i class='bx bx-star'></i> <?= __('footer_mes_favoris') ?></a></li>
+                <li><a href="upcycling_score.php"><i class='bx bx-trophy'></i> <?= __('footer_mon_score') ?></a></li>
+                <li><a href="traitements/deconnexion.php" class="part-footer__deco"><i class='bx bx-log-out'></i> <?= __('nav_deconnexion') ?></a></li>
             </ul>
         </div>
 
     </div>
 
     <div class="part-footer__bas">
-        <span>© <?= date('Y') ?> UpcycleConnect — Tous droits réservés</span>
-        <span class="part-footer__eco"><i class='bx bx-leaf'></i> Ensemble pour l'économie circulaire</span>
+        <span>© <?= date('Y') ?> UpcycleConnect — <?= __('footer_droits') ?></span>
+        <span class="part-footer__eco"><i class='bx bx-leaf'></i> <?= __('footer_eco') ?></span>
     </div>
 </footer>
 

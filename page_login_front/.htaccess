@@ -1,0 +1,2 @@
+ErrorDocument 404 /PA_UpcycleConnect/page_login_front/404.php
+ErrorDocument 500 /PA_UpcycleConnect/page_login_front/500.php

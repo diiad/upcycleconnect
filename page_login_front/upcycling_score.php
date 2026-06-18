@@ -1,11 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/back/Http.php';
-
-if (empty($_SESSION['id_user'])) {
-    header('Location: index.php');
-    exit;
-}
+require_once 'traitements/session_info.php';
 
 $token = $_SESSION['token'] ?? null;
 
@@ -20,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $etat      = trim($_POST['etat']      ?? '');
 
     if (!in_array($categorie, $categories) || !in_array($etat, $etats)) {
-        $erreur = 'Catégorie ou état invalide.';
+        $erreur = __('score_erreur_invalide');
     } else {
         $resp = Http::post(
             'http://localhost:8080/upcycling-score',
@@ -57,40 +52,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-<h1>🌱 Calcul de l'Upcycling Score</h1>
+<h1>🌱 <?= __('score_titre') ?></h1>
 
 <form method="POST">
-    <label for="categorie">Catégorie de l'objet</label>
+    <label for="categorie"><?= __('score_categorie') ?></label>
     <select name="categorie" id="categorie" required>
-        <option value="" disabled <?= empty($_POST['categorie']) ? 'selected' : '' ?>>-- choisir --</option>
+        <option value="" disabled <?= empty($_POST['categorie']) ? 'selected' : '' ?>><?= __('score_choisir') ?></option>
         <?php foreach ($categories as $c): ?>
             <option value="<?= $c ?>" <?= (($_POST['categorie'] ?? '') === $c) ? 'selected' : '' ?>>
-                <?= ucfirst($c) ?>
+                <?= __('score_' . $c) ?>
             </option>
         <?php endforeach; ?>
     </select>
 
-    <label for="etat">État de l'objet</label>
+    <label for="etat"><?= __('score_etat') ?></label>
     <select name="etat" id="etat" required>
-        <option value="" disabled <?= empty($_POST['etat']) ? 'selected' : '' ?>>-- choisir --</option>
+        <option value="" disabled <?= empty($_POST['etat']) ? 'selected' : '' ?>><?= __('score_choisir') ?></option>
         <?php foreach ($etats as $e): ?>
             <option value="<?= $e ?>" <?= (($_POST['etat'] ?? '') === $e) ? 'selected' : '' ?>>
-                <?= ucfirst($e) ?>
+                <?= __('score_' . $e) ?>
             </option>
         <?php endforeach; ?>
     </select>
 
-    <button type="submit">Calculer le score</button>
+    <button type="submit"><?= __('score_calculer') ?></button>
 </form>
 
 <?php if ($erreur): ?>
     <div class="erreur"><?= htmlspecialchars($erreur) ?></div>
 <?php elseif ($result): ?>
     <div class="result">
-        <strong><?= $result['score'] ?> pts</strong>
+        <strong><?= $result['score'] ?> <?= __('score_pts') ?></strong>
         <span>
-            Catégorie : <b><?= htmlspecialchars($result['categorie']) ?></b> —
-            État : <b><?= htmlspecialchars($result['etat']) ?></b>
+            <?= __('score_categorie_label') ?> <b><?= htmlspecialchars(__('score_' . $result['categorie'])) ?></b> —
+            <?= __('score_etat_label') ?> <b><?= htmlspecialchars(__('score_' . $result['etat'])) ?></b>
         </span>
     </div>
 <?php endif; ?>

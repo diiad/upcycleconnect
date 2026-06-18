@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 $rObjets      = Http::get('http://localhost:8080/objets',                [], $_SESSION['token'] ?? null);
 $rDepots      = Http::get('http://localhost:8080/depots',                [], $_SESSION['token'] ?? null);
@@ -230,7 +235,7 @@ $nb_conteneur = count(array_filter(
                                     </form>
                                 <?php endif; ?>
                             <?php else: ?>
-                                <span class="badge-statut en-cours">Disponible</span>
+                                <span class="badge-statut en-cours">Pas en conteneur</span>
                             <?php endif; ?>
                         </article>
                     <?php endforeach; ?>

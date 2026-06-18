@@ -2,13 +2,18 @@
 session_start();
 require_once 'Http.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
-$code   = $_GET['code']   ?? null; // code barre du dernier dépôt créé
+$code   = $_GET['code']   ?? null; // code barre
 
 // conteneurs
-$responseConteneurs = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
+$responseConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
 $conteneurs = $responseConteneurs['data'] ?? [];
 if (!is_array($conteneurs)) $conteneurs = [];
 
@@ -23,7 +28,7 @@ foreach ($conteneurs as $c) {
 }
 
 // objets valides
-$responseObjets = Http::get("http://localhost:8080/objets", [], $_SESSION['token'] ?? null);
+$responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
 $tous_objets = $responseObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
 $objets_valides = array_filter($tous_objets, fn($o) => ($o['statut_validation'] ?? '') === 'valide');

@@ -2,6 +2,11 @@
 session_start();
 require_once 'Http.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
@@ -78,21 +83,28 @@ if (file_exists($fichierConfig)) {
                                 <tr>
                                     <th>Libellé</th>
                                     <th>Prix / mois</th>
+                                    <th>Quota / mois</th>
+                                    <th>Commission</th>
                                     <th>Description</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php foreach ($formules as $f): ?>
+                                <?php $quota = (int)($f['quota_mensuel'] ?? 1); ?>
                                 <tr>
                                     <td><strong><?= htmlspecialchars($f['libelle'] ?? '') ?></strong></td>
                                     <td><span class="prix-badge"><?= number_format((float)($f['prix'] ?? 0), 2, ',', ' ') ?> €</span></td>
+                                    <td><?= $quota === -1 ? '∞ illimité' : $quota ?></td>
+                                    <td><?= number_format((float)($f['taux_commission'] ?? 5), 2, ',', '') ?> %</td>
                                     <td class="desc-cell"><?= htmlspecialchars($f['description'] ?? '—') ?></td>
                                     <td class="actions-cell">
                                         <button class="btn-action btn-action--edit btn-modifier-formule"
                                             data-id="<?= htmlspecialchars($f['id_type_abo'] ?? '') ?>"
                                             data-libelle="<?= htmlspecialchars($f['libelle'] ?? '') ?>"
                                             data-prix="<?= htmlspecialchars($f['prix'] ?? '0') ?>"
+                                            data-quota="<?= $quota ?>"
+                                            data-commission="<?= htmlspecialchars($f['taux_commission'] ?? '5') ?>"
                                             data-description="<?= htmlspecialchars($f['description'] ?? '') ?>">
                                             <i class='bx bx-edit'></i> Modifier
                                         </button>
@@ -171,6 +183,14 @@ if (file_exists($fichierConfig)) {
                     <i class='bx bx-euro'></i>
                     <input type="number" name="prix" placeholder="Prix mensuel (€) *" step="0.01" min="0" required>
                 </div>
+                <div class="champ-groupe">
+                    <i class='bx bx-bar-chart'></i>
+                    <input type="number" name="quota_mensuel" placeholder="Quota achats/mois (-1 = illimité) *" value="1" min="-1" required>
+                </div>
+                <div class="champ-groupe">
+                    <i class='bx bx-purchase-tag'></i>
+                    <input type="number" name="taux_commission" placeholder="Commission (%) *" step="0.01" min="0" max="100" value="5" required>
+                </div>
                 <div class="champ-groupe" style="grid-template-columns:max-content 1fr;">
                     <i class='bx bx-align-left' style="align-self:flex-start; margin-top:.1rem;"></i>
                     <textarea name="description" placeholder="Description de la formule…"></textarea>
@@ -194,6 +214,14 @@ if (file_exists($fichierConfig)) {
                 <div class="champ-groupe">
                     <i class='bx bx-euro'></i>
                     <input type="number" name="prix" id="edit-prix" placeholder="Prix mensuel (€) *" step="0.01" min="0" required>
+                </div>
+                <div class="champ-groupe">
+                    <i class='bx bx-bar-chart'></i>
+                    <input type="number" name="quota_mensuel" id="edit-quota" placeholder="Quota achats/mois (-1 = illimité) *" min="-1" required>
+                </div>
+                <div class="champ-groupe">
+                    <i class='bx bx-purchase-tag'></i>
+                    <input type="number" name="taux_commission" id="edit-commission" placeholder="Commission (%) *" step="0.01" min="0" max="100" required>
                 </div>
                 <div class="champ-groupe" style="grid-template-columns:max-content 1fr;">
                     <i class='bx bx-align-left' style="align-self:flex-start; margin-top:.1rem;"></i>
@@ -229,6 +257,8 @@ if (file_exists($fichierConfig)) {
             document.getElementById('edit-id').value          = btn.dataset.id;
             document.getElementById('edit-libelle').value     = btn.dataset.libelle;
             document.getElementById('edit-prix').value        = btn.dataset.prix;
+            document.getElementById('edit-quota').value       = btn.dataset.quota;
+            document.getElementById('edit-commission').value  = btn.dataset.commission;
             document.getElementById('edit-description').value = btn.dataset.description;
             ouvrirModal('modal-modifier-formule');
         });

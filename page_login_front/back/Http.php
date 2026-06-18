@@ -1,4 +1,5 @@
 <?php
+// Client cURL vers l'API Go. Retourne ['status' => httpCode, 'data' => json_decoded, 'error' => ?string].
 class Http {
 
     public static function request(string $url, string $method = 'GET', ?array $data = null, array $headers = [], ?string $token = null): array

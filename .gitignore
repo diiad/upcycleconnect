@@ -1,0 +1,31 @@
+# ── Secrets ──────────────────────────────────
+.env
+
+# ── IDE ───────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+.DS_Store
+**/.DS_Store
+
+# ── Go build artifacts ───────────────────────
+api/api-bin
+api/*.exe
+api/tmp/
+
+# ── PHP ───────────────────────────────────────
+page_login_front/back/tmp/
+page_login_front/stripe_config.php
+page_login_front/vendor/
+
+# ── IA outputs ───────────────────────────────
+ia_output/
+
+# ── Temporaires ───────────────────────────────
+tmp/
+temp_extract.txt
+
+# ── Claude / outils internes ─────────────────
+.claude/
+.opencode/
+CLAUDE.md

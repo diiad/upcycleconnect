@@ -2,6 +2,11 @@
 session_start();
 require_once 'variables.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">

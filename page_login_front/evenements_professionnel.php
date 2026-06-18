@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 $responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
 $toutes_activites  = $responseActivites['data'] ?? [];

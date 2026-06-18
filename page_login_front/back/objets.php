@@ -2,6 +2,11 @@
 session_start();
 require_once 'Http.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
@@ -196,6 +201,13 @@ function badgeStatut(string $s): array {
                                         </button>
                                         <?php endif; ?>
 
+                                        <button class="btn-action btn-sponsoriser <?= ($o['sponsorise'] ?? 0) ? 'btn-action--sponsorise-off' : 'btn-action--sponsorise-on' ?>"
+                                            data-id="<?= htmlspecialchars($id_objet) ?>"
+                                            data-sponsorise="<?= ($o['sponsorise'] ?? 0) ?>"
+                                            title="<?= ($o['sponsorise'] ?? 0) ? 'Retirer la mise en avant' : 'Mettre en avant' ?>">
+                                            <i class='bx <?= ($o['sponsorise'] ?? 0) ? 'bx-star' : 'bxs-star' ?>'></i>
+                                        </button>
+
                                         <button class="btn-action btn-action--delete btn-supprimer"
                                             data-id="<?= htmlspecialchars($id_objet) ?>"
                                             data-titre="<?= htmlspecialchars($o['titre'] ?? '') ?>"
@@ -371,6 +383,36 @@ function badgeStatut(string $s): array {
             btn.innerHTML = original;
         }
     }
+
+    // Sponsoriser / désponsoriser
+    document.querySelectorAll('.btn-sponsoriser').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const id        = btn.dataset.id;
+            const actuel    = parseInt(btn.dataset.sponsorise);
+            const nouveau   = actuel ? 0 : 1;
+            const label     = nouveau ? 'mettre en avant' : 'retirer la mise en avant';
+            if (!confirm(`Voulez-vous vraiment ${label} cette annonce ?`)) return;
+            btn.disabled = true;
+            try {
+                const res  = await fetch('traitements/objet_sponsoriser.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_objet: id, sponsorise: nouveau })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    afficherToast(data.message, 'succes');
+                    setTimeout(() => location.reload(), 900);
+                } else {
+                    afficherToast(data.message || 'Erreur.', 'erreur');
+                    btn.disabled = false;
+                }
+            } catch {
+                afficherToast('Erreur réseau.', 'erreur');
+                btn.disabled = false;
+            }
+        });
+    });
 
     document.querySelectorAll('.btn-valider').forEach(btn => {
         btn.addEventListener('click', () => envoyerValidation(btn, btn.dataset.id, 'valider'));

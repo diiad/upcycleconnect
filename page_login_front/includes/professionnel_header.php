@@ -13,45 +13,57 @@ $page_courante = basename($_SERVER['PHP_SELF']);
             <ul class="nav__liste">
                 <li class="nav__item">
                     <a href="accueil_professionnel.php" class="nav__lien <?= $page_courante === 'accueil_professionnel.php' ? 'actif' : '' ?>">
-                        Tableau de bord
+                        <?= __('nav_tableau_bord') ?>
                     </a>
                 </li>
                 <li class="nav__item">
                     <a href="annonces_professionnel.php" class="nav__lien <?= $page_courante === 'annonces_professionnel.php' ? 'actif' : '' ?>">
-                        Annonces
+                        <?= __('nav_annonces') ?>
                     </a>
                 </li>
                 <li class="nav__item">
                     <a href="evenements_professionnel.php" class="nav__lien <?= $page_courante === 'evenements_professionnel.php' ? 'actif' : '' ?>">
-                        Événements
+                        <?= __('nav_evenements') ?>
                     </a>
                 </li>
                 <li class="nav__item">
                     <a href="formations_professionnel.php" class="nav__lien <?= $page_courante === 'formations_professionnel.php' ? 'actif' : '' ?>">
-                        Formations
+                        <?= __('nav_formations') ?>
                     </a>
                 </li>
                 <li class="nav__item">
                     <a href="conseils_professionnel.php" class="nav__lien <?= $page_courante === 'conseils_professionnel.php' ? 'actif' : '' ?>">
-                        Conseils
+                        <?= __('nav_conseils') ?>
                     </a>
                 </li>
                 <li class="nav__item">
                     <a href="projets_professionnel.php" class="nav__lien <?= $page_courante === 'projets_professionnel.php' ? 'actif' : '' ?>">
-                        Mes projets
+                        <?= __('nav_mes_projets') ?>
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="forum_professionnel.php" class="nav__lien <?= in_array($page_courante, ['forum_professionnel.php', 'sujet_professionnel.php']) ? 'actif' : '' ?>">
+                        <?= __('nav_forum') ?>
                     </a>
                 </li>
                 <li class="nav__item nav__utilisateur">
+                    <?php lang_switcher(); ?>
                     <div class="nav__profil" id="nav-profil">
                         <span class="nav__nom"><?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?></span>
                         <img src="assets/img/avatar-pro.jpg" alt="Profil" class="nav__avatar" onerror="this.src='assets/img/user-default.png'">
                         <i class='bx bx-chevron-down nav__chevron'></i>
                         <div class="nav__dropdown" id="nav-dropdown">
                             <a href="profil_professionnel.php" class="nav__dropdown-item">
-                                <i class='bx bx-user-circle'></i> Mon profil
+                                <i class='bx bx-user-circle'></i> <?= __('nav_mon_profil') ?>
+                            </a>
+                            <a href="abonnement.php" class="nav__dropdown-item <?= $page_courante === 'abonnement.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-crown'></i> Mon abonnement
+                            </a>
+                            <a href="factures.php" class="nav__dropdown-item <?= $page_courante === 'factures.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-receipt'></i> Mes factures
                             </a>
                             <a href="traitements/deconnexion.php" class="nav__dropdown-item nav__dropdown-item--deco">
-                                <i class='bx bx-log-out'></i> Déconnexion
+                                <i class='bx bx-log-out'></i> <?= __('nav_deconnexion') ?>
                             </a>
                         </div>
                     </div>

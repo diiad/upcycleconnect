@@ -2,6 +2,11 @@
 session_start();
 require_once 'Http.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;

@@ -811,8 +811,12 @@ select.connexion__champ, textarea.connexion__champ { background:transparent; bor
 .btn-action--valider:hover { background:#a5d6a7; }
 .btn-action--rejeter       { background:#ffe0b2; color:#bf360c; }
 .btn-action--rejeter:hover { background:#ffcc80; }
-.btn-action--detail        { background:#e3f2fd; color:#1565c0; }
-.btn-action--detail:hover  { background:#bbdefb; }
+.btn-action--detail           { background:#e3f2fd; color:#1565c0; }
+.btn-action--detail:hover     { background:#bbdefb; }
+.btn-action--sponsorise-on    { background:#fff8e1; color:#f57f17; }
+.btn-action--sponsorise-on:hover  { background:#ffecb3; }
+.btn-action--sponsorise-off   { background:#fce4ec; color:#880e4f; }
+.btn-action--sponsorise-off:hover { background:#f8bbd0; }
 
 .prix-label     { font-weight:700; color:var(--texte-sombre); }
 .prix-label.don { color:#888; font-weight:400; font-style:italic; }

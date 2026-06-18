@@ -452,6 +452,32 @@ img{
   }
 }
 
+.lang-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: 0.5rem;
+}
+.lang-btn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 1rem;
+  text-decoration: none;
+  color: var(--texte-clair, #666);
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.lang-btn:hover {
+  border-color: var(--premiere-couleur, #4caf50);
+  color: var(--premiere-couleur, #4caf50);
+}
+.lang-btn.actif {
+  background: var(--premiere-couleur-claire, #e8f5e9);
+  color: var(--premiere-couleur-foncee, #2e7d32);
+  border-color: var(--premiere-couleur, #4caf50);
+}
+
 .principal {
   margin-top: 5rem;
   padding: 1rem;
@@ -1029,6 +1055,25 @@ img{
     flex-direction: column;
     overflow: hidden;
     padding: 0;
+    position: relative;
+}
+.carte.objet--sponsorise {
+    border: 2px solid #f57f17;
+    box-shadow: 0 4px 16px rgba(245,127,23,0.18);
+}
+.badge-sponsorise {
+    position: absolute;
+    top: 0.5rem; left: 0.5rem;
+    background: #f57f17;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 1rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
 }
 .carte__image {
     width: 100%;

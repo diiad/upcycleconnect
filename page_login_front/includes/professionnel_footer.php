@@ -28,8 +28,8 @@
         <div class="part-footer__col">
             <h4 class="part-footer__titre">Support pro</h4>
             <ul class="part-footer__liste">
-                <li><a href="#"><i class='bx bx-info-circle'></i> Qui sommes-nous</a></li>
-                <li><a href="#"><i class='bx bx-headphone'></i> Contact commercial</a></li>
+                <li><a href="qui_sommes_nous.php"><i class='bx bx-info-circle'></i> Qui sommes-nous</a></li>
+                <li><a href="contact.php"><i class='bx bx-headphone'></i> Contact commercial</a></li>
                 <li><a href="#"><i class='bx bx-file-blank'></i> Conditions pro</a></li>
                 <li><a href="#"><i class='bx bx-shield-alt-2'></i> CGU</a></li>
                 <li><a href="#"><i class='bx bx-lock-alt'></i> Confidentialité</a></li>
@@ -40,8 +40,9 @@
             <h4 class="part-footer__titre">Mon espace pro</h4>
             <ul class="part-footer__liste">
                 <li><a href="annonces_professionnel.php"><i class='bx bx-purchase-tag-alt'></i> Mes annonces</a></li>
-                <li><a href="#"><i class='bx bx-badge-check'></i> Mon abonnement</a></li>
-                <li><a href="#"><i class='bx bx-trophy'></i> Mon score upcycling</a></li>
+                <li><a href="abonnement.php"><i class='bx bx-crown'></i> Mon abonnement</a></li>
+                <li><a href="factures.php"><i class='bx bx-receipt'></i> Mes factures</a></li>
+                <li><a href="upcycling_score.php"><i class='bx bx-trophy'></i> Mon score upcycling</a></li>
                 <li><a href="traitements/deconnexion.php" class="part-footer__deco"><i class='bx bx-log-out'></i> Déconnexion</a></li>
             </ul>
         </div>

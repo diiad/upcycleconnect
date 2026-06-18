@@ -12,7 +12,7 @@ $erreur = $_GET['erreur'] ?? null;
 $rForums = Http::get('http://localhost:8080/forums', [], $token);
 $forums  = is_array($rForums['data'] ?? null) ? $rForums['data'] : [];
 
-// Si on est sur un forum précis → charger ses sujets
+// forum sélectionné → sujets
 $forum_id     = trim($_GET['forum'] ?? '');
 $forum_actuel = null;
 $sujets       = [];
@@ -30,7 +30,7 @@ if ($forum_id) {
     }
 }
 
-// Récupérer les infos utilisateurs pour afficher les auteurs des sujets
+// auteurs sujets
 $users_map = [];
 if (!empty($sujets)) {
     $rUsers = Http::get('http://localhost:8080/users', [], $token);
