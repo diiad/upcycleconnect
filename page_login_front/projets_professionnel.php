@@ -1,11 +1,16 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 $id_user = $_SESSION['id_user'] ?? '';
 $token   = $_SESSION['token']   ?? null;
 
-// --- Vue détail d'un projet ---
+// détail projet
 $projet_id = trim($_GET['projet'] ?? '');
 if ($projet_id) {
     $rProjet  = Http::get('http://localhost:8080/projets/' . urlencode($projet_id), [], $token);
@@ -28,12 +33,12 @@ if ($projet_id) {
     $edit_projet = isset($_GET['editer']);
 }
 
-// --- Vue liste ---
+// vue liste
 if (!$projet_id) {
     $rProjets = Http::get('http://localhost:8080/users/' . urlencode($id_user) . '/projets', [], $token);
     $projets  = is_array($rProjets['data'] ?? null) ? $rProjets['data'] : [];
 
-    // Pour chaque projet, charger les étapes pour calculer la progression
+    // étapes + progression
     $progressions = [];
     foreach ($projets as $p) {
         $rE = Http::get('http://localhost:8080/projets/' . urlencode($p['id_projet']) . '/etapes', [], $token);

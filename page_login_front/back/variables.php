@@ -1,9 +1,8 @@
 <?php
 require_once 'Http.php';
 
-$response = Http::get("http://localhost:8080/users", [], $_SESSION['token'] ?? null);
-$users = $response['data']; //liste d'users
-
+$response = Http::get('http://localhost:8080/users', [], $_SESSION['token'] ?? null);
+$users = $response['data']; // users
 
 $nbUser = 0;  // nb users
 if (is_array($users)) {
@@ -14,13 +13,13 @@ if (is_array($users)) {
 $pro_count = 0;
 if (is_array($users)) {
     foreach ($users as $u) {
-        if (isset($u['role']) && $u['role'] == 'pro') {
+        if (($u['role'] ?? '') === 'pro') {
             $pro_count++;
         }
     }
 }
 
-$response = Http::get("http://localhost:8080/objets", [], $_SESSION['token'] ?? null);
+$response = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
 $objets = $response['data'];
 
 $nbObjet = 0;  // nb objets
@@ -60,12 +59,12 @@ if (is_array($users)) {
     }
 }
 
-// Conteneurs
-$response_cont = Http::get("http://localhost:8080/conteneurs", [], $_SESSION['token'] ?? null);
+// conteneurs
+$response_cont = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
 $conteneurs = is_array($response_cont['data']) ? $response_cont['data'] : [];
 
 // depots actifs
-$response_dep = Http::get("http://localhost:8080/depots", [], $_SESSION['token'] ?? null);
+$response_dep = Http::get('http://localhost:8080/depots', [], $_SESSION['token'] ?? null);
 $tous_depots = is_array($response_dep['data']) ? $response_dep['data'] : [];
 
 $depots_par_conteneur = [];

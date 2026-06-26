@@ -239,7 +239,10 @@ function classeStatut(string $statut): string
                     <p style="color:#999; padding:1rem;">Aucune annonce disponible pour le moment.</p>
                 <?php else: ?>
                     <?php foreach (array_slice($objets_dispo, 0, 6) as $o): ?>
-                        <article class="carte objet">
+                        <article class="carte objet <?= ($o['sponsorise'] ?? 0) ? 'objet--sponsorise' : '' ?>">
+                            <?php if ($o['sponsorise'] ?? 0): ?>
+                                <div class="badge-sponsorise"><i class='bx bxs-star'></i> Sponsorisé</div>
+                            <?php endif; ?>
                             <div class="carte__image">
                                 <img src="<?= htmlspecialchars($o['photo_url'] ?? 'assets/img/user-default.png') ?>"
                                     alt="<?= htmlspecialchars($o['titre']) ?>" onerror="this.src='assets/img/user-default.png'">

@@ -2,13 +2,18 @@
 session_start();
 require_once 'Http.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 
 $token = $_SESSION['token'] ?? null;
 
 $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 
-// ── Données de base ──────────────────────────────────────────────
+// données
 $rForums = Http::get('http://localhost:8080/forums', [], $token);
 $forums  = is_array($rForums['data'] ?? null) ? $rForums['data'] : [];
 
@@ -18,7 +23,7 @@ foreach (is_array($rUsers['data'] ?? null) ? $rUsers['data'] : [] as $u) {
     $users_map[$u['id_user']] = $u;
 }
 
-// ── Vue active ──────────────────────────────────────────────────
+// vue active
 $forum_id = trim($_GET['forum'] ?? '');
 $sujet_id = trim($_GET['sujet'] ?? '');
 

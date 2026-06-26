@@ -1,3 +1,11 @@
+// Package db gère la connexion MySQL et expose Conn (*sql.DB) utilisé par db_requests.go.
+//
+// Configuration par variables d'environnement (valeurs par défaut pour dev local) :
+//   DB_USER     → root
+//   DB_PASSWORD → root
+//   DB_HOST     → 127.0.0.1
+//   DB_PORT     → 3306
+//   DB_NAME     → PA2026
 package db
 
 import (
@@ -21,7 +29,7 @@ func NewDB() {
 	var err error
 	dbUser := getEnv("DB_USER", "root")
 	dbPassword := getEnv("DB_PASSWORD", "root")
-	dbHost := getEnv("DB_HOST", "localhost")
+	dbHost := getEnv("DB_HOST", "127.0.0.1")
 	dbPort := getEnv("DB_PORT", "3306")
 	dbName := getEnv("DB_NAME", "PA2026")
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true",

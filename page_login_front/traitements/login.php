@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../back/Http.php';
+require_once __DIR__ . '/../lang/lang.php';
 
 $erreur = null;
 
@@ -18,7 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['id_user'] = $response['data']['id_user'];
 
         $userResponse = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $_SESSION['token']);
-        $role = $userResponse['data']['role'] ?? 'particulier';
+        $role        = $userResponse['data']['role']         ?? 'particulier';
+        $tutorielVu  = $userResponse['data']['tutoriel_vu']  ?? 0;
+
+        if ($role === 'particulier' && $tutorielVu == 0) {
+            header('Location: tutoriel.php');
+            exit;
+        }
 
         $redirections = [
             'particulier' => 'accueil_particulier.php',
@@ -30,6 +37,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . ($redirections[$role] ?? 'accueil_particulier.php'));
         exit;
     } else {
-        $erreur = 'Email ou mot de passe incorrect.';
+        $erreur = __('login_erreur');
     }
 }

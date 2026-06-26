@@ -1,5 +1,5 @@
 
---  Mot de passe admin : Admin1234!
+--  Mot de passe admin : d
 
 
 SET FOREIGN_KEY_CHECKS = 0;
@@ -36,7 +36,8 @@ CREATE TABLE utilisateur (
     date_inscription TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     upcycling_score  INT          NOT NULL DEFAULT 0,
     role             VARCHAR(20)  NOT NULL DEFAULT 'particulier' CHECK (role IN ('particulier', 'pro', 'salarie', 'admin')),
-    statut           TINYINT      NOT NULL DEFAULT 1 COMMENT '1 = actif, 0 = désactivé'
+    statut           TINYINT      NOT NULL DEFAULT 1 COMMENT '1 = actif, 0 = désactivé',
+    tutoriel_vu      TINYINT(1)   NOT NULL DEFAULT 0
 );
 
 CREATE TABLE user_session (
@@ -62,6 +63,7 @@ CREATE TABLE objet (
     prix              DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     type_transaction  VARCHAR(10)   NOT NULL CHECK (type_transaction IN ('don', 'vente')),
     statut_validation VARCHAR(20)   NOT NULL DEFAULT 'en_attente' CHECK (statut_validation IN ('en_attente', 'valide', 'rejete')),
+    sponsorise        TINYINT(1)    NOT NULL DEFAULT 0,
     id_user           CHAR(36)      NOT NULL,
     id_box            CHAR(36),
     FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE,
@@ -104,10 +106,12 @@ CREATE TABLE reservation (
 );
 
 CREATE TABLE type_abonnement (
-    id_type_abo CHAR(36)      PRIMARY KEY,
-    libelle     VARCHAR(100)  NOT NULL UNIQUE,
-    prix        DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    description TEXT
+    id_type_abo     CHAR(36)      PRIMARY KEY,
+    libelle         VARCHAR(100)  NOT NULL UNIQUE,
+    prix            DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    description     TEXT,
+    quota_mensuel   INT           NOT NULL DEFAULT 1,
+    taux_commission DECIMAL(5,2)  NOT NULL DEFAULT 5.00 COMMENT 'Taux de commission prélevé sur chaque transaction (%)'
 );
 
 CREATE TABLE abonnement (
@@ -135,9 +139,12 @@ CREATE TABLE facture (
     id_facture     CHAR(36)      PRIMARY KEY,
     date_emission  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     montant_ttc    DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    libelle        VARCHAR(255)  NOT NULL DEFAULT '',
     url_pdf        VARCHAR(255),
-    id_transaction CHAR(36)      NOT NULL UNIQUE,
-    FOREIGN KEY (id_transaction) REFERENCES `transaction`(id_transaction) ON DELETE CASCADE
+    id_transaction CHAR(36)      NULL,
+    id_abonnement  CHAR(36)      NULL,
+    FOREIGN KEY (id_transaction) REFERENCES `transaction`(id_transaction) ON DELETE SET NULL,
+    FOREIGN KEY (id_abonnement)  REFERENCES abonnement(id_abo)            ON DELETE SET NULL
 );
 
 CREATE TABLE article (
@@ -228,10 +235,10 @@ INSERT INTO utilisateur (id_user, nom, prenom, email, mdp, role, statut) VALUES 
 );
 
 -- Types d'abonnements
-INSERT INTO type_abonnement (id_type_abo, libelle, prix, description) VALUES
-    ('abo-free-0001-0000-000000000001', 'freemium', 0.00,   'Accès aux fonctionnalités de base'),
-    ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel'),
-    ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel');
+INSERT INTO type_abonnement (id_type_abo, libelle, prix, description, quota_mensuel, taux_commission) VALUES
+    ('abo-free-0001-0000-000000000001', 'freemium', 0.00,   'Accès aux fonctionnalités de base',     1,  10.00),
+    ('abo-mens-0001-0000-000000000002', 'mensuel',  19.99,  'Abonnement mensuel professionnel',      10,  7.00),
+    ('abo-annu-0001-0000-000000000003', 'annuel',   199.99, 'Abonnement annuel professionnel',       -1,  5.00);
 
 -- Conteneurs de dépôt (box)
 INSERT INTO conteneur (id_box, localisation, etat) VALUES

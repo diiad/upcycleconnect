@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 // abo actif
 $rAbos    = Http::get('http://localhost:8080/abonnements',      [], $_SESSION['token'] ?? null);

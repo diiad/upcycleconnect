@@ -1,7 +1,15 @@
+// Package db contient toutes les requêtes SQL de l'application.
+//
+// Chaque fonction prend des types simples / structs models.* en paramètre
+// et retourne (valeur, error). L'appelant (handlers.go) gère toujours l'erreur.
+//
+// Connexion : db.Conn est une *sql.DB globale initialisée par db.NewDB() au démarrage.
+// Les placeholders ? sont protégés contre l'injection SQL par database/sql.
 package db
 
 import (
 	"api/models"
+	"database/sql"
 )
 
 // users
@@ -11,13 +19,17 @@ func CreateUser(u models.User) error {
 }
 func GetUser(id string) (models.User, error) {
 	var u models.User
-	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut, tutoriel_vu FROM utilisateur WHERE id_user = ?", id).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut, &u.TutorielVu)
 	return u, err
 }
 func GetUserByEmail(email string) (models.User, error) {
 	var u models.User
-	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut)
+	err := Conn.QueryRow("SELECT id_user, nom, prenom, email, mdp, date_inscription, upcycling_score, role, statut, tutoriel_vu FROM utilisateur WHERE email = ?", email).Scan(&u.IDUser, &u.Nom, &u.Prenom, &u.Email, &u.MDP, &u.DateInscription, &u.UpcyclingScore, &u.Role, &u.Statut, &u.TutorielVu)
 	return u, err
+}
+func MarkTutorielVu(id string) error {
+	_, err := Conn.Exec("UPDATE utilisateur SET tutoriel_vu = 1 WHERE id_user = ?", id)
+	return err
 }
 func GetAllUsers() ([]models.User, error) {
 	rows, err := Conn.Query("SELECT id_user, nom, prenom, email, date_inscription, upcycling_score, role, statut FROM utilisateur")
@@ -127,11 +139,11 @@ func CreateObjet(o models.Objet) error {
 }
 func GetObjet(id string) (models.Objet, error) {
 	var o models.Objet
-	err := Conn.QueryRow("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box FROM objet WHERE id_objet = ?", id).Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.IDUser, &o.IDBox)
+	err := Conn.QueryRow("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, sponsorise, id_user, id_box FROM objet WHERE id_objet = ?", id).Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.Sponsorise, &o.IDUser, &o.IDBox)
 	return o, err
 }
 func GetAllObjets() ([]models.Objet, error) {
-	rows, err := Conn.Query("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, id_user, id_box FROM objet")
+	rows, err := Conn.Query("SELECT id_objet, titre, description, photo_url, prix, type_transaction, statut_validation, sponsorise, id_user, id_box FROM objet ORDER BY sponsorise DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -139,10 +151,14 @@ func GetAllObjets() ([]models.Objet, error) {
 	var objets []models.Objet
 	for rows.Next() {
 		var o models.Objet
-		rows.Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.IDUser, &o.IDBox)
+		rows.Scan(&o.IDObjet, &o.Titre, &o.Description, &o.PhotoURL, &o.Prix, &o.TypeTransaction, &o.StatutValidation, &o.Sponsorise, &o.IDUser, &o.IDBox)
 		objets = append(objets, o)
 	}
 	return objets, nil
+}
+func SetSponsorise(id string, val int) error {
+	_, err := Conn.Exec("UPDATE objet SET sponsorise = ? WHERE id_objet = ?", val, id)
+	return err
 }
 func UpdateObjet(o models.Objet) error {
 	_, err := Conn.Exec("UPDATE objet SET titre = ?, description = ?, photo_url = ?, prix = ?, type_transaction = ?, statut_validation = ?, id_box = ? WHERE id_objet = ?", o.Titre, o.Description, o.PhotoURL, o.Prix, o.TypeTransaction, o.StatutValidation, o.IDBox, o.IDObjet)
@@ -185,22 +201,69 @@ func DeleteTransaction(id string) error {
 }
 
 // factures
+
+// nullStr convertit *string en nil ou string pour les colonnes FK nullable de facture
+// (id_transaction et id_abonnement peuvent être NULL si la facture n'est pas liée).
+func nullStr(s *string) interface{} {
+	if s == nil {
+		return nil
+	}
+	return *s
+}
+
 func CreateFacture(f models.Facture) error {
-	_, err := Conn.Exec("INSERT INTO facture (id_facture, montant_ttc, url_pdf, id_transaction) VALUES (?, ?, ?, ?)", f.IDFacture, f.MontantTTC, f.UrlPDF, f.IDTransaction)
+	_, err := Conn.Exec(
+		"INSERT INTO facture (id_facture, montant_ttc, libelle, url_pdf, id_transaction, id_abonnement) VALUES (?, ?, ?, ?, ?, ?)",
+		f.IDFacture, f.MontantTTC, f.Libelle, f.UrlPDF, nullStr(f.IDTransaction), nullStr(f.IDAbonnement),
+	)
 	return err
 }
 func GetFacture(id string) (models.Facture, error) {
 	var f models.Facture
-	err := Conn.QueryRow("SELECT id_facture, date_emission, montant_ttc, url_pdf, id_transaction FROM facture WHERE id_facture = ?", id).Scan(&f.IDFacture, &f.DateEmission, &f.MontantTTC, &f.UrlPDF, &f.IDTransaction)
+	var idTrans, idAbo sql.NullString
+	err := Conn.QueryRow(
+		"SELECT id_facture, date_emission, montant_ttc, libelle, url_pdf, id_transaction, id_abonnement FROM facture WHERE id_facture = ?", id,
+	).Scan(&f.IDFacture, &f.DateEmission, &f.MontantTTC, &f.Libelle, &f.UrlPDF, &idTrans, &idAbo)
+	if idTrans.Valid { f.IDTransaction = &idTrans.String }
+	if idAbo.Valid { f.IDAbonnement = &idAbo.String }
 	return f, err
 }
 func UpdateFacture(f models.Facture) error {
-	_, err := Conn.Exec("UPDATE facture SET montant_ttc = ?, url_pdf = ? WHERE id_facture = ?", f.MontantTTC, f.UrlPDF, f.IDFacture)
+	_, err := Conn.Exec("UPDATE facture SET montant_ttc = ?, libelle = ?, url_pdf = ? WHERE id_facture = ?", f.MontantTTC, f.Libelle, f.UrlPDF, f.IDFacture)
 	return err
 }
 func DeleteFacture(id string) error {
 	_, err := Conn.Exec("DELETE FROM facture WHERE id_facture = ?", id)
 	return err
+}
+
+func GetFacturesByUser(userID string) ([]models.Facture, error) {
+	rows, err := Conn.Query(`
+		SELECT f.id_facture, f.date_emission, f.montant_ttc, f.libelle, f.url_pdf, f.id_transaction, f.id_abonnement
+		FROM facture f
+		LEFT JOIN `+"`transaction`"+` t ON f.id_transaction = t.id_transaction
+		LEFT JOIN abonnement a ON f.id_abonnement = a.id_abo
+		WHERE t.id_acheteur = ? OR a.id_user_pro = ?
+		ORDER BY f.date_emission DESC`, userID, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.Facture
+	for rows.Next() {
+		var f models.Facture
+		var idTrans, idAbo sql.NullString
+		if err := rows.Scan(&f.IDFacture, &f.DateEmission, &f.MontantTTC, &f.Libelle, &f.UrlPDF, &idTrans, &idAbo); err != nil {
+			return nil, err
+		}
+		if idTrans.Valid { f.IDTransaction = &idTrans.String }
+		if idAbo.Valid { f.IDAbonnement = &idAbo.String }
+		list = append(list, f)
+	}
+	if list == nil {
+		list = []models.Facture{}
+	}
+	return list, nil
 }
 
 // activités & resas
@@ -239,16 +302,20 @@ func CreateReservation(r models.Reservation) error {
 	_, err := Conn.Exec("INSERT INTO reservation (id_reservation, id_user, id_activite) VALUES (?, ?, ?)", r.IDReservation, r.IDUser, r.IDActivite)
 	return err
 }
-func GetAllReservations() ([]models.Reservation, error) {
-	rows, err := Conn.Query("SELECT id_reservation, date_reservation, statut_paiement, id_user, id_activite FROM reservation")
+func GetAllReservations() ([]models.ReservationWithActivite, error) {
+	rows, err := Conn.Query(`
+		SELECT r.id_reservation, r.date_reservation, r.statut_paiement, r.id_user, r.id_activite,
+		       COALESCE(a.titre, ''), COALESCE(a.type_activite, '')
+		FROM reservation r
+		LEFT JOIN activite a ON r.id_activite = a.id_activite`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var list []models.Reservation
+	var list []models.ReservationWithActivite
 	for rows.Next() {
-		var r models.Reservation
-		rows.Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite)
+		var r models.ReservationWithActivite
+		rows.Scan(&r.IDReservation, &r.DateReservation, &r.StatutPaiement, &r.IDUser, &r.IDActivite, &r.Titre, &r.TypeActivite)
 		list = append(list, r)
 	}
 	return list, nil
@@ -419,16 +486,16 @@ func DeleteArticle(id string) error {
 
 // types abo
 func CreateTypeAbonnement(t models.TypeAbonnement) error {
-	_, err := Conn.Exec("INSERT INTO type_abonnement (id_type_abo, libelle, prix, description) VALUES (?, ?, ?, ?)", t.IDTypeAbo, t.Libelle, t.Prix, t.Description)
+	_, err := Conn.Exec("INSERT INTO type_abonnement (id_type_abo, libelle, prix, description, quota_mensuel, taux_commission) VALUES (?, ?, ?, ?, ?, ?)", t.IDTypeAbo, t.Libelle, t.Prix, t.Description, t.QuotaMensuel, t.TauxCommission)
 	return err
 }
 func GetTypeAbonnement(id string) (models.TypeAbonnement, error) {
 	var t models.TypeAbonnement
-	err := Conn.QueryRow("SELECT id_type_abo, libelle, prix, description FROM type_abonnement WHERE id_type_abo = ?", id).Scan(&t.IDTypeAbo, &t.Libelle, &t.Prix, &t.Description)
+	err := Conn.QueryRow("SELECT id_type_abo, libelle, prix, description, quota_mensuel, taux_commission FROM type_abonnement WHERE id_type_abo = ?", id).Scan(&t.IDTypeAbo, &t.Libelle, &t.Prix, &t.Description, &t.QuotaMensuel, &t.TauxCommission)
 	return t, err
 }
 func UpdateTypeAbonnement(t models.TypeAbonnement) error {
-	_, err := Conn.Exec("UPDATE type_abonnement SET libelle = ?, prix = ?, description = ? WHERE id_type_abo = ?", t.Libelle, t.Prix, t.Description, t.IDTypeAbo)
+	_, err := Conn.Exec("UPDATE type_abonnement SET libelle = ?, prix = ?, description = ?, quota_mensuel = ?, taux_commission = ? WHERE id_type_abo = ?", t.Libelle, t.Prix, t.Description, t.QuotaMensuel, t.TauxCommission, t.IDTypeAbo)
 	return err
 }
 func DeleteTypeAbonnement(id string) error {
@@ -438,7 +505,7 @@ func DeleteTypeAbonnement(id string) error {
 
 // abos
 func GetAllTypeAbonnements() ([]models.TypeAbonnement, error) {
-	rows, err := Conn.Query("SELECT id_type_abo, libelle, prix, description FROM type_abonnement")
+	rows, err := Conn.Query("SELECT id_type_abo, libelle, prix, description, quota_mensuel, taux_commission FROM type_abonnement")
 	if err != nil {
 		return nil, err
 	}
@@ -446,7 +513,7 @@ func GetAllTypeAbonnements() ([]models.TypeAbonnement, error) {
 	var types []models.TypeAbonnement
 	for rows.Next() {
 		var t models.TypeAbonnement
-		rows.Scan(&t.IDTypeAbo, &t.Libelle, &t.Prix, &t.Description)
+		rows.Scan(&t.IDTypeAbo, &t.Libelle, &t.Prix, &t.Description, &t.QuotaMensuel, &t.TauxCommission)
 		types = append(types, t)
 	}
 	return types, nil
@@ -481,6 +548,54 @@ func UpdateAbonnement(a models.Abonnement) error {
 func DeleteAbonnement(id string) error {
 	_, err := Conn.Exec("DELETE FROM abonnement WHERE id_abo = ?", id)
 	return err
+}
+func GetAbonnementActifByUser(idUser string) (models.AbonnementDetail, error) {
+	var a models.AbonnementDetail
+	err := Conn.QueryRow(`
+		SELECT a.id_abo, a.date_debut, a.date_fin, a.id_user_pro, a.id_type_abo,
+		       t.libelle, t.prix, t.description, t.taux_commission
+		FROM abonnement a
+		JOIN type_abonnement t ON a.id_type_abo = t.id_type_abo
+		WHERE a.id_user_pro = ? AND a.date_fin >= NOW()
+		ORDER BY a.date_fin DESC LIMIT 1`, idUser,
+	).Scan(&a.IDAbo, &a.DateDebut, &a.DateFin, &a.IDUserPro, &a.IDTypeAbo,
+		&a.Libelle, &a.Prix, &a.Description, &a.TauxCommission)
+	return a, err
+}
+
+// quota abonnement
+
+// GetQuotaMensuelForUser retourne le quota mensuel d'achats de l'utilisateur.
+// -1 signifie illimité. Si l'utilisateur n'a pas d'abonnement actif → 1 (freemium).
+func GetQuotaMensuelForUser(idUser string) (int, error) {
+	var quota int
+	err := Conn.QueryRow(`
+		SELECT t.quota_mensuel
+		FROM abonnement a
+		JOIN type_abonnement t ON a.id_type_abo = t.id_type_abo
+		WHERE a.id_user_pro = ? AND a.date_fin >= NOW()
+		ORDER BY a.date_fin DESC LIMIT 1`, idUser,
+	).Scan(&quota)
+	if err != nil {
+		return 1, nil // pas d'abonnement actif → quota freemium par défaut
+	}
+	return quota, nil
+}
+
+// CountRecuperationsThisMonth compte les achats du mois en cours depuis `transaction`.
+// On utilise `transaction` (permanente) et non `recuperation_en_attente` car cette
+// dernière est supprimée dès que le pro confirme la récupération — le compteur
+// retomberait à 0 après chaque confirmation, cassant le contrôle du quota.
+func CountRecuperationsThisMonth(idUser string) (int, error) {
+	var count int
+	err := Conn.QueryRow(
+		`SELECT COUNT(*) FROM `+"`transaction`"+`
+		 WHERE id_acheteur = ?
+		   AND MONTH(date_transaction) = MONTH(NOW())
+		   AND YEAR(date_transaction) = YEAR(NOW())`,
+		idUser,
+	).Scan(&count)
+	return count, err
 }
 
 // recup en attente

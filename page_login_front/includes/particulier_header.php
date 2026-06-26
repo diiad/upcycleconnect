@@ -10,25 +10,36 @@ $page_courante = basename($_SERVER['PHP_SELF']);
         </div>
         <div class="nav__menu" id="nav-menu">
             <ul class="nav__liste">
-                <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien <?= $page_courante === 'accueil_particulier.php' ? 'actif' : '' ?>">Accueil</a></li>
-                <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien <?= $page_courante === 'annonces_particulier.php' ? 'actif' : '' ?>">Annonces</a></li>
-                <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien <?= $page_courante === 'evenements_particulier.php' ? 'actif' : '' ?>">Événements</a></li>
-                <li class="nav__item"><a href="formations_particulier.php" class="nav__lien <?= $page_courante === 'formations_particulier.php' ? 'actif' : '' ?>">Formations</a></li>
-                <li class="nav__item"><a href="conseils_particulier.php" class="nav__lien <?= $page_courante === 'conseils_particulier.php' ? 'actif' : '' ?>">Conseils</a></li>
-                <li class="nav__item"><a href="projets_particulier.php" class="nav__lien <?= $page_courante === 'projets_particulier.php' ? 'actif' : '' ?>">Projets pros</a></li>
-                <li class="nav__item"><a href="forum_particulier.php" class="nav__lien <?= $page_courante === 'forum_particulier.php' || $page_courante === 'sujet_particulier.php' ? 'actif' : '' ?>">Forum</a></li>
+                <li class="nav__item"><a href="accueil_particulier.php" class="nav__lien <?= $page_courante === 'accueil_particulier.php' ? 'actif' : '' ?>"><?= __('nav_accueil') ?></a></li>
+                <li class="nav__item"><a href="annonces_particulier.php" class="nav__lien <?= $page_courante === 'annonces_particulier.php' ? 'actif' : '' ?>"><?= __('nav_annonces') ?></a></li>
+                <li class="nav__item"><a href="evenements_particulier.php" class="nav__lien <?= $page_courante === 'evenements_particulier.php' ? 'actif' : '' ?>"><?= __('nav_evenements') ?></a></li>
+                <li class="nav__item"><a href="formations_particulier.php" class="nav__lien <?= $page_courante === 'formations_particulier.php' ? 'actif' : '' ?>"><?= __('nav_formations') ?></a></li>
+                <li class="nav__item"><a href="conseils_particulier.php" class="nav__lien <?= $page_courante === 'conseils_particulier.php' ? 'actif' : '' ?>"><?= __('nav_conseils') ?></a></li>
+                <li class="nav__item"><a href="projets_particulier.php" class="nav__lien <?= $page_courante === 'projets_particulier.php' ? 'actif' : '' ?>"><?= __('nav_projets_pros') ?></a></li>
+                <li class="nav__item"><a href="forum_particulier.php" class="nav__lien <?= $page_courante === 'forum_particulier.php' || $page_courante === 'sujet_particulier.php' ? 'actif' : '' ?>"><?= __('nav_forum') ?></a></li>
+                <li class="nav__item"><a href="planning_particulier.php" class="nav__lien <?= $page_courante === 'planning_particulier.php' ? 'actif' : '' ?>"><?= __('nav_planning') ?></a></li>
                 <li class="nav__item nav__utilisateur">
+                    <?php lang_switcher(); ?>
                     <div class="nav__profil" id="nav-profil">
                         <span class="nav__nom"><?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?></span>
                         <img src="assets/img/avatar-particulier.jpg" alt="Profil" class="nav__avatar" onerror="this.src='assets/img/user-default.png'">
                         <i class='bx bx-chevron-down nav__chevron'></i>
                         <div class="nav__dropdown" id="nav-dropdown">
-                            <a href="profil_particulier.php" class="nav__dropdown-item">
-                                <i class='bx bx-user-circle'></i> Mon profil
+                            <a href="profil_particulier.php" class="nav__dropdown-item <?= $page_courante === 'profil_particulier.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-user-circle'></i> <?= __('nav_mon_profil') ?>
+                            </a>
+                            <a href="notifications.php" class="nav__dropdown-item <?= $page_courante === 'notifications.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-bell'></i> <?= 'notifications' ?>
+                            </a>
+                            <a href="messagerie.php" class="nav__dropdown-item <?= $page_courante === 'messagerie.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-message-dots'></i> <?='messagerie' ?>
+                            </a>
+                            <a href="upcycling_score.php" class="nav__dropdown-item <?= $page_courante === 'upcycling_score.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-leaf'></i> Mon score upcycling
                             </a>
                             <div style="height:1px;background:#eee;margin:0 .75rem;"></div>
                             <a href="traitements/deconnexion.php" class="nav__dropdown-item nav__dropdown-item--deco">
-                                <i class='bx bx-log-out'></i> Déconnexion
+                                <i class='bx bx-log-out'></i> <?= __('nav_deconnexion') ?>
                             </a>
                         </div>
                     </div>

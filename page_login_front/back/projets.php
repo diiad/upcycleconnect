@@ -2,6 +2,11 @@
 session_start();
 require_once 'Http.php';
 require_once '../traitements/session_info.php';
+if (($user['role'] ?? '') !== 'admin') {
+    header('Location: ../index.php');
+    exit;
+}
+
 
 $token = $_SESSION['token'] ?? null;
 
@@ -16,7 +21,7 @@ foreach ($all_users as $u) {
     $users_map[$u['id_user']] = trim(($u['prenom'] ?? '') . ' ' . strtoupper($u['nom'] ?? ''));
 }
 
-// charger la progression des étapes pour chaque projet
+// étapes + progression
 $progressions = [];
 $stats = ['en_cours' => 0, 'termine' => 0];
 foreach ($projets as $p) {

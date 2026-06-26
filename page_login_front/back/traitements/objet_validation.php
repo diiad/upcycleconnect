@@ -19,7 +19,7 @@ if (empty($id_objet) || !in_array($action, ['valider', 'rejeter'])) {
 }
 
 $token          = $_SESSION['token'] ?? null;
-$nouveau_statut = $action === 'valider' ? 'validé' : 'refusé';
+$nouveau_statut = $action === 'valider' ? 'validé' : 'rejete';
 
 // 1. Récupérer l'objet complet (PUT nécessite tous les champs)
 $getResponse = Http::get(

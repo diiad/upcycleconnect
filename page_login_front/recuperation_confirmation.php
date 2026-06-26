@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 $code     = htmlspecialchars(trim($_GET['code']     ?? ''));
 $titre    = htmlspecialchars(trim($_GET['titre']    ?? 'Objet'));

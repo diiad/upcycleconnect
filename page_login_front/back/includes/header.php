@@ -42,6 +42,11 @@
                         <i class='bx bx-cabinet'></i> Conteneurs
                     </a>
                 </li>
+                <li class="nav__item">
+                    <a href="langues.php" class="nav__lien <?= $page_courante === 'langues.php' ? 'actif' : '' ?>">
+                        <i class='bx bx-globe'></i> Traductions
+                    </a>
+                </li>
                 <li class="nav__item nav__utilisateur">
                     <div class="nav__profil" id="nav-profil">
                         <span class="nav__nom"><?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?></span>

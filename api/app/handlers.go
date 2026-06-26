@@ -1,3 +1,12 @@
+// Package app contient tous les handlers HTTP de l'API UpcycleConnect.
+//
+// Chaque handler suit le même schéma :
+//  1. decodeJSON  → lire le corps de la requête dans un struct Go
+//  2. appel db.*  → exécuter la requête SQL
+//  3. respondJSON → sérialiser le résultat en JSON
+//
+// Toutes les routes sauf POST /login et POST /users passent par le middleware
+// protected() (main.go) qui vérifie le token Bearer dans user_session.
 package app
 
 import (
@@ -13,7 +22,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// utils
+// respondJSON écrit le code HTTP et sérialise data en JSON.
+// Le frontend PHP lit la réponse directement via $r['data'] (pas de wrapper).
 func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -21,6 +31,14 @@ func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 }
 func decodeJSON(r *http.Request, v interface{}) error {
 	return json.NewDecoder(r.Body).Decode(v)
+}
+
+// orEmpty évite de renvoyer null au lieu de [] dans le JSON quand la slice est vide.
+func orEmpty[T any](s []T) []T {
+	if s == nil {
+		return []T{}
+	}
+	return s
 }
 
 // users
@@ -132,6 +150,15 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 200, u)
 }
 
+func MarkTutorielVu(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if err := db.MarkTutorielVu(id); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, map[string]bool{"ok": true})
+}
+
 func DeleteUser(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteUser(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression de l'utilisateur", 500)
@@ -161,7 +188,7 @@ func GetConteneur(w http.ResponseWriter, r *http.Request) {
 }
 func GetAllConteneurs(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllConteneurs()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func UpdateConteneur(w http.ResponseWriter, r *http.Request) {
 	var c models.Conteneur
@@ -195,7 +222,7 @@ func CreateDepot(w http.ResponseWriter, r *http.Request) {
 }
 func GetAllDepots(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllDepots()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func GetDepotsByBox(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetDepotsByBox(r.PathValue("id"))
@@ -248,7 +275,7 @@ func GetObjet(w http.ResponseWriter, r *http.Request) {
 }
 func GetAllObjets(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllObjets()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func UpdateObjet(w http.ResponseWriter, r *http.Request) {
 	var o models.Objet
@@ -267,9 +294,20 @@ func DeleteObjet(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+func SponsoriserObjet(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Sponsorise int `json:"sponsorise"`
+	}
+	decodeJSON(r, &body)
+	if err := db.SetSponsorise(r.PathValue("id"), body.Sponsorise); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	respondJSON(w, 200, map[string]bool{"ok": true})
+}
 func GetAllTransactions(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTransactions()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	var t models.Transaction
@@ -365,7 +403,7 @@ func GetActivite(w http.ResponseWriter, r *http.Request) {
 }
 func GetAllActivites(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllActivites()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func UpdateActivite(w http.ResponseWriter, r *http.Request) {
 	var a models.Activite
@@ -395,15 +433,8 @@ func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 201, res)
 }
 func GetAllReservations(w http.ResponseWriter, r *http.Request) {
-	data, err := db.GetAllReservations()
-	if err != nil {
-		http.Error(w, "Erreur lors de la récupération", 500)
-		return
-	}
-	if data == nil {
-		data = []models.Reservation{}
-	}
-	respondJSON(w, 200, data)
+	data, _ := db.GetAllReservations()
+	respondJSON(w, 200, orEmpty(data))
 }
 
 func GetReservation(w http.ResponseWriter, r *http.Request) {
@@ -438,10 +469,7 @@ func GetReservationsByActivite(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Erreur lors de la récupération des inscrits", 500)
 		return
 	}
-	if data == nil {
-		data = []models.ReservationDetail{}
-	}
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 
 // forum
@@ -465,7 +493,7 @@ func GetForum(w http.ResponseWriter, r *http.Request) {
 }
 func GetAllForums(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllForums()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func UpdateForum(w http.ResponseWriter, r *http.Request) {
 	var f models.Forum
@@ -525,10 +553,7 @@ func GetSujetsByForum(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Erreur", 500)
 		return
 	}
-	if data == nil {
-		data = []models.SujetForum{}
-	}
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func CreateMessage(w http.ResponseWriter, r *http.Request) {
 	var m models.MessageForum
@@ -564,10 +589,7 @@ func GetMessagesBySujet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Erreur", 500)
 		return
 	}
-	if data == nil {
-		data = []models.MessageForum{}
-	}
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteMessage(r.PathValue("id")); err != nil {
@@ -575,6 +597,47 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(200)
+}
+
+// notifications (stub — aucune table BDD pour l'instant)
+func GetNotifications(w http.ResponseWriter, r *http.Request) {
+	respondJSON(w, 200, []struct{}{})
+}
+
+// GetFacturesForUser liste les factures de l'utilisateur connecté.
+// On extrait l'id_user depuis la session en BDD plutôt qu'un paramètre URL
+// pour éviter qu'un utilisateur puisse lire les factures d'un autre.
+func GetFacturesForUser(w http.ResponseWriter, r *http.Request) {
+	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	session, err := db.GetSessionByToken(token)
+	if err != nil {
+		http.Error(w, "Session invalide", 401)
+		return
+	}
+	factures, err := db.GetFacturesByUser(session.IDUser)
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération des factures", 500)
+		return
+	}
+	respondJSON(w, 200, factures)
+}
+
+// upcycling score
+func GetUpcyclingScore(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Categorie string `json:"categorie"`
+		Etat      string `json:"etat"`
+	}
+	if err := decodeJSON(r, &body); err != nil || body.Categorie == "" || body.Etat == "" {
+		http.Error(w, "Champs manquants : categorie et etat requis", 400)
+		return
+	}
+	score := utils.CalcUpcyclingScore(body.Categorie, body.Etat)
+	respondJSON(w, 200, map[string]interface{}{
+		"categorie": body.Categorie,
+		"etat":      body.Etat,
+		"score":     score,
+	})
 }
 
 // articles
@@ -598,7 +661,7 @@ func GetArticle(w http.ResponseWriter, r *http.Request) {
 }
 func GetAllArticles(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllArticles()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func UpdateArticle(w http.ResponseWriter, r *http.Request) {
 	var ar models.Article
@@ -621,7 +684,7 @@ func DeleteArticle(w http.ResponseWriter, r *http.Request) {
 // types abo
 func GetAllTypeAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllTypeAbonnements()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func CreateTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 	var t models.TypeAbonnement
@@ -658,7 +721,7 @@ func DeleteTypeAbonnement(w http.ResponseWriter, r *http.Request) {
 // abos
 func GetAllAbonnements(w http.ResponseWriter, r *http.Request) {
 	data, _ := db.GetAllAbonnements()
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 func CreateAbonnement(w http.ResponseWriter, r *http.Request) {
 	var abonnement models.Abonnement
@@ -674,6 +737,14 @@ func GetAbonnement(w http.ResponseWriter, r *http.Request) {
 	data, err := db.GetAbonnement(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "Abonnement non trouvé", 404)
+		return
+	}
+	respondJSON(w, 200, data)
+}
+func GetAbonnementActifForUser(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAbonnementActifByUser(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Aucun abonnement actif", 404)
 		return
 	}
 	respondJSON(w, 200, data)
@@ -696,12 +767,25 @@ func DeleteAbonnement(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// recup pending
+// recup pending — déclenché après un paiement Stripe réussi (paiement_succes.php)
+
+// CreateRecuperationPending crée une entrée "en attente de récupération" après paiement.
+// Quota : -1 = illimité (abonnement premium). Si le quota du mois est atteint → 429.
+// Le quota est compté depuis la table `transaction` (permanente), pas depuis cette table
+// qui est supprimée dès confirmation de récupération.
 func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	var rec models.RecuperationEnAttente
 	if err := decodeJSON(r, &rec); err != nil {
 		http.Error(w, "Données invalides", 400)
 		return
+	}
+	quota, _ := db.GetQuotaMensuelForUser(rec.IDUserPro)
+	if quota != -1 {
+		count, _ := db.CountRecuperationsThisMonth(rec.IDUserPro)
+		if count >= quota {
+			http.Error(w, "Quota mensuel d'achats atteint", 429)
+			return
+		}
 	}
 	rec.IDRecup = uuid.New().String()
 	if err := db.CreateRecuperationPending(rec); err != nil {
@@ -711,16 +795,22 @@ func CreateRecuperationPending(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, 201, rec)
 }
 
+// GetQuotaRestant retourne {"quota": N, "utilise": N, "restant": N}.
+// quota = -1 signifie illimité (abonnement sans limite) → restant vaut aussi -1.
+func GetQuotaRestant(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	quota, _ := db.GetQuotaMensuelForUser(id)
+	count, _ := db.CountRecuperationsThisMonth(id)
+	restant := quota - count
+	if quota == -1 {
+		restant = -1
+	}
+	respondJSON(w, 200, map[string]int{"quota": quota, "utilise": count, "restant": restant})
+}
+
 func GetAllRecuperationsPending(w http.ResponseWriter, r *http.Request) {
-	data, err := db.GetAllRecuperationsPending()
-	if err != nil {
-		http.Error(w, "Erreur lors de la récupération", 500)
-		return
-	}
-	if data == nil {
-		data = []models.RecuperationEnAttente{}
-	}
-	respondJSON(w, 200, data)
+	data, _ := db.GetAllRecuperationsPending()
+	respondJSON(w, 200, orEmpty(data))
 }
 
 func GetRecuperationsByUser(w http.ResponseWriter, r *http.Request) {
@@ -729,10 +819,7 @@ func GetRecuperationsByUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Erreur lors de la récupération", 500)
 		return
 	}
-	if data == nil {
-		data = []models.RecuperationEnAttente{}
-	}
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 
 func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
@@ -746,10 +833,7 @@ func DeleteRecuperationPending(w http.ResponseWriter, r *http.Request) {
 // projets upcycling
 func CreateProjet(w http.ResponseWriter, r *http.Request) {
 	var p models.ProjetUpcycling
-	if err := decodeJSON(r, &p); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &p)
 	p.IDProjet = uuid.New().String()
 	if err := db.CreateProjet(p); err != nil {
 		http.Error(w, "Erreur lors de la création du projet", 500)
@@ -759,15 +843,8 @@ func CreateProjet(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetAllProjets(w http.ResponseWriter, r *http.Request) {
-	data, err := db.GetAllProjets()
-	if err != nil {
-		http.Error(w, "Erreur lors de la récupération", 500)
-		return
-	}
-	if data == nil {
-		data = []models.ProjetUpcycling{}
-	}
-	respondJSON(w, 200, data)
+	data, _ := db.GetAllProjets()
+	respondJSON(w, 200, orEmpty(data))
 }
 
 func GetProjet(w http.ResponseWriter, r *http.Request) {
@@ -785,18 +862,12 @@ func GetProjetsByUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Erreur lors de la récupération", 500)
 		return
 	}
-	if data == nil {
-		data = []models.ProjetUpcycling{}
-	}
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 
 func UpdateProjet(w http.ResponseWriter, r *http.Request) {
 	var p models.ProjetUpcycling
-	if err := decodeJSON(r, &p); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &p)
 	p.IDProjet = r.PathValue("id")
 	if err := db.UpdateProjet(p); err != nil {
 		http.Error(w, "Erreur lors de la mise à jour", 500)
@@ -816,10 +887,7 @@ func DeleteProjet(w http.ResponseWriter, r *http.Request) {
 // etapes de projet
 func CreateEtape(w http.ResponseWriter, r *http.Request) {
 	var e models.EtapeProjet
-	if err := decodeJSON(r, &e); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &e)
 	e.IDEtape = uuid.New().String()
 	if err := db.CreateEtape(e); err != nil {
 		http.Error(w, "Erreur lors de la création de l'étape", 500)
@@ -834,18 +902,12 @@ func GetEtapesByProjet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Erreur lors de la récupération", 500)
 		return
 	}
-	if data == nil {
-		data = []models.EtapeProjet{}
-	}
-	respondJSON(w, 200, data)
+	respondJSON(w, 200, orEmpty(data))
 }
 
 func UpdateEtape(w http.ResponseWriter, r *http.Request) {
 	var e models.EtapeProjet
-	if err := decodeJSON(r, &e); err != nil {
-		http.Error(w, "Données invalides", 400)
-		return
-	}
+	decodeJSON(r, &e)
 	e.IDEtape = r.PathValue("id")
 	if err := db.UpdateEtape(e); err != nil {
 		http.Error(w, "Erreur lors de la mise à jour", 500)

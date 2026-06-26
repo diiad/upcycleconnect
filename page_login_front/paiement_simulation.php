@@ -1,6 +1,11 @@
 <?php
 session_start();
 require_once 'traitements/session_info.php';
+if (($user['role'] ?? '') !== 'pro') {
+    header('Location: index.php');
+    exit;
+}
+
 
 $id_depot = $_GET['id_depot'] ?? '';
 $id_objet = $_GET['id_objet'] ?? '';
@@ -14,6 +19,10 @@ if (!$id_depot || !$code) {
     header('Location: accueil_professionnel.php');
     exit;
 }
+
+$rQuota  = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'] . '/quota-restant', [], $_SESSION['token'] ?? null);
+$quota   = $rQuota['data'] ?? null;
+$bloque  = $quota !== null && ($quota['quota'] ?? -1) !== -1 && ($quota['restant'] ?? 1) <= 0;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -126,6 +135,40 @@ if (!$id_depot || !$code) {
             text-decoration: none;
         }
         .lien-retour:hover { color: #1a237e; }
+
+        .quota-info {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            background: #f3f4ff;
+            border: 1px solid #c5cae9;
+            border-radius: .5rem;
+            padding: .6rem .9rem;
+            font-size: .82rem;
+            color: #3949ab;
+            margin-bottom: 1rem;
+        }
+        .quota-bloque {
+            background: #fff3f3;
+            border: 1.5px solid #ef9a9a;
+            border-radius: .75rem;
+            padding: 1.5rem;
+            text-align: center;
+            color: #b71c1c;
+        }
+        .quota-bloque i { font-size: 2.5rem; display: block; margin-bottom: .75rem; }
+        .quota-bloque h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+        .quota-bloque p  { margin: 0 0 1rem; font-size: .85rem; color: #555; }
+        .btn-upgrade {
+            display: inline-block;
+            padding: .65rem 1.25rem;
+            background: linear-gradient(135deg, #1565c0, #1a237e);
+            color: #fff;
+            border-radius: .55rem;
+            font-weight: 700;
+            font-size: .9rem;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
@@ -136,7 +179,7 @@ if (!$id_depot || !$code) {
         <div class="accueil__bienvenue carte">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Finaliser la récupération</h1>
-                <p>Paiement sécurisé pour récupérer l'objet en conteneur INTEGRATION STIPE A FAIRE</p>
+                <p>Paiement sécurisé via Stripe pour récupérer l'objet en conteneur</p>
             </div>
             <div class="profil-icone-avatar">
                 <i class='bx bx-credit-card'></i>
@@ -147,8 +190,8 @@ if (!$id_depot || !$code) {
             <div class="paiement-entete">
                 <i class='bx bx-lock-alt'></i>
                 <div>
-                    <h2>Paiement sécurisé INTEGRATION STIPE A FAIRE</h2>
-                    <p>Powered by Stripe (simulation) INTEGRATION STIPE A FAIRE</p>
+                    <h2>Paiement sécurisé</h2>
+                    <p>Powered by Stripe — mode test</p>
                 </div>
             </div>
 
@@ -162,45 +205,41 @@ if (!$id_depot || !$code) {
                     <span class="paiement-objet__prix"><?= number_format($prix, 2, ',', '') ?> €</span>
                 </div>
 
+                <?php if ($quota && ($quota['quota'] ?? 1) !== -1): ?>
+                <div class="quota-info">
+                    <i class='bx bx-purchase-tag'></i>
+                    Achats ce mois-ci : <strong><?= $quota['utilise'] ?> / <?= $quota['quota'] ?></strong>
+                    &nbsp;·&nbsp; <?= max(0, $quota['restant']) ?> restant<?= $quota['restant'] > 1 ? 's' : '' ?>
+                </div>
+                <?php endif; ?>
+
+                <?php if ($bloque): ?>
+                <div class="quota-bloque">
+                    <i class='bx bx-lock'></i>
+                    <h3>Quota mensuel atteint</h3>
+                    <p>Votre formule ne permet pas plus d'achats ce mois-ci.<br>Passez à un abonnement supérieur pour continuer.</p>
+                    <a href="abonnement.php" class="btn-upgrade"><i class='bx bx-crown'></i> Voir les formules</a>
+                </div>
+                <?php else: ?>
                 <div class="paiement-simulation-notice">
-                    <i class='bx bx-info-circle'></i>
-                    Simulation — Stripe n'est pas encore configuré. Aucun débit réel ne sera effectué. INTEGRATION STIPE A FAIRE
+                    <i class='bx bx-test-tube'></i>
+                    Mode test — utilisez la carte <strong>4242 4242 4242 4242</strong>, date future, CVC quelconque.
                 </div>
 
-                <form method="POST" action="traitements/recuperation_create.php" id="form-paiement">
-                    <input type="hidden" name="id_depot" value="<?= htmlspecialchars($id_depot) ?>">
-                    <input type="hidden" name="id_box"   value="<?= htmlspecialchars($id_box) ?>">
-                    <input type="hidden" name="code"     value="<?= htmlspecialchars($code) ?>">
-                    <input type="hidden" name="titre"    value="<?= htmlspecialchars($titre) ?>">
+                <form method="POST" action="traitements/stripe_checkout.php" id="form-paiement">
+                    <input type="hidden" name="id_depot"  value="<?= htmlspecialchars($id_depot) ?>">
+                    <input type="hidden" name="id_objet"  value="<?= htmlspecialchars($id_objet) ?>">
+                    <input type="hidden" name="id_box"    value="<?= htmlspecialchars($id_box) ?>">
+                    <input type="hidden" name="code"      value="<?= htmlspecialchars($code) ?>">
+                    <input type="hidden" name="titre"     value="<?= htmlspecialchars($titre) ?>">
+                    <input type="hidden" name="prix"      value="<?= htmlspecialchars($prix) ?>">
 
-                    <div class="champ-paiement">
-                        <label>Numéro de carte</label>
-                        <input type="text" placeholder="1234 5678 9012 3456" maxlength="19"
-                               id="num-carte" autocomplete="cc-number" required>
-                    </div>
-
-                    <div class="champ-paiement">
-                        <label>Titulaire de la carte</label>
-                        <input type="text" placeholder="Prénom NOM" required autocomplete="cc-name"
-                               value="<?= htmlspecialchars(($user['prenom'] ?? '') . ' ' . strtoupper($user['nom'] ?? '')) ?>">
-                    </div>
-
-                    <div class="champs-ligne">
-                        <div class="champ-paiement">
-                            <label>Date d'expiration</label>
-                            <input type="text" placeholder="MM/AA" maxlength="5" id="exp-carte" required autocomplete="cc-exp">
-                        </div>
-                        <div class="champ-paiement">
-                            <label>CVC</label>
-                            <input type="text" placeholder="123" maxlength="4" required autocomplete="cc-csc">
-                        </div>
-                    </div>
-
-
+                    <button type="submit" class="paiement-btn">
                         <i class='bx bx-lock-alt'></i>
-                        Payer <?= number_format($prix, 2, ',', '') ?> € et récupérer
+                        Payer <?= number_format($prix, 2, ',', '') ?> € via Stripe
                     </button>
                 </form>
+                <?php endif; ?>
 
                 <p class="paiement-securite">
                     <i class='bx bx-shield-quarter'></i>
@@ -217,19 +256,5 @@ if (!$id_depot || !$code) {
 
     <?php require_once 'includes/professionnel_footer.php'; ?>
 
-    <script>
-        // format carte
-        document.getElementById('num-carte').addEventListener('input', function () {
-            let v = this.value.replace(/\D/g, '').substring(0, 16);
-            this.value = v.replace(/(.{4})/g, '$1 ').trim();
-        });
-
-        // format MM/AA
-        document.getElementById('exp-carte').addEventListener('input', function () {
-            let v = this.value.replace(/\D/g, '').substring(0, 4);
-            if (v.length >= 3) v = v.substring(0, 2) + '/' + v.substring(2);
-            this.value = v;
-        });
-    </script>
 </body>
 </html>

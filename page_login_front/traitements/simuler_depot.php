@@ -18,7 +18,7 @@ if (empty($id_depot) || empty($id_box)) {
 }
 
 // depot actuel
-$depotResp = Http::get("http://localhost:8080/depots/{$id_depot}", [], $token);
+$depotResp = Http::get('http://localhost:8080/depots/' . $id_depot, [], $token);
 $depot = $depotResp['data'] ?? null;
 
 if (!$depot) {
@@ -28,14 +28,14 @@ if (!$depot) {
 
 // depot effectué
 $depot['date_depot'] = date('Y-m-d\TH:i:s\Z');
-Http::put("http://localhost:8080/depots/{$id_depot}", $depot, [], $token);
+Http::put('http://localhost:8080/depots/' . $id_depot, $depot, [], $token);
 
 // conteneur → occupe
-$contResp = Http::get("http://localhost:8080/conteneurs/{$id_box}", [], $token);
+$contResp = Http::get('http://localhost:8080/conteneurs/' . $id_box, [], $token);
 $cont = $contResp['data'] ?? null;
 if ($cont) {
     $cont['etat'] = 'occupe';
-    Http::put("http://localhost:8080/conteneurs/{$id_box}", $cont, [], $token);
+    Http::put('http://localhost:8080/conteneurs/' . $id_box, $cont, [], $token);
 }
 
 // redirect barcode, flag sim
@@ -45,5 +45,5 @@ $params = http_build_query([
     'id_box'   => $id_box,
     'simule'   => '1',
 ]);
-header("Location: ../barcode.php?{$params}");
+header('Location: ../barcode.php?' . $params);
 exit;

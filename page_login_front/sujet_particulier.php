@@ -27,7 +27,7 @@ if (empty($sujet)) {
 $rMessages = Http::get('http://localhost:8080/sujets/' . urlencode($id_sujet) . '/messages', [], $token);
 $messages  = is_array($rMessages['data'] ?? null) ? $rMessages['data'] : [];
 
-// Récupérer les utilisateurs pour afficher les auteurs
+// auteurs
 $rUsers = Http::get('http://localhost:8080/users', [], $token);
 $users  = is_array($rUsers['data'] ?? null) ? $rUsers['data'] : [];
 $users_map = [];

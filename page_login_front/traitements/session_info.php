@@ -1,5 +1,8 @@
 <?php
+// Auth — valide le token, expose $user ['id_user', 'nom', 'prenom', 'email', 'role'…].
+// Rôles possibles : 'particulier' | 'pro' | 'salarie' | 'admin'
 require_once __DIR__ . '/../back/Http.php';
+require_once __DIR__ . '/../lang/lang.php';
 
 // Pas de session active → login
 if (empty($_SESSION['id_user']) || empty($_SESSION['token'])) {
