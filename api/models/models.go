@@ -44,15 +44,16 @@ type Depot struct {
 }
 
 type Activite struct {
-	IDActivite   string    `json:"id_activite"`
-	Titre        string    `json:"titre"`
-	Description  string    `json:"description"`
-	DateActivite time.Time `json:"date_activite"`
-	Lieu         string    `json:"lieu"`
-	CapaciteMax  *int      `json:"capacite_max"`
-	Prix         float64   `json:"prix"`
-	TypeActivite string    `json:"type_activite"`
-	IDSalarie    string    `json:"id_salarie"`
+	IDActivite        string    `json:"id_activite"`
+	Titre             string    `json:"titre"`
+	Description       string    `json:"description"`
+	DateActivite      time.Time `json:"date_activite"`
+	Lieu              string    `json:"lieu"`
+	CapaciteMax       *int      `json:"capacite_max"`
+	Prix              float64   `json:"prix"`
+	TypeActivite      string    `json:"type_activite"`
+	StatutValidation  string    `json:"statut_validation"`
+	IDSalarie         string    `json:"id_salarie"`
 }
 
 type Reservation struct {
@@ -196,4 +197,14 @@ type EtapeProjet struct {
 	EstFait      bool      `json:"est_fait"`
 	Ordre        int       `json:"ordre"`
 	DateCreation time.Time `json:"date_creation"`
+}
+
+type Notification struct {
+	IDNotification string    `json:"id_notification"`
+	IDUser         string    `json:"id_user"`
+	Titre          string    `json:"titre"`
+	Message        string    `json:"message"`
+	Type           string    `json:"type"`
+	Lu             int       `json:"lu"`
+	DateCreation   time.Time `json:"date_creation"`
 }

@@ -268,16 +268,16 @@ func GetFacturesByUser(userID string) ([]models.Facture, error) {
 
 // activités & resas
 func CreateActivite(a models.Activite) error {
-	_, err := Conn.Exec("INSERT INTO activite (id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", a.IDActivite, a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDSalarie)
+	_, err := Conn.Exec("INSERT INTO activite (id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, statut_validation, id_salarie) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'en_attente', ?)", a.IDActivite, a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDSalarie)
 	return err
 }
 func GetActivite(id string) (models.Activite, error) {
 	var a models.Activite
-	err := Conn.QueryRow("SELECT id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie FROM activite WHERE id_activite = ?", id).Scan(&a.IDActivite, &a.Titre, &a.Description, &a.DateActivite, &a.Lieu, &a.CapaciteMax, &a.Prix, &a.TypeActivite, &a.IDSalarie)
+	err := Conn.QueryRow("SELECT id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, statut_validation, id_salarie FROM activite WHERE id_activite = ?", id).Scan(&a.IDActivite, &a.Titre, &a.Description, &a.DateActivite, &a.Lieu, &a.CapaciteMax, &a.Prix, &a.TypeActivite, &a.StatutValidation, &a.IDSalarie)
 	return a, err
 }
 func GetAllActivites() ([]models.Activite, error) {
-	rows, err := Conn.Query("SELECT id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, id_salarie FROM activite")
+	rows, err := Conn.Query("SELECT id_activite, titre, description, date_activite, lieu, capacite_max, prix, type_activite, statut_validation, id_salarie FROM activite")
 	if err != nil {
 		return nil, err
 	}
@@ -285,10 +285,15 @@ func GetAllActivites() ([]models.Activite, error) {
 	var activites []models.Activite
 	for rows.Next() {
 		var a models.Activite
-		rows.Scan(&a.IDActivite, &a.Titre, &a.Description, &a.DateActivite, &a.Lieu, &a.CapaciteMax, &a.Prix, &a.TypeActivite, &a.IDSalarie)
+		rows.Scan(&a.IDActivite, &a.Titre, &a.Description, &a.DateActivite, &a.Lieu, &a.CapaciteMax, &a.Prix, &a.TypeActivite, &a.StatutValidation, &a.IDSalarie)
 		activites = append(activites, a)
 	}
 	return activites, nil
+}
+
+func SetActiviteStatutValidation(id, statut string) error {
+	_, err := Conn.Exec("UPDATE activite SET statut_validation = ? WHERE id_activite = ?", statut, id)
+	return err
 }
 func UpdateActivite(a models.Activite) error {
 	_, err := Conn.Exec("UPDATE activite SET titre = ?, description = ?, date_activite = ?, lieu = ?, capacite_max = ?, prix = ?, type_activite = ? WHERE id_activite = ?", a.Titre, a.Description, a.DateActivite, a.Lieu, a.CapaciteMax, a.Prix, a.TypeActivite, a.IDActivite)
@@ -755,5 +760,44 @@ func UpdateEtape(e models.EtapeProjet) error {
 
 func DeleteEtape(id string) error {
 	_, err := Conn.Exec("DELETE FROM etape_projet WHERE id_etape = ?", id)
+	return err
+}
+
+// notifications
+func GetNotificationsByUser(userID string) ([]models.Notification, error) {
+	rows, err := Conn.Query(
+		"SELECT id_notification, id_user, titre, message, type, lu, date_creation FROM notification WHERE id_user = ? ORDER BY date_creation DESC",
+		userID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []models.Notification
+	for rows.Next() {
+		var n models.Notification
+		if err := rows.Scan(&n.IDNotification, &n.IDUser, &n.Titre, &n.Message, &n.Type, &n.Lu, &n.DateCreation); err != nil {
+			return nil, err
+		}
+		list = append(list, n)
+	}
+	return list, nil
+}
+
+func CreateNotification(n models.Notification) error {
+	_, err := Conn.Exec(
+		"INSERT INTO notification (id_notification, id_user, titre, message, type) VALUES (?, ?, ?, ?, ?)",
+		n.IDNotification, n.IDUser, n.Titre, n.Message, n.Type,
+	)
+	return err
+}
+
+func MarkNotificationRead(id string) error {
+	_, err := Conn.Exec("UPDATE notification SET lu = 1 WHERE id_notification = ?", id)
+	return err
+}
+
+func DeleteNotification(id string) error {
+	_, err := Conn.Exec("DELETE FROM notification WHERE id_notification = ?", id)
 	return err
 }

@@ -273,3 +273,14 @@ CREATE TABLE etape_projet (
     date_creation TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_projet) REFERENCES projet_upcycling(id_projet) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS notification (
+    id_notification CHAR(36)     PRIMARY KEY,
+    id_user         CHAR(36)     NOT NULL,
+    titre           VARCHAR(200) NOT NULL,
+    message         TEXT         NOT NULL,
+    type            VARCHAR(50)  NOT NULL DEFAULT 'info',
+    lu              TINYINT(1)   NOT NULL DEFAULT 0,
+    date_creation   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE
+);

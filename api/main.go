@@ -87,6 +87,7 @@ func main() {
 	http.Handle("GET /activites/{id}", protected(app.GetActivite))
 	http.Handle("PUT /activites/{id}", protected(app.UpdateActivite))
 	http.Handle("DELETE /activites/{id}", protected(app.DeleteActivite))
+	http.Handle("PUT /activites/{id}/valider", protected(app.ValiderActivite))
 
 	http.Handle("POST /reservations", protected(app.CreateReservation))
 	http.Handle("GET /reservations", protected(app.GetAllReservations))
@@ -155,8 +156,12 @@ func main() {
 	http.Handle("GET /users/{id}/abonnement-actif", protected(app.GetAbonnementActifForUser))
 	http.Handle("GET /users/{id}/quota-restant", protected(app.GetQuotaRestant))
 
-	// --- Divers ---
+	// --- Notifications ---
 	http.Handle("GET /notifications", protected(app.GetNotifications))
+	http.Handle("POST /notifications", protected(app.CreateNotification))
+	http.Handle("PUT /notifications/{id}/lu", protected(app.MarkNotificationRead))
+	http.Handle("DELETE /notifications/{id}", protected(app.DeleteNotification))
+
 	http.Handle("POST /upcycling-score", protected(app.GetUpcyclingScore))
 
 	port := ":8080"

@@ -422,6 +422,23 @@ func DeleteActivite(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(200)
 }
+
+func ValiderActivite(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Statut string `json:"statut"`
+	}
+	decodeJSON(r, &body)
+	if body.Statut != "validee" && body.Statut != "refusee" && body.Statut != "en_attente" {
+		http.Error(w, "statut invalide", 400)
+		return
+	}
+	if err := db.SetActiviteStatutValidation(r.PathValue("id"), body.Statut); err != nil {
+		http.Error(w, "Erreur lors de la validation", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
 func CreateReservation(w http.ResponseWriter, r *http.Request) {
 	var res models.Reservation
 	decodeJSON(r, &res)
@@ -599,9 +616,50 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
-// notifications (stub — aucune table BDD pour l'instant)
+// notifications
 func GetNotifications(w http.ResponseWriter, r *http.Request) {
-	respondJSON(w, 200, []struct{}{})
+	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	session, err := db.GetSessionByToken(token)
+	if err != nil {
+		http.Error(w, "Session invalide", 401)
+		return
+	}
+	notifs, err := db.GetNotificationsByUser(session.IDUser)
+	if err != nil {
+		http.Error(w, "Erreur récupération notifications", 500)
+		return
+	}
+	respondJSON(w, 200, orEmpty(notifs))
+}
+
+func CreateNotification(w http.ResponseWriter, r *http.Request) {
+	var n models.Notification
+	decodeJSON(r, &n)
+	n.IDNotification = uuid.New().String()
+	if n.Type == "" {
+		n.Type = "info"
+	}
+	if err := db.CreateNotification(n); err != nil {
+		http.Error(w, "Erreur création notification", 500)
+		return
+	}
+	respondJSON(w, 201, n)
+}
+
+func MarkNotificationRead(w http.ResponseWriter, r *http.Request) {
+	if err := db.MarkNotificationRead(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur mise à jour notification", 500)
+		return
+	}
+	respondJSON(w, 200, map[string]string{"status": "ok"})
+}
+
+func DeleteNotification(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeleteNotification(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur suppression notification", 500)
+		return
+	}
+	respondJSON(w, 200, map[string]string{"status": "ok"})
 }
 
 // GetFacturesForUser liste les factures de l'utilisateur connecté.
