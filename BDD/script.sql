@@ -1,6 +1,4 @@
 
---  Mot de passe admin : d
-
 
 SET FOREIGN_KEY_CHECKS = 0;
 

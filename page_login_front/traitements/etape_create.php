@@ -15,13 +15,15 @@ if (empty($id_projet) || empty($titre)) {
     exit;
 }
 
-$response = Http::post('http://localhost:8080/etapes', [
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::post('http://localhost:8080/etapes', [
     'id_projet' => $id_projet,
     'titre'     => $titre,
     'ordre'     => 0,
-], [], $_SESSION['token']);
+], [], $token);
 
-header(!$response['error']
+header(!$r['error']
     ? 'Location: ../projets_professionnel.php?projet=' . urlencode($id_projet) . '&succes=etape_ajoutee'
     : 'Location: ../projets_professionnel.php?projet=' . urlencode($id_projet) . '&erreur=api'
 );

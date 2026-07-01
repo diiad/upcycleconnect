@@ -12,6 +12,7 @@ $id_box   = trim($_POST['id_box']   ?? '');
 $code     = trim($_POST['code']     ?? '');
 $titre    = trim($_POST['titre']    ?? 'Objet');
 $id_recup = trim($_POST['id_recup'] ?? '');
+$token    = $_SESSION['token'] ?? null;
 
 if (!$id_depot || !$code) {
     header('Location: ../accueil_professionnel.php?erreur=params');
@@ -22,7 +23,7 @@ if (!$id_depot || !$code) {
 $rDepot = Http::get(
     'http://localhost:8080/depots/' . $id_depot,
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
 if (($rDepot['status'] ?? 0) !== 200 || empty($rDepot['data'])) {
@@ -33,7 +34,7 @@ if (($rDepot['status'] ?? 0) !== 200 || empty($rDepot['data'])) {
 $depot = $rDepot['data'];
 
 // maj recup
-$response = Http::put(
+$r = Http::put(
     'http://localhost:8080/depots/' . $id_depot,
     [
         'code_barre_unique' => $depot['code_barre_unique'] ?? $code,
@@ -43,10 +44,10 @@ $response = Http::put(
         'id_objet'          => $depot['id_objet']          ?? '',
     ],
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
-if ($response['status'] !== 200) {
+if ($r['status'] !== 200) {
     header('Location: ../accueil_professionnel.php?erreur=api');
     exit;
 }
@@ -57,7 +58,7 @@ if ($id_box) {
     $rBox = Http::get(
         'http://localhost:8080/conteneurs/' . $id_box,
         [],
-        $_SESSION['token'] ?? null
+        $token
     );
 
     if (($rBox['status'] ?? 0) === 200 && !empty($rBox['data'])) {
@@ -69,7 +70,7 @@ if ($id_box) {
             'http://localhost:8080/conteneurs/' . $id_box,
             $box,
             [],
-            $_SESSION['token'] ?? null
+            $token
         );
     }
 }
@@ -79,7 +80,7 @@ if ($id_recup) {
     Http::delete(
         'http://localhost:8080/recuperations-pending/' . $id_recup,
         [],
-        $_SESSION['token'] ?? null
+        $token
     );
 }
 

@@ -22,6 +22,13 @@ $annee_suiv = $mois === 12 ? $annee + 1 : $annee;
 
 $noms_mois = __a('planning_mois');
 
+// Activités (pour récupérer date_activite)
+$rAct = Http::get('http://localhost:8080/activites', [], $token);
+$activites_map = [];
+foreach (is_array($rAct['data'] ?? null) ? $rAct['data'] : [] as $a) {
+    $activites_map[$a['id_activite']] = $a;
+}
+
 // réservations, filtre côté PHP
 $rRes = Http::get('http://localhost:8080/reservations', [], $token);
 $toutes_reservations = is_array($rRes['data'] ?? null) ? $rRes['data'] : [];
@@ -33,14 +40,14 @@ $reservations = array_values(array_filter(
 // Indexer les événements par jour du mois courant
 $events_par_jour = [];
 foreach ($reservations as $r) {
-    // Tentative sur différents champs de date possibles
-    $date_str = $r['date_reservation'] ?? $r['date_debut'] ?? $r['date'] ?? '';
+    $activite = $activites_map[$r['id_activite'] ?? ''] ?? null;
+    $date_str = $activite['date_activite'] ?? '';
     if (!$date_str) continue;
     $ts = strtotime($date_str);
     if (!$ts) continue;
     if ((int)date('n', $ts) !== $mois || (int)date('Y', $ts) !== $annee) continue;
     $jour = (int)date('j', $ts);
-    $events_par_jour[$jour][] = $r;
+    $events_par_jour[$jour][] = array_merge($r, ['titre' => $activite['titre'] ?? '', 'type_activite' => $activite['type_activite'] ?? '']);
 }
 
 $aujourd_hui_j = (int)date('j');

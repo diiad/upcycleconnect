@@ -6,7 +6,7 @@ if (isset($_GET['lang'])) {
 }
 
 $lang = $_SESSION['lang'] ?? 'fr';
-$langues_dispo = ['fr', 'en', 'es', 'it'];
+$langues_dispo = ['fr', 'en', 'es', 'it', 'de'];
 if (!in_array($lang, $langues_dispo)) $lang = 'fr';
 
 $translations = require __DIR__ . '/' . $lang . '.php';
@@ -22,12 +22,17 @@ function __a($key) {
 }
 
 function lang_switcher() {
-    global $lang;
-    $params_fr = http_build_query(array_merge($_GET, ['lang' => 'fr']));
-    $params_en = http_build_query(array_merge($_GET, ['lang' => 'en']));
+    global $lang, $langues_dispo;
     $url = strtok($_SERVER['REQUEST_URI'], '?');
-    echo '<div class="lang-switcher">';
-    echo '<a href="' . htmlspecialchars($url . '?' . $params_fr) . '" class="lang-btn' . ($lang === 'fr' ? ' actif' : '') . '">🇫🇷 FR</a>';
-    echo '<a href="' . htmlspecialchars($url . '?' . $params_en) . '" class="lang-btn' . ($lang === 'en' ? ' actif' : '') . '">🇬🇧 EN</a>';
-    echo '</div>';
+    $labels = ['fr' => 'FR', 'en' => 'EN', 'es' => 'ES', 'it' => 'IT'];
+    $params = array_merge($_GET);
+    unset($params['lang']);
+    $base = $url . ($params ? '?' . http_build_query($params) . '&' : '?') . 'lang=';
+    echo '<select class="lang-select" onchange="location.href=\'' . htmlspecialchars($base) . '\'+this.value">';
+    foreach ($langues_dispo as $code) {
+        $label = $labels[$code] ?? strtoupper($code);
+        $sel = $lang === $code ? ' selected' : '';
+        echo '<option value="' . $code . '"' . $sel . '>' . $label . '</option>';
+    }
+    echo '</select>';
 }

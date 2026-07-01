@@ -1,12 +1,5 @@
-// Package app contient tous les handlers HTTP de l'API UpcycleConnect.
-//
-// Chaque handler suit le même schéma :
-//  1. decodeJSON  → lire le corps de la requête dans un struct Go
-//  2. appel db.*  → exécuter la requête SQL
-//  3. respondJSON → sérialiser le résultat en JSON
-//
-// Toutes les routes sauf POST /login et POST /users passent par le middleware
-// protected() (main.go) qui vérifie le token Bearer dans user_session.
+// Package app — handlers HTTP de l'API UpcycleConnect.
+// Schéma : decodeJSON → appel db → respondJSON.
 package app
 
 import (
@@ -21,6 +14,16 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
+
+// userIDFromRequest extrait l'id_user depuis la session associée au token Bearer.
+func userIDFromRequest(r *http.Request) string {
+	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	s, err := db.GetSessionByToken(token)
+	if err != nil {
+		return ""
+	}
+	return s.IDUser
+}
 
 // respondJSON écrit le code HTTP et sérialise data en JSON.
 // Le frontend PHP lit la réponse directement via $r['data'] (pas de wrapper).
@@ -240,6 +243,15 @@ func UpdateDepot(w http.ResponseWriter, r *http.Request) {
 	var d models.Depot
 	decodeJSON(r, &d)
 	d.IDDepot = r.PathValue("id")
+	if d.DateRecuperation != nil && d.IDObjet != "" {
+		proID := userIDFromRequest(r)
+		d.IDUserPro = proID
+		db.SetObjetStatut(d.IDObjet, "recupere")
+		if objet, err := db.GetObjet(d.IDObjet); err == nil {
+			points := utils.CalcUpcyclingScore(objet.Categorie, objet.Etat)
+			db.AddUpcyclingScore(proID, points)
+		}
+	}
 	if err := db.UpdateDepot(d); err != nil {
 		http.Error(w, "Erreur lors de la mise à jour du dépôt", 500)
 		return
@@ -316,6 +328,11 @@ func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	if err := db.CreateTransaction(t); err != nil {
 		http.Error(w, "Erreur lors de la transaction", 500)
 		return
+	}
+	db.SetObjetStatut(t.IDObjet, "vendu")
+	if objet, err := db.GetObjet(t.IDObjet); err == nil && objet.IDUser != "" {
+		points := utils.CalcUpcyclingScore(objet.Categorie, objet.Etat)
+		db.AddUpcyclingScore(objet.IDUser, points)
 	}
 	respondJSON(w, 201, t)
 }
@@ -618,13 +635,12 @@ func DeleteMessage(w http.ResponseWriter, r *http.Request) {
 
 // notifications
 func GetNotifications(w http.ResponseWriter, r *http.Request) {
-	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	session, err := db.GetSessionByToken(token)
-	if err != nil {
+	userID := userIDFromRequest(r)
+	if userID == "" {
 		http.Error(w, "Session invalide", 401)
 		return
 	}
-	notifs, err := db.GetNotificationsByUser(session.IDUser)
+	notifs, err := db.GetNotificationsByUser(userID)
 	if err != nil {
 		http.Error(w, "Erreur récupération notifications", 500)
 		return
@@ -663,16 +679,14 @@ func DeleteNotification(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetFacturesForUser liste les factures de l'utilisateur connecté.
-// On extrait l'id_user depuis la session en BDD plutôt qu'un paramètre URL
-// pour éviter qu'un utilisateur puisse lire les factures d'un autre.
+// L'id_user vient de la session (pas de l'URL) pour éviter qu'un user lise les factures d'un autre.
 func GetFacturesForUser(w http.ResponseWriter, r *http.Request) {
-	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	session, err := db.GetSessionByToken(token)
-	if err != nil {
+	userID := userIDFromRequest(r)
+	if userID == "" {
 		http.Error(w, "Session invalide", 401)
 		return
 	}
-	factures, err := db.GetFacturesByUser(session.IDUser)
+	factures, err := db.GetFacturesByUser(userID)
 	if err != nil {
 		http.Error(w, "Erreur lors de la récupération des factures", 500)
 		return
@@ -942,6 +956,41 @@ func DeleteProjet(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(200)
 }
 
+func PromoProjet(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Promo int `json:"promo"`
+		Duree int `json:"duree"`
+	}
+	decodeJSON(r, &body)
+	if body.Promo != 0 && body.Promo != 1 {
+		http.Error(w, "valeur invalide", 400)
+		return
+	}
+	duree := body.Duree
+	if duree <= 0 {
+		duree = 15
+	}
+	if err := db.SetProjetPromo(r.PathValue("id"), body.Promo, duree); err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+func GetVitrinePro(w http.ResponseWriter, r *http.Request) {
+	idUser := r.PathValue("id")
+	user, err := db.GetUser(idUser)
+	if err != nil {
+		http.Error(w, "Utilisateur non trouvé", 404)
+		return
+	}
+	projets, _ := db.GetProjetsPromoByUser(idUser)
+	respondJSON(w, 200, map[string]any{
+		"user":    user,
+		"projets": projets,
+	})
+}
+
 // etapes de projet
 func CreateEtape(w http.ResponseWriter, r *http.Request) {
 	var e models.EtapeProjet
@@ -976,6 +1025,75 @@ func UpdateEtape(w http.ResponseWriter, r *http.Request) {
 
 func DeleteEtape(w http.ResponseWriter, r *http.Request) {
 	if err := db.DeleteEtape(r.PathValue("id")); err != nil {
+		http.Error(w, "Erreur lors de la suppression", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+func CreatePublicite(w http.ResponseWriter, r *http.Request) {
+	var p models.Publicite
+	decodeJSON(r, &p)
+	p.IDPub = uuid.New().String()
+	if err := db.CreatePublicite(p); err != nil {
+		http.Error(w, "Erreur lors de la création", 500)
+		return
+	}
+	respondJSON(w, 201, p)
+}
+
+func GetPublicites(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetAllPublicites()
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	respondJSON(w, 200, orEmpty(data))
+}
+
+func GetPublicitesByPro(w http.ResponseWriter, r *http.Request) {
+	data, err := db.GetPublicitesByPro(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "Erreur lors de la récupération", 500)
+		return
+	}
+	respondJSON(w, 200, orEmpty(data))
+}
+
+func GetPubliciteActive(w http.ResponseWriter, r *http.Request) {
+	p, err := db.GetPubliciteActive()
+	if err != nil {
+		respondJSON(w, 204, nil)
+		return
+	}
+	respondJSON(w, 200, p)
+}
+
+func SetPubliciteStatut(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Statut string  `json:"statut"`
+		Prix   float64 `json:"prix"`
+	}
+	decodeJSON(r, &body)
+	if body.Statut == "" {
+		http.Error(w, "Statut manquant", 400)
+		return
+	}
+	var err error
+	if body.Statut == "validee" && body.Prix > 0 {
+		err = db.SetPubliciteValidee(r.PathValue("id"), body.Prix)
+	} else {
+		err = db.SetPubliciteStatut(r.PathValue("id"), body.Statut)
+	}
+	if err != nil {
+		http.Error(w, "Erreur lors de la mise à jour", 500)
+		return
+	}
+	w.WriteHeader(200)
+}
+
+func DeletePublicite(w http.ResponseWriter, r *http.Request) {
+	if err := db.DeletePublicite(r.PathValue("id")); err != nil {
 		http.Error(w, "Erreur lors de la suppression", 500)
 		return
 	}

@@ -126,33 +126,58 @@ $nb_non_lues = count(array_filter($notifications, fn($n) => empty($n['lu'])));
     <?php require_once 'includes/particulier_footer.php'; ?>
     <script src="assets/js/accueil.js"></script>
     <script>
+        const API = 'http://localhost:8080';
+        const TOKEN = '<?= htmlspecialchars($_SESSION['token'] ?? '') ?>';
+
         function updateNotifCount() {
             const unread = document.querySelectorAll('.notification-item.non-lu').length;
-            const countSpan = document.getElementById('notif-count');
-            if (!countSpan) return;
-            countSpan.textContent = unread + ' non lue' + (unread > 1 ? 's' : '');
+            const el = document.getElementById('notif-count');
+            if (el) el.textContent = unread + ' non lue' + (unread > 1 ? 's' : '');
         }
 
+        // Marquer une notification comme lue
         document.querySelectorAll('.btn-mark-read').forEach(btn => {
             btn.addEventListener('click', () => {
-                btn.closest('.notification-item').classList.remove('non-lu');
-                updateNotifCount();
+                const item = btn.closest('.notification-item');
+                const id   = item.dataset.id;
+                fetch(`${API}/notifications/${id}/lu`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + TOKEN }
+                }).then(() => {
+                    item.classList.remove('non-lu');
+                    updateNotifCount();
+                });
             });
         });
 
+        // Supprimer une notification
         document.querySelectorAll('.btn-delete-notif').forEach(btn => {
             btn.addEventListener('click', () => {
-                btn.closest('.notification-item').remove();
-                updateNotifCount();
-                if (!document.querySelector('.notification-item')) {
-                    document.getElementById('notifications-list').innerHTML =
-                        '<div class="notification-empty"><i class=\'bx bx-bell-off\'></i><p>Aucune notification pour le moment</p></div>';
-                }
+                const item = btn.closest('.notification-item');
+                const id   = item.dataset.id;
+                fetch(`${API}/notifications/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + TOKEN }
+                }).then(() => {
+                    item.remove();
+                    updateNotifCount();
+                    if (!document.querySelector('.notification-item')) {
+                        document.getElementById('notifications-list').innerHTML =
+                            '<div class="notification-empty"><i class=\'bx bx-bell-off\'></i><p>Aucune notification pour le moment</p></div>';
+                    }
+                });
             });
         });
 
+        // Tout marquer lu
         document.getElementById('mark-all-read')?.addEventListener('click', () => {
-            document.querySelectorAll('.notification-item.non-lu').forEach(i => i.classList.remove('non-lu'));
+            document.querySelectorAll('.notification-item.non-lu').forEach(item => {
+                fetch(`${API}/notifications/${item.dataset.id}/lu`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + TOKEN }
+                });
+                item.classList.remove('non-lu');
+            });
             updateNotifCount();
         });
     </script>

@@ -126,8 +126,9 @@ foreach ($factures as $f) {
                 $libelle     = $f['libelle'] ?? 'Facture';
                 $montant_fmt = number_format((float)($f['montant_ttc'] ?? 0), 2, ',', ' ');
                 $is_abo      = !empty($f['id_abonnement']);
-                $type_icon   = $is_abo ? 'bx-crown' : 'bx-package';
-                $type_label  = $is_abo ? 'Abonnement' : 'Achat objet';
+                $is_promo    = !$is_abo && str_starts_with($f['libelle'] ?? '', 'Promotion');
+                $type_icon   = $is_abo ? 'bx-crown' : ($is_promo ? 'bx-rocket' : 'bx-package');
+                $type_label  = $is_abo ? 'Abonnement' : ($is_promo ? 'Promotion' : 'Achat objet');
             ?>
             <div class="facture-card" data-statut="payee">
                 <div class="facture-header">
@@ -145,7 +146,12 @@ foreach ($factures as $f) {
                     <div class="facture-montant"><?= $montant_fmt ?> €</div>
                     <span class="facture-statut payee"><i class='bx bx-check-circle'></i> <?= __('facture_statut_payee') ?></span>
                     <div class="facture-actions">
-                        <button class="btn-facture"><i class='bx bx-download'></i> <?= __('facture_pdf') ?></button>
+                        <a href="traitements/pdf_facture.php?id=<?= htmlspecialchars($f['id_facture'] ?? '') ?>"
+                           class="btn-facture"
+                           target="_blank"
+                           title="Télécharger la facture PDF">
+                            <i class='bx bx-download'></i> <?= __('facture_pdf') ?>
+                        </a>
                     </div>
                 </div>
             </div>

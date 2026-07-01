@@ -16,14 +16,16 @@ if (empty($titre)) {
     exit;
 }
 
-$response = Http::post('http://localhost:8080/projets', [
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::post('http://localhost:8080/projets', [
     'titre'       => $titre,
     'description' => $description,
     'categorie'   => $categorie,
     'id_user'     => $_SESSION['id_user'] ?? '',
-], [], $_SESSION['token']);
+], [], $token);
 
-header(!$response['error']
+header(!$r['error']
     ? 'Location: ../projets_professionnel.php?succes=projet_cree'
     : 'Location: ../projets_professionnel.php?erreur=api'
 );

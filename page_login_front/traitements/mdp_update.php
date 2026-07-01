@@ -31,11 +31,13 @@ if (strlen($mdp) < 6) {
     exit;
 }
 
+$token = $_SESSION['token'] ?? null;
+
 // user actuel
-$rUser = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $_SESSION['token'] ?? null);
+$rUser = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $token);
 $user  = $rUser['data'] ?? [];
 
-$response = Http::put(
+$r = Http::put(
     'http://localhost:8080/users/' . $_SESSION['id_user'],
     [
         'nom'    => $user['nom']    ?? '',
@@ -45,10 +47,10 @@ $response = Http::put(
         'mdp'    => $mdp,
     ],
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
-if ($response['status'] === 200) {
+if ($r['status'] === 200) {
     header('Location: ../' . $retour . '?succes=mdp');
 } else {
     header('Location: ../' . $retour . '?erreur=api');

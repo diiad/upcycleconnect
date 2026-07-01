@@ -15,6 +15,8 @@ foreach ($all_users as $u) {
     $users_map[$u['id_user']] = [
         'nom'    => trim(($u['prenom'] ?? '') . ' ' . strtoupper($u['nom'] ?? '')),
         'ville'  => $u['ville'] ?? '',
+        'role'   => $u['role'] ?? '',
+        'id'     => $u['id_user'] ?? '',
     ];
 }
 
@@ -102,6 +104,7 @@ $nb_termine = count(array_filter($tous_projets, function($p) use ($etapes_par_pr
         .badge-termine { display:inline-flex; align-items:center; gap:0.3rem; padding:0.18rem 0.65rem; border-radius:2rem; font-size:0.73rem; font-weight:600; background:#e8f5e9; color:#2e7d32; }
         .badge-encours { display:inline-flex; align-items:center; gap:0.3rem; padding:0.18rem 0.65rem; border-radius:2rem; font-size:0.73rem; font-weight:600; background:#fff3e0; color:#e65100; }
         .badge-vide    { display:inline-flex; align-items:center; gap:0.3rem; padding:0.18rem 0.65rem; border-radius:2rem; font-size:0.73rem; font-weight:600; background:#f5f5f5; color:#999; }
+        .badge-boost   { display:inline-flex; align-items:center; gap:0.3rem; padding:0.18rem 0.65rem; border-radius:2rem; font-size:0.73rem; font-weight:600; background:#fff8e1; color:#f57f17; }
         .progress-bar-wrap { background:#eee; border-radius:2rem; height:7px; overflow:hidden; }
         .progress-bar-fill { height:100%; border-radius:2rem; background:linear-gradient(90deg,#66bb6a,#2e7d32); }
         .progress-label { font-size:0.78rem; color:#aaa; display:flex; justify-content:space-between; margin-bottom:0.2rem; }
@@ -180,6 +183,14 @@ $nb_termine = count(array_filter($tous_projets, function($p) use ($etapes_par_pr
                         <?php if (!empty($projet_detail['categorie'])): ?>
                             <span style="font-size:0.8rem; color:#aaa;"><i class='bx bx-tag'></i> <?= htmlspecialchars($projet_detail['categorie']) ?></span>
                         <?php endif; ?>
+                        <?php if (($pro['role'] ?? '') === 'pro' && !empty($pro['id'])): ?>
+                            <a href="vitrine_pro.php?id=<?= htmlspecialchars($pro['id']) ?>"
+                               target="_blank"
+                               class="bouton bouton--secondaire"
+                               style="font-size:0.82rem; padding:0.3rem 0.85rem;">
+                                <i class='bx bx-store'></i> Voir la vitrine
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -242,6 +253,12 @@ $nb_termine = count(array_filter($tous_projets, function($p) use ($etapes_par_pr
                     ?>
                     <a href="projets_particulier.php?projet=<?= urlencode($pid) ?>"
                        class="projet-carte <?= $done ? 'termine' : '' ?>">
+
+                        <?php if (!empty($p['promo'])): ?>
+                            <div style="margin-bottom:0.5rem;">
+                                <span class="badge-boost"><i class='bx bx-rocket'></i> Boosté</span>
+                            </div>
+                        <?php endif; ?>
 
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
                             <h3 class="projet-carte__titre"><?= htmlspecialchars($p['titre']) ?></h3>

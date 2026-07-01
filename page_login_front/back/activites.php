@@ -91,6 +91,10 @@ function badgeType(string $t): array {
                     <div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Activité mise à jour.</div>
                 <?php elseif ($succes === 'supprime'): ?>
                     <div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Activité supprimée.</div>
+                <?php elseif ($succes === 'validee'): ?>
+                    <div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Activité validée — elle est maintenant visible par les utilisateurs.</div>
+                <?php elseif ($succes === 'refusee'): ?>
+                    <div class="alerte alerte--avertissement"><i class='bx bx-x-circle'></i> Activité refusée.</div>
                 <?php elseif ($erreur === 'api'): ?>
                     <div class="alerte alerte--erreur"><i class='bx bx-error-circle'></i> Erreur lors de la communication avec l'API.</div>
                 <?php elseif ($erreur === 'champs'): ?>
@@ -153,6 +157,7 @@ function badgeType(string $t): array {
                                     <th>Créé par</th>
                                     <th>Places</th>
                                     <th>Prix</th>
+                                    <th>Validation</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -214,6 +219,19 @@ function badgeType(string $t): array {
                                         <span class="prix-cell gratuit">Gratuit</span>
                                     <?php endif; ?>
                                 </td>
+                                <?php
+                                    $sv = $a['statut_validation'] ?? 'en_attente';
+                                    $sv_badge = match($sv) {
+                                        'validee'    => ['classe' => 'actif',     'label' => 'Validée',    'icon' => 'bx-check-circle'],
+                                        'refusee'    => ['classe' => 'inactif',   'label' => 'Refusée',    'icon' => 'bx-x-circle'],
+                                        default      => ['classe' => 'en-cours',  'label' => 'En attente', 'icon' => 'bx-time'],
+                                    };
+                                ?>
+                                <td>
+                                    <span class="badge-statut <?= $sv_badge['classe'] ?>">
+                                        <i class='bx <?= $sv_badge['icon'] ?>'></i> <?= $sv_badge['label'] ?>
+                                    </span>
+                                </td>
                                 <td class="actions-cell">
                                     <button class="btn-action btn-inscrits"
                                         data-id="<?= htmlspecialchars($id) ?>"
@@ -231,6 +249,24 @@ function badgeType(string $t): array {
                                         data-type="<?= htmlspecialchars($type) ?>">
                                         <i class='bx bx-edit'></i>
                                     </button>
+                                    <?php if ($sv !== 'validee'): ?>
+                                    <form method="POST" action="traitements/activite_valider.php" style="display:inline;">
+                                        <input type="hidden" name="id" value="<?= htmlspecialchars($id) ?>">
+                                        <input type="hidden" name="statut" value="validee">
+                                        <button type="submit" class="btn-action btn-valider" title="Valider">
+                                            <i class='bx bx-check'></i>
+                                        </button>
+                                    </form>
+                                    <?php endif; ?>
+                                    <?php if ($sv !== 'refusee'): ?>
+                                    <form method="POST" action="traitements/activite_valider.php" style="display:inline;">
+                                        <input type="hidden" name="id" value="<?= htmlspecialchars($id) ?>">
+                                        <input type="hidden" name="statut" value="refusee">
+                                        <button type="submit" class="btn-action btn-action--delete" title="Refuser">
+                                            <i class='bx bx-x'></i>
+                                        </button>
+                                    </form>
+                                    <?php endif; ?>
                                     <button class="btn-action btn-action--delete btn-supprimer"
                                         data-id="<?= htmlspecialchars($id) ?>"
                                         data-titre="<?= htmlspecialchars($a['titre'] ?? '') ?>">
@@ -398,6 +434,21 @@ function badgeType(string $t): array {
     </div>
 
     <style>
+        .btn-valider {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+            border-radius: .5rem;
+            padding: .35rem .6rem;
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            transition: background .2s;
+        }
+        .btn-valider:hover { background: #c8e6c9; }
+
         .btn-inscrits {
             background: var(--couleur-info, #1976d2);
             color: #fff;

@@ -5,11 +5,11 @@ require_once 'traitements/session_info.php';
 $id_user = $_SESSION['id_user'] ?? '';
 $token   = $_SESSION['token'] ?? null;
 
-$responseActivites = Http::get('http://localhost:8080/activites',    [], $token);
+$rActivites = Http::get('http://localhost:8080/activites',    [], $token);
 $rReservations     = Http::get('http://localhost:8080/reservations', [], $token);
 $rUsers            = Http::get('http://localhost:8080/users',        [], $token);
 
-$toutes_activites = is_array($responseActivites['data'] ?? null) ? $responseActivites['data'] : [];
+$toutes_activites = is_array($rActivites['data'] ?? null) ? $rActivites['data'] : [];
 $toutes_reserv    = is_array($rReservations['data']    ?? null) ? $rReservations['data']    : [];
 
 $users_map = [];
@@ -35,6 +35,7 @@ if (!in_array($filtre, $filtres_valides)) $filtre = 'tout';
 
 $evenements = [];
 foreach ($toutes_activites as $a) {
+    if (($a['statut_validation'] ?? '') !== 'validee') continue;
     $type = strtolower($a['type_activite'] ?? '');
     if ($type === 'formation') continue;
     if ($filtre !== 'tout' && $type !== $filtre) continue;

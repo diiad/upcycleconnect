@@ -9,13 +9,15 @@ if (empty($_SESSION['id_user']) || empty($_GET['id'])) {
 
 $id_objet = $_GET['id'];
 
-$response = Http::delete(
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::delete(
     'http://localhost:8080/objets/' . urlencode($id_objet),
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
-if (!$response['error']) {
+if (!$r['error']) {
     header('Location: ../annonces_particulier.php?succes=suppression');
 } else {
     header('Location: ../annonces_particulier.php?erreur=api');

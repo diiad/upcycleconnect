@@ -47,12 +47,12 @@ if ($capacite > 0 && count($reservs) >= $capacite) {
     exit;
 }
 
-$response = Http::post('http://localhost:8080/reservations', [
+$rCreate = Http::post('http://localhost:8080/reservations', [
     'id_user'     => $id_user,
     'id_activite' => $id_activite,
 ], [], $token);
 
-if (($response['status'] ?? 0) === 201) {
+if (($rCreate['status'] ?? 0) === 201) {
     header('Location: ../' . $retour . '?succes=inscrit');
 } else {
     header('Location: ../' . $retour . '?erreur=api');

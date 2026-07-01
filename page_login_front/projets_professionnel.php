@@ -108,6 +108,8 @@ if (!$projet_id) {
         .progress-label { font-size: 0.8rem; color: #888; display: flex; justify-content: space-between; }
         .projet-carte__desc { font-size: 0.85rem; color: #666; }
         .projet-carte__actions { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid #f0f0f0; }
+        .projet-carte--promo { border-color: var(--premiere-couleur); border-width: 2px; }
+        .bouton--xs { font-size: 0.8rem; padding: 0.3rem 0.7rem; display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 0.5rem; border: none; cursor: pointer; }
 
         /* --- vue détail / checklist --- */
         .checklist-wrap { max-width: 640px; }
@@ -192,6 +194,7 @@ if (!$projet_id) {
         <?php elseif ($succes === 'projet_modifie'): ?><div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Projet mis à jour.</div>
         <?php elseif ($succes === 'projet_supprime'): ?><div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Projet supprimé.</div>
         <?php elseif ($succes === 'etape_ajoutee'): ?><div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Étape ajoutée.</div>
+        <?php elseif ($succes === 'promo'): ?><div class="alerte alerte--succes"><i class='bx bx-check-circle'></i> Vitrine mise à jour.</div>
         <?php elseif ($succes === 'etape_cochee'): ?><!-- silencieux -->
         <?php elseif ($erreur !== ''): ?><div class="alerte alerte--erreur"><i class='bx bx-error-circle'></i> Une erreur est survenue.</div>
         <?php endif; ?>
@@ -324,9 +327,15 @@ if (!$projet_id) {
         <div class="accueil__section">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
                 <h2 class="section__titre" style="margin:0;">Mes projets d'upcycling</h2>
-                <button class="bouton bouton--primaire" onclick="ouvrirModal('modal-creer')">
-                    <i class='bx bx-plus'></i> Nouveau projet
-                </button>
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                    <a href="vitrine_pro.php?id=<?= htmlspecialchars($id_user) ?>" target="_blank"
+                       class="bouton bouton--secondaire bouton--petit">
+                        <i class='bx bx-store'></i> Voir ma vitrine
+                    </a>
+                    <button class="bouton bouton--primaire" onclick="ouvrirModal('modal-creer')">
+                        <i class='bx bx-plus'></i> Nouveau projet
+                    </button>
+                </div>
             </div>
 
             <?php if (empty($projets)): ?>
@@ -341,39 +350,72 @@ if (!$projet_id) {
                         $pct_p  = $total > 0 ? round($fait / $total * 100) : 0;
                         $term   = $total > 0 && $fait === $total;
                     ?>
-                        <a href="projets_professionnel.php?projet=<?= urlencode($pid) ?>"
-                           class="projet-carte <?= $term ? 'termine' : '' ?>">
-                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
-                                <h3 class="projet-carte__titre"><?= htmlspecialchars($p['titre']) ?></h3>
-                                <?php if ($term): ?>
-                                    <span class="projet-carte__badge badge-termine"><i class='bx bx-check-circle'></i> Terminé</span>
-                                <?php elseif ($total === 0): ?>
-                                    <span class="projet-carte__badge badge-vide">0 étape</span>
-                                <?php else: ?>
-                                    <span class="projet-carte__badge badge-encours"><?= $fait ?>/<?= $total ?></span>
-                                <?php endif; ?>
-                            </div>
-
-                            <?php if (!empty($p['description'])): ?>
-                                <p class="projet-carte__desc"><?= htmlspecialchars(mb_strimwidth($p['description'], 0, 80, '…')) ?></p>
-                            <?php endif; ?>
-
-                            <?php if ($total > 0): ?>
-                                <div>
-                                    <div class="progress-label">
-                                        <span><?= $fait ?> étape<?= $fait > 1 ? 's' : '' ?> complétée<?= $fait > 1 ? 's' : '' ?></span>
-                                        <span><?= $pct_p ?>%</span>
-                                    </div>
-                                    <div class="progress-bar-wrap" style="margin-top:0.3rem;">
-                                        <div class="progress-bar-fill" style="width:<?= $pct_p ?>%;"></div>
-                                    </div>
+                        <div class="projet-carte <?= $term ? 'termine' : '' ?> <?= ($p['promo'] ?? 0) ? 'projet-carte--promo' : '' ?>">
+                            <?php if ($p['promo'] ?? 0): ?>
+                                <div style="font-size:0.72rem;font-weight:700;color:var(--premiere-couleur);display:flex;align-items:center;gap:0.3rem;margin-bottom:0.2rem;">
+                                    <i class='bx bxs-star'></i> En vitrine
                                 </div>
                             <?php endif; ?>
+                            <a href="projets_professionnel.php?projet=<?= urlencode($pid) ?>"
+                               style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:0.6rem;flex:1;">
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                                    <h3 class="projet-carte__titre"><?= htmlspecialchars($p['titre']) ?></h3>
+                                    <?php if ($term): ?>
+                                        <span class="projet-carte__badge badge-termine"><i class='bx bx-check-circle'></i> Terminé</span>
+                                    <?php elseif ($total === 0): ?>
+                                        <span class="projet-carte__badge badge-vide">0 étape</span>
+                                    <?php else: ?>
+                                        <span class="projet-carte__badge badge-encours"><?= $fait ?>/<?= $total ?></span>
+                                    <?php endif; ?>
+                                </div>
 
-                            <?php if (!empty($p['categorie'])): ?>
-                                <span style="font-size:0.78rem; color:#aaa;"><i class='bx bx-tag'></i> <?= htmlspecialchars($p['categorie']) ?></span>
-                            <?php endif; ?>
-                        </a>
+                                <?php if (!empty($p['description'])): ?>
+                                    <p class="projet-carte__desc"><?= htmlspecialchars(mb_strimwidth($p['description'], 0, 80, '…')) ?></p>
+                                <?php endif; ?>
+
+                                <?php if ($total > 0): ?>
+                                    <div>
+                                        <div class="progress-label">
+                                            <span><?= $fait ?> étape<?= $fait > 1 ? 's' : '' ?> complétée<?= $fait > 1 ? 's' : '' ?></span>
+                                            <span><?= $pct_p ?>%</span>
+                                        </div>
+                                        <div class="progress-bar-wrap" style="margin-top:0.3rem;">
+                                            <div class="progress-bar-fill" style="width:<?= $pct_p ?>%;"></div>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if (!empty($p['categorie'])): ?>
+                                    <span style="font-size:0.78rem; color:#aaa;"><i class='bx bx-tag'></i> <?= htmlspecialchars($p['categorie']) ?></span>
+                                <?php endif; ?>
+                            </a>
+
+                            <!-- Bouton promouvoir -->
+                            <div style="padding-top:0.6rem;border-top:1px solid #f0f0f0;margin-top:auto;">
+                                <?php if ($p['promo'] ?? 0): ?>
+                                    <?php
+                                        $fin = $p['date_fin_promo'] ?? null;
+                                        $fin_fmt = $fin ? date('d/m/Y', strtotime($fin)) : null;
+                                    ?>
+                                    <p style="font-size:0.75rem; color:#2e7d32; text-align:center; margin:0 0 0.4rem;">
+                                        <i class='bx bx-rocket'></i> Promu<?= $fin_fmt ? " jusqu'au $fin_fmt" : '' ?>
+                                    </p>
+                                    <form method="POST" action="traitements/projet_promo.php">
+                                        <input type="hidden" name="id" value="<?= htmlspecialchars($pid) ?>">
+                                        <input type="hidden" name="promo" value="0">
+                                        <button type="submit" class="bouton bouton--xs bouton--secondaire" style="width:100%;justify-content:center;">
+                                            <i class='bx bx-x'></i> Arrêter la promotion
+                                        </button>
+                                    </form>
+                                <?php else: ?>
+                                    <a href="payer_promo.php?id=<?= htmlspecialchars($pid) ?>"
+                                       class="bouton bouton--xs bouton--principal"
+                                       style="width:100%;justify-content:center;text-decoration:none;display:flex;align-items:center;gap:0.4rem;">
+                                        <i class='bx bx-rocket'></i> Promouvoir — 5,00 €
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

@@ -3,6 +3,7 @@
 // Rôles possibles : 'particulier' | 'pro' | 'salarie' | 'admin'
 require_once __DIR__ . '/../back/Http.php';
 require_once __DIR__ . '/../lang/lang.php';
+require_once __DIR__ . '/../includes/utils.php';
 
 // Pas de session active → login
 if (empty($_SESSION['id_user']) || empty($_SESSION['token'])) {
@@ -20,3 +21,4 @@ if (in_array($response['status'] ?? 0, [401, 403, 404]) || empty($response['data
 }
 
 $user = $response['data'];
+?>

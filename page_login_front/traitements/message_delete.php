@@ -10,13 +10,15 @@ if (empty($id_message)) {
     exit;
 }
 
-$response = Http::delete(
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::delete(
     'http://localhost:8080/messages/' . urlencode($id_message),
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
-header(!$response['error']
+header(!$r['error']
     ? 'Location: ../sujet_particulier.php?id=' . urlencode($id_sujet) . '&succes=supprime'
     : 'Location: ../sujet_particulier.php?id=' . urlencode($id_sujet) . '&erreur=api'
 );

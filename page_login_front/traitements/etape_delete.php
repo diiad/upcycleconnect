@@ -15,9 +15,11 @@ if (empty($id)) {
     exit;
 }
 
-$response = Http::delete('http://localhost:8080/etapes/' . urlencode($id), [], $_SESSION['token']);
+$token = $_SESSION['token'] ?? null;
 
-header(!$response['error']
+$r = Http::delete('http://localhost:8080/etapes/' . urlencode($id), [], $token);
+
+header(!$r['error']
     ? 'Location: ../projets_professionnel.php?projet=' . urlencode($id_projet) . '&succes=etape_supprimee'
     : 'Location: ../projets_professionnel.php?projet=' . urlencode($id_projet) . '&erreur=api'
 );

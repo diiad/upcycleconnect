@@ -12,11 +12,8 @@ $rObjets     = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] 
 $tous_objets = is_array($rObjets['data'] ?? null) ? $rObjets['data'] : [];
 
 $objets_dispo = [];
-$mes_objets   = [];
 foreach ($tous_objets as $o) {
-    if (($o['id_user'] ?? '') === ($_SESSION['id_user'] ?? '')) {
-        $mes_objets[] = $o;
-    } elseif (($o['statut_validation'] ?? '') === 'validé') {
+    if (($o['statut_validation'] ?? '') === 'validé') {
         $objets_dispo[] = $o;
     }
 }
@@ -93,9 +90,12 @@ $a_venir   = array_values(array_filter($activites, fn($a) => strtotime($a['date_
 usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));
 
 
-$nb_dispo  = count($objets_dispo);
-$nb_events = count($a_venir);
-$score     = (int)($user['upcycling_score'] ?? 0);
+$nb_dispo     = count($objets_dispo);
+$nb_events    = count($a_venir);
+$score        = (int)($user['upcycling_score'] ?? 0);
+$nb_recuperes = count(array_filter($tous_depots, fn($d) =>
+    ($d['id_user_pro'] ?? '') === ($_SESSION['id_user'] ?? '') && !empty($d['date_recuperation'])
+));
 $co2       = round($score * 2.5);
 ?>
 <!DOCTYPE html>
@@ -146,10 +146,6 @@ $co2       = round($score * 2.5);
             </div>
             <div class="accueil__stats-rapides">
                 <div class="stat-chiffre">
-                    <span class="stat-valeur"><?= count($mes_objets) ?></span>
-                    <span class="stat-label">Mes annonces</span>
-                </div>
-                <div class="stat-chiffre">
                     <span class="stat-valeur"><?= $score ?></span>
                     <span class="stat-label">Score UpcycleConnect</span>
                 </div>
@@ -158,10 +154,10 @@ $co2       = round($score * 2.5);
 
         <div class="kpi-grille">
             <div class="carte carte--kpi">
-                <i class='bx bx-package'></i>
+                <i class='bx bx-check-circle'></i>
                 <div>
-                    <span class="kpi-valeur"><?= $nb_dispo ?></span>
-                    <span class="kpi-label">Objets disponibles</span>
+                    <span class="kpi-valeur"><?= $nb_recuperes ?></span>
+                    <span class="kpi-label">Objets récupérés</span>
                 </div>
             </div>
             <div class="carte carte--kpi">
@@ -169,13 +165,6 @@ $co2       = round($score * 2.5);
                 <div>
                     <span class="kpi-valeur"><?= $nb_events ?></span>
                     <span class="kpi-label">Événements à venir</span>
-                </div>
-            </div>
-            <div class="carte carte--kpi">
-                <i class='bx bx-tag'></i>
-                <div>
-                    <span class="kpi-valeur"><?= count($mes_objets) ?></span>
-                    <span class="kpi-label">Mes annonces</span>
                 </div>
             </div>
             <div class="carte carte--kpi">
@@ -196,7 +185,6 @@ $co2       = round($score * 2.5);
                     <i class='bx bx-time-five'></i> À récupérer
                     <span style="background:#f9a825;color:#fff;border-radius:2rem;padding:.1rem .55rem;font-size:.8rem;margin-left:.4rem;"><?= count($pending) ?></span>
                 </h2>
-                <a href="annonces_professionnel.php" class="section__lien">Voir toutes les annonces <i class='bx bx-right-arrow-alt'></i></a>
             </div>
             <div class="liste-objets">
                 <?php foreach ($pending as $p): ?>
@@ -240,7 +228,6 @@ $co2       = round($score * 2.5);
                 <h2 class="section__titre">
                     <i class='bx bx-box'></i> Objets disponibles en conteneur
                 </h2>
-                <a href="annonces_professionnel.php" class="section__lien">Toutes les annonces <i class='bx bx-right-arrow-alt'></i></a>
             </div>
             <div class="liste-objets">
                 <?php if (empty($objets_conteneur)): ?>
@@ -343,47 +330,6 @@ $co2       = round($score * 2.5);
 
 
         <div class="accueil__section">
-            <div class="section__entete">
-                <h2 class="section__titre">Mes annonces en cours</h2>
-                <a href="annonces_professionnel.php" class="section__lien">Gérer <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-            <?php if (empty($mes_objets)): ?>
-                <p style="color:#999; padding:1rem;">Aucune annonce déposée pour le moment.
-                    <a href="annonces_professionnel.php" style="color:var(--premiere-couleur);font-weight:600;">Déposer ma première annonce →</a>
-                </p>
-            <?php else: ?>
-                <div class="grille-cartes grille-cartes--deux">
-                    <?php foreach (array_slice($mes_objets, 0, 2) as $o):
-                        $statut = strtolower($o['statut_validation'] ?? '');
-                        $cls    = str_contains($statut, 'valid') ? 'dispo'
-                                : (str_contains($statut, 'attente') ? 'en-cours'
-                                : (str_contains($statut, 'refus') ? 'alerte' : 'en-cours'));
-                        $label  = str_contains($statut, 'valid') ? 'Validée'
-                                : (str_contains($statut, 'attente') ? 'En attente'
-                                : (str_contains($statut, 'refus') ? 'Refusée' : ucfirst($statut)));
-                    ?>
-                        <article class="carte objet-liste">
-                            <img src="<?= htmlspecialchars($o['photo_url'] ?? 'assets/img/user-default.png') ?>"
-                                 alt="<?= htmlspecialchars($o['titre'] ?? '') ?>"
-                                 class="objet-liste__image"
-                                 onerror="this.style.display='none'">
-                            <div class="objet-liste__info">
-                                <h3><?= htmlspecialchars($o['titre'] ?? 'Sans titre') ?></h3>
-                                <p>
-                                    <?= isset($o['date_depot'])
-                                        ? 'Déposée le ' . date('d/m/Y', strtotime($o['date_depot']))
-                                        : (($o['prix'] ?? 0) > 0 ? htmlspecialchars($o['prix']) . ' €' : 'Don') ?>
-                                </p>
-                            </div>
-                            <span class="badge-statut <?= $cls ?>"><?= $label ?></span>
-                            <a href="annonces_professionnel.php" class="bouton bouton--petit">Voir</a>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <div class="accueil__section">
             <h2 class="section__titre">Impact écologique</h2>
             <div class="stats-impact">
                 <div class="carte carte--impact">
@@ -403,7 +349,7 @@ $co2       = round($score * 2.5);
                 <div class="carte carte--impact">
                     <i class='bx bx-package'></i>
                     <div>
-                        <span class="impact-valeur"><?= count($mes_objets) + $nb_dispo ?></span>
+                        <span class="impact-valeur"><?= $nb_dispo ?></span>
                         <span class="impact-label">Objets en circulation</span>
                     </div>
                 </div>

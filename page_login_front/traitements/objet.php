@@ -49,7 +49,9 @@ if (!empty($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
 }
 
 
-$response = Http::post('http://localhost:8080/objets', [
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::post('http://localhost:8080/objets', [
     'titre'            => $titre,
     'description'      => $description,
     'photo_url'        => $photo_url,
@@ -58,9 +60,9 @@ $response = Http::post('http://localhost:8080/objets', [
     'statut_validation' => 'en_attente',
     'id_user'          => $_SESSION['id_user'],
     'id_box'           => $id_box,
-], [], $_SESSION['token'] ?? null);
+], [], $token);
 
-if (!$response['error']) {
+if (!$r['error']) {
     header('Location: ../annonces_particulier.php?succes=annonce');
 } else {
     header('Location: ../annonces_particulier.php?erreur=api');

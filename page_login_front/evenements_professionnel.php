@@ -7,8 +7,10 @@ if (($user['role'] ?? '') !== 'pro') {
 }
 
 
-$responseActivites = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
-$toutes_activites  = $responseActivites['data'] ?? [];
+$token = $_SESSION['token'] ?? null;
+
+$rActivites       = Http::get('http://localhost:8080/activites', [], $token);
+$toutes_activites = $rActivites['data'] ?? [];
 
 $filtre = $_GET['type'] ?? 'tout';
 $filtres_valides = ['tout', 'atelier', 'evenement'];
@@ -17,6 +19,7 @@ if (!in_array($filtre, $filtres_valides)) $filtre = 'tout';
 $evenements = [];
 if (is_array($toutes_activites)) {
     foreach ($toutes_activites as $a) {
+        if (($a['statut_validation'] ?? '') !== 'validee') continue;
         $type = strtolower($a['type_activite'] ?? '');
         if ($type === 'formation') continue;
         if ($filtre !== 'tout' && $type !== $filtre) continue;

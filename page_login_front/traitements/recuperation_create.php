@@ -18,7 +18,9 @@ if (!$id_depot || !$code || !$id_user) {
     exit;
 }
 
-$response = Http::post(
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::post(
     'http://localhost:8080/recuperations-pending',
     [
         'id_depot'    => $id_depot,
@@ -28,12 +30,12 @@ $response = Http::post(
         'id_box'      => $id_box,
     ],
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
-if (($response['status'] ?? 0) !== 201) {
+if (($r['status'] ?? 0) !== 201) {
     // deja en attente → redir quand meme
-    if (($response['status'] ?? 0) === 500) {
+    if (($r['status'] ?? 0) === 500) {
         header('Location: ../recuperation_confirmation.php?code=' . urlencode($code) . '&titre=' . urlencode($titre) . '&id_depot=' . urlencode($id_depot) . '&id_box=' . urlencode($id_box));
         exit;
     }
@@ -41,6 +43,6 @@ if (($response['status'] ?? 0) !== 201) {
     exit;
 }
 
-$id_recup = $response['data']['id_recup'] ?? '';
+$id_recup = $r['data']['id_recup'] ?? '';
 header('Location: ../recuperation_confirmation.php?code=' . urlencode($code) . '&titre=' . urlencode($titre) . '&id_depot=' . urlencode($id_depot) . '&id_box=' . urlencode($id_box) . '&id_recup=' . urlencode($id_recup));
 exit;

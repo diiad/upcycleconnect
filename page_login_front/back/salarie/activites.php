@@ -151,6 +151,7 @@ function badgeTypeS(string $t): array {
                                     <th>Créé par</th>
                                     <th>Places</th>
                                     <th>Prix</th>
+                                    <th>Statut</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -205,6 +206,19 @@ function badgeTypeS(string $t): array {
                                     <?php else: ?>
                                         <span class="prix-cell gratuit">Gratuit</span>
                                     <?php endif; ?>
+                                </td>
+                                <?php
+                                    $sv = $a['statut_validation'] ?? 'en_attente';
+                                    [$sv_cls, $sv_lbl, $sv_ico] = match($sv) {
+                                        'validee' => ['actif',    'Validée',    'bx-check-circle'],
+                                        'refusee' => ['inactif',  'Refusée',    'bx-x-circle'],
+                                        default   => ['en-cours', 'En attente', 'bx-time'],
+                                    };
+                                ?>
+                                <td>
+                                    <span class="badge-statut <?= $sv_cls ?>">
+                                        <i class='bx <?= $sv_ico ?>'></i> <?= $sv_lbl ?>
+                                    </span>
                                 </td>
                                 <td class="actions-cell">
                                     <a href="inscrits.php?id=<?= urlencode($id) ?>" class="btn-action btn-inscrits">

@@ -13,13 +13,15 @@ if (empty($id) || empty($_SESSION['token'])) {
     exit;
 }
 
-$response = Http::delete(
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::delete(
     'http://localhost:8080/reservations/' . urlencode($id),
     [],
-    $_SESSION['token']
+    $token
 );
 
-header(!$response['error']
+header(!$r['error']
     ? 'Location: ../' . $retour . '?succes=desinscrit'
     : 'Location: ../' . $retour . '?erreur=api'
 );

@@ -18,10 +18,10 @@
             <h4 class="part-footer__titre">Navigation</h4>
             <ul class="part-footer__liste">
                 <li><a href="accueil_professionnel.php"><i class='bx bx-grid-alt'></i> Tableau de bord</a></li>
-                <li><a href="annonces_professionnel.php"><i class='bx bx-purchase-tag'></i> Annonces</a></li>
                 <li><a href="evenements_professionnel.php"><i class='bx bx-calendar-event'></i> Événements</a></li>
                 <li><a href="formations_professionnel.php"><i class='bx bx-book-reader'></i> Formations</a></li>
                 <li><a href="conseils_professionnel.php"><i class='bx bx-bulb'></i> Conseils</a></li>
+                <li><a href="planning_professionnel.php"><i class='bx bx-calendar'></i> Planning</a></li>
             </ul>
         </div>
 
@@ -39,7 +39,6 @@
         <div class="part-footer__col">
             <h4 class="part-footer__titre">Mon espace pro</h4>
             <ul class="part-footer__liste">
-                <li><a href="annonces_professionnel.php"><i class='bx bx-purchase-tag-alt'></i> Mes annonces</a></li>
                 <li><a href="abonnement.php"><i class='bx bx-crown'></i> Mon abonnement</a></li>
                 <li><a href="factures.php"><i class='bx bx-receipt'></i> Mes factures</a></li>
                 <li><a href="upcycling_score.php"><i class='bx bx-trophy'></i> Mon score upcycling</a></li>

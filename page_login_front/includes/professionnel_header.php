@@ -17,11 +17,6 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                     </a>
                 </li>
                 <li class="nav__item">
-                    <a href="annonces_professionnel.php" class="nav__lien <?= $page_courante === 'annonces_professionnel.php' ? 'actif' : '' ?>">
-                        <?= __('nav_annonces') ?>
-                    </a>
-                </li>
-                <li class="nav__item">
                     <a href="evenements_professionnel.php" class="nav__lien <?= $page_courante === 'evenements_professionnel.php' ? 'actif' : '' ?>">
                         <?= __('nav_evenements') ?>
                     </a>
@@ -46,6 +41,11 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                         <?= __('nav_forum') ?>
                     </a>
                 </li>
+                <li class="nav__item">
+                    <a href="planning_professionnel.php" class="nav__lien <?= $page_courante === 'planning_professionnel.php' ? 'actif' : '' ?>">
+                        <?= __('nav_planning') ?>
+                    </a>
+                </li>
                 <li class="nav__item nav__utilisateur">
                     <?php lang_switcher(); ?>
                     <div class="nav__profil" id="nav-profil">
@@ -61,6 +61,9 @@ $page_courante = basename($_SERVER['PHP_SELF']);
                             </a>
                             <a href="factures.php" class="nav__dropdown-item <?= $page_courante === 'factures.php' ? 'actif' : '' ?>">
                                 <i class='bx bx-receipt'></i> Mes factures
+                            </a>
+                            <a href="publicites_professionnel.php" class="nav__dropdown-item <?= $page_courante === 'publicites_professionnel.php' ? 'actif' : '' ?>">
+                                <i class='bx bx-broadcast'></i> Mes publicités
                             </a>
                             <a href="traitements/deconnexion.php" class="nav__dropdown-item nav__dropdown-item--deco">
                                 <i class='bx bx-log-out'></i> <?= __('nav_deconnexion') ?>

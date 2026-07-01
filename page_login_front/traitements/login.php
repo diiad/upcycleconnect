@@ -9,18 +9,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email'] ?? '';
     $mdp   = $_POST['mdp']   ?? '';
 
-    $response = Http::post('http://localhost:8080/login', [
+    $rLogin = Http::post('http://localhost:8080/login', [
         'email' => $email,
         'mdp'   => $mdp
     ]);
 
-    if (!$response['error']) {
-        $_SESSION['token']   = $response['data']['token'];
-        $_SESSION['id_user'] = $response['data']['id_user'];
+    if (!$rLogin['error']) {
+        $_SESSION['token']   = $rLogin['data']['token'];
+        $_SESSION['id_user'] = $rLogin['data']['id_user'];
 
-        $userResponse = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $_SESSION['token']);
-        $role        = $userResponse['data']['role']         ?? 'particulier';
-        $tutorielVu  = $userResponse['data']['tutoriel_vu']  ?? 0;
+        $rUser      = Http::get('http://localhost:8080/users/' . $_SESSION['id_user'], [], $_SESSION['token']);
+        $role       = $rUser['data']['role']        ?? 'particulier';
+        $tutorielVu = $rUser['data']['tutoriel_vu'] ?? 0;
+        $_SESSION['role'] = $role;
 
         if ($role === 'particulier' && $tutorielVu == 0) {
             header('Location: tutoriel.php');

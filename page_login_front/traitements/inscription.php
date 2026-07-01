@@ -34,7 +34,7 @@ if (!in_array($role, $roles_autorises)) {
     $role = 'particulier';
 }
 
-$response = Http::post(
+$r = Http::post(
     'http://localhost:8080/users',
     [
         'nom'    => $nom,
@@ -45,7 +45,7 @@ $response = Http::post(
     ]
 );
 
-if ($response['status'] === 201) {
+if ($r['status'] === 201) {
     header('Location: ../index.php?succes=inscrit');
 } else {
     header('Location: ../index.php?erreur_inscription=api');

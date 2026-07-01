@@ -29,7 +29,10 @@ type Objet struct {
 	Prix             float64 `json:"prix"`
 	TypeTransaction  string  `json:"type_transaction"`
 	StatutValidation string  `json:"statut_validation"`
+	Statut           string  `json:"statut"`
 	Sponsorise       int     `json:"sponsorise"`
+	Categorie        string  `json:"categorie"`
+	Etat             string  `json:"etat"`
 	IDUser           string  `json:"id_user"`
 	IDBox            *string `json:"id_box"`
 }
@@ -41,6 +44,7 @@ type Depot struct {
 	DateRecuperation *time.Time `json:"date_recuperation"`
 	IDBox            string     `json:"id_box"`
 	IDObjet          string     `json:"id_objet"`
+	IDUserPro        string     `json:"id_user_pro,omitempty"`
 }
 
 type Activite struct {
@@ -118,6 +122,19 @@ type Facture struct {
 	UrlPDF        string    `json:"url_pdf,omitempty"`
 	IDTransaction *string   `json:"id_transaction,omitempty"`
 	IDAbonnement  *string   `json:"id_abonnement,omitempty"`
+	IDUser        *string   `json:"id_user,omitempty"`
+}
+
+type Publicite struct {
+	IDPub        string    `json:"id_pub"`
+	IDUserPro    string    `json:"id_user_pro"`
+	ImageURL     string    `json:"image_url"`
+	Lien         string    `json:"lien"`
+	DateDebut    string    `json:"date_debut"`
+	DateFin      string    `json:"date_fin"`
+	Prix         float64   `json:"prix"`
+	Statut       string    `json:"statut"`
+	DateCreation time.Time `json:"date_creation"`
 }
 
 type Article struct {
@@ -170,12 +187,14 @@ type RecuperationEnAttente struct {
 }
 
 type ProjetUpcycling struct {
-	IDProjet     string    `json:"id_projet"`
-	Titre        string    `json:"titre"`
-	Description  string    `json:"description"`
-	Categorie    string    `json:"categorie"`
-	DateCreation time.Time `json:"date_creation"`
-	IDUser       string    `json:"id_user"`
+	IDProjet     string     `json:"id_projet"`
+	Titre        string     `json:"titre"`
+	Description  string     `json:"description"`
+	Categorie    string     `json:"categorie"`
+	DateCreation time.Time  `json:"date_creation"`
+	IDUser       string     `json:"id_user"`
+	Promo        int        `json:"promo"`
+	DateFinPromo *time.Time `json:"date_fin_promo,omitempty"`
 }
 
 type AbonnementDetail struct {

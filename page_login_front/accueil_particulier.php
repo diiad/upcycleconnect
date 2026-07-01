@@ -2,64 +2,55 @@
 session_start();
 require_once 'traitements/session_info.php';
 
-$responseObjets = Http::get('http://localhost:8080/objets',    [], $_SESSION['token'] ?? null);
-$tous_objets    = $responseObjets['data'] ?? [];
+$token = $_SESSION['token'] ?? null;
+
+$rObjets     = Http::get('http://localhost:8080/objets',    [], $token);
+$tous_objets = $rObjets['data'] ?? [];
 if (!is_array($tous_objets)) $tous_objets = [];
 
-// events, 2 prochains
-$responseActiv = Http::get('http://localhost:8080/activites', [], $_SESSION['token'] ?? null);
-$rUsersAccueil = Http::get('http://localhost:8080/users',     [], $_SESSION['token'] ?? null);
-$toutes_activ  = is_array($responseActiv['data']    ?? null) ? $responseActiv['data']    : [];
+// prochains événements (2)
+$rActivites    = Http::get('http://localhost:8080/activites', [], $token);
+$rUsers        = Http::get('http://localhost:8080/users',     [], $token);
+$toutes_activ  = is_array($rActivites['data'] ?? null) ? $rActivites['data'] : [];
 $users_accueil = [];
-foreach (is_array($rUsersAccueil['data'] ?? null) ? $rUsersAccueil['data'] : [] as $u) {
+foreach (is_array($rUsers['data'] ?? null) ? $rUsers['data'] : [] as $u) {
     $users_accueil[$u['id_user']] = $u;
 }
 $a_venir = array_values(array_filter($toutes_activ, fn($a) => strtotime($a['date_activite'] ?? '0') > time()));
 usort($a_venir, fn($a,$b) => strtotime($a['date_activite'] ?? '0') - strtotime($b['date_activite'] ?? '0'));
 $proch_events = array_slice($a_venir, 0, 2);
 
-// articles, 2 recents
-$responseArticles = Http::get('http://localhost:8080/articles', [], $_SESSION['token'] ?? null);
-$tous_articles    = is_array($responseArticles['data'] ?? null) ? $responseArticles['data'] : [];
+// publicité active (aléatoire)
+$rPub       = Http::get('http://localhost:8080/publicites/active', [], $token);
+$pub_active = (($rPub['status'] ?? 0) === 200 && !empty($rPub['data'])) ? $rPub['data'] : null;
+
+// projets pros (3 récents, boostés en priorité)
+$rProjets     = Http::get('http://localhost:8080/projets', [], $token);
+$tous_projets = is_array($rProjets['data'] ?? null) ? $rProjets['data'] : [];
+usort($tous_projets, fn($a, $b) => (int)($b['sponsorise'] ?? 0) - (int)($a['sponsorise'] ?? 0));
+$projets_vitrine = array_slice($tous_projets, 0, 3);
+
+// articles (2 plus récents)
+$rArticles     = Http::get('http://localhost:8080/articles', [], $token);
+$tous_articles = is_array($rArticles['data'] ?? null) ? $rArticles['data'] : [];
 usort($tous_articles, fn($a,$b) => strtotime($b['date_publi'] ?? '0') - strtotime($a['date_publi'] ?? '0'));
 $conseils = array_slice($tous_articles, 0, 2);
 
-// valides des autres
+// séparer mes objets / objets dispo des autres
 $objets_valides = [];
-// Mes annonces
 $mes_objets     = [];
 
 foreach ($tous_objets as $o) {
     if (($o['id_user'] ?? '') === ($_SESSION['id_user'] ?? '')) {
         $mes_objets[] = $o;
-    } elseif (($o['statut_validation'] ?? '') === 'validé') {
+    } elseif (($o['statut_validation'] ?? '') === 'validé' && ($o['statut'] ?? 'disponible') === 'disponible') {
         $objets_valides[] = $o;
     }
 }
 
-// tri date desc
 usort($objets_valides, function ($a, $b) {
     return strtotime($b['date_depot'] ?? '0') - strtotime($a['date_depot'] ?? '0');
 });
-
-// css statut
-function classeStatutAccueil(string $statut): string {
-    $s = strtolower($statut);
-    if (str_contains($s, 'valid'))  return 'validee';
-    if (str_contains($s, 'attente')) return 'en-attente';
-    if (str_contains($s, 'récup'))  return 'recupere';
-    if (str_contains($s, 'refus'))  return 'refus';
-    return 'en-attente';
-}
-
-function labelStatutAccueil(string $statut): string {
-    $s = strtolower($statut);
-    if (str_contains($s, 'valid'))   return 'Validée';
-    if (str_contains($s, 'attente')) return 'En attente';
-    if (str_contains($s, 'récup'))   return 'Récupéré';
-    if (str_contains($s, 'refus'))   return 'Refusée';
-    return ucfirst($statut);
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -76,13 +67,23 @@ function labelStatutAccueil(string $statut): string {
     <main class="principal">
 
 
+        <?php if ($pub_active): ?>
+        <a href="<?= htmlspecialchars($pub_active['lien'] ?? '#') ?>" target="_blank" rel="noopener"
+           style="display:block; border-radius:1rem; overflow:hidden; margin-bottom:1.5rem; box-shadow:0 2px 12px rgba(0,0,0,.08); position:relative;">
+            <img src="<?= htmlspecialchars($pub_active['image_url'] ?? '') ?>"
+                 alt="Publicité partenaire"
+                 style="width:100%; max-height:120px; object-fit:cover; display:block;">
+            <span style="position:absolute; bottom:.4rem; right:.5rem; background:rgba(0,0,0,.45); color:#fff; font-size:.65rem; padding:.15rem .45rem; border-radius:.3rem;">Sponsorisé</span>
+        </a>
+        <?php endif; ?>
+
         <div class="accueil__bienvenue carte">
             <div class="accueil__bienvenue-texte">
                 <h1 class="accueil__titre">Salut <?= htmlspecialchars($user['prenom'] ?? '') ?> !</h1>
                 <p class="accueil__score">
-                    <i class='bx bx-leaf'></i> Ton score Upcycling : <strong><?= htmlspecialchars($user['upcycling_score'] ?? 0) ?> kg</strong> de déchets évités cette année
+                    <i class='bx bx-leaf'></i> Ton Upcycling score : <strong><?= htmlspecialchars($user['upcycling_score'] ?? 0) ?></strong>
                 </p>
-                <p class="accueil__sous-score">Économie de CO₂ : <strong><?= round(($user['upcycling_score'] ?? 0) * 2.5) ?> kg</strong> 🌱</p>
+
             </div>
             <div class="accueil__badge-vert">
                 <i class='bx bx-recycle accueil__icone-score'></i>
@@ -218,13 +219,45 @@ function labelStatutAccueil(string $statut): string {
                                     </p>
                                 </div>
                             </div>
-                            <span class="badge-statut <?= classeStatutAccueil($o['statut_validation'] ?? '') ?>">
-                                <?= labelStatutAccueil($o['statut_validation'] ?? 'En attente') ?>
+                            <span class="badge-statut <?= statut_css($o['statut_validation'] ?? '') ?>">
+                                <?= statut_label($o['statut_validation'] ?? '') ?>
                             </span>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
+        </div>
+
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Projets des pros</h2>
+                <a href="projets_particulier.php" class="section__lien">Voir tout <i class='bx bx-right-arrow-alt'></i></a>
+            </div>
+            <div class="grille-cartes grille-cartes--trois">
+                <?php if (empty($projets_vitrine)): ?>
+                    <p style="color:#999; padding:1rem; grid-column:1/-1;">Aucun projet disponible pour le moment.</p>
+                <?php else: ?>
+                    <?php foreach ($projets_vitrine as $p):
+                        $pro = $users_accueil[$p['id_user'] ?? ''] ?? null;
+                        $nom_pro = $pro ? htmlspecialchars(($pro['prenom'] ?? '') . ' ' . strtoupper($pro['nom'] ?? '')) : 'Pro';
+                    ?>
+                        <a href="projets_particulier.php?projet=<?= htmlspecialchars($p['id_projet'] ?? '') ?>" style="text-decoration:none; color:inherit;">
+                            <article class="carte" style="height:100%; display:flex; flex-direction:column; gap:0.5rem; cursor:pointer; transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 18px rgba(0,0,0,0.10)'" onmouseout="this.style.boxShadow=''">
+                                <?php if (!empty($p['promo'])): ?>
+                                    <div><span style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.15rem 0.6rem; border-radius:2rem; font-size:0.72rem; font-weight:600; background:#fff8e1; color:#f57f17;"><i class='bx bx-rocket'></i> Boosté</span></div>
+                                <?php endif; ?>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+                                    <h3 class="carte__titre" style="margin:0; font-size:0.97rem;"><?= htmlspecialchars($p['titre'] ?? '') ?></h3>
+                                </div>
+                                <?php if (!empty($p['description'])): ?>
+                                    <p style="font-size:0.82rem; color:#666; line-height:1.4; margin:0;"><?= htmlspecialchars(mb_strimwidth($p['description'], 0, 90, '…')) ?></p>
+                                <?php endif; ?>
+                                <p style="font-size:0.78rem; color:#aaa; margin:auto 0 0;"><i class='bx bx-user'></i> <?= $nom_pro ?></p>
+                            </article>
+                        </a>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
         </div>
 
         <div class="accueil__section">
@@ -264,5 +297,80 @@ function labelStatutAccueil(string $statut): string {
     <?php require_once 'includes/particulier_footer.php'; ?>
 
     <script src="assets/js/accueil.js"></script>
+
+<?php if (($user['tutoriel_vu'] ?? 1) == 0): ?>
+    <div id="tutoriel-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;">
+        <div style="background:white;border-radius:1.5rem;max-width:500px;width:90%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:slideUp .3s ease;">
+            <div style="background:var(--premiere-couleur);color:white;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="margin:0;font-size:1.1rem;"><i class='bx bx-rocket'></i> Bienvenue sur UpcycleConnect !</h3>
+                <button id="tuto-close" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">&times;</button>
+            </div>
+            <div style="padding:1.5rem;">
+                <div class="tuto-step" style="display:block;">
+                    <div style="font-weight:700;font-size:1.1rem;color:var(--premiere-couleur);margin-bottom:.8rem;">Étape 1 : Publier une annonce</div>
+                    <div style="background:var(--fond-clair);border-radius:.8rem;padding:1rem;text-align:center;margin:.8rem 0;"><i class='bx bx-plus-circle' style="font-size:3rem;color:var(--premiere-couleur);"></i></div>
+                    <p style="line-height:1.6;color:#444;">Cliquez sur <strong>"Déposer une annonce"</strong> pour partager vos objets à donner ou vendre.</p>
+                    <p style="line-height:1.6;color:#444;">Renseignez les infos (titre, description, photo) et choisissez le type de transaction.</p>
+                </div>
+                <div class="tuto-step" style="display:none;">
+                    <div style="font-weight:700;font-size:1.1rem;color:var(--premiere-couleur);margin-bottom:.8rem;">Étape 2 : Utiliser un conteneur</div>
+                    <div style="background:var(--fond-clair);border-radius:.8rem;padding:1rem;text-align:center;margin:.8rem 0;"><i class='bx bx-cube' style="font-size:3rem;color:var(--premiere-couleur);"></i></div>
+                    <p style="line-height:1.6;color:#444;">Après validation de votre annonce, vous pouvez déposer votre objet dans un conteneur.</p>
+                    <p style="line-height:1.6;color:#444;">Un code-barres unique vous sera envoyé pour ouvrir le conteneur.</p>
+                </div>
+                <div class="tuto-step" style="display:none;">
+                    <div style="font-weight:700;font-size:1.1rem;color:var(--premiere-couleur);margin-bottom:.8rem;">Étape 3 : Participer aux événements</div>
+                    <div style="background:var(--fond-clair);border-radius:.8rem;padding:1rem;text-align:center;margin:.8rem 0;"><i class='bx bx-calendar-event' style="font-size:3rem;color:var(--premiere-couleur);"></i></div>
+                    <p style="line-height:1.6;color:#444;">Consultez les formations, ateliers et événements près de chez vous.</p>
+                    <p style="line-height:1.6;color:#444;">Inscrivez-vous en un clic et suivez votre agenda personnalisé.</p>
+                </div>
+                <div class="tuto-step" style="display:none;">
+                    <div style="font-weight:700;font-size:1.1rem;color:var(--premiere-couleur);margin-bottom:.8rem;">Étape 4 : Suivre votre impact</div>
+                    <div style="background:var(--fond-clair);border-radius:.8rem;padding:1rem;text-align:center;margin:.8rem 0;"><i class='bx bx-leaf' style="font-size:3rem;color:var(--premiere-couleur);"></i></div>
+                    <p style="line-height:1.6;color:#444;">Votre <strong>Upcycling Score</strong> mesure les déchets évités grâce à vos actions.</p>
+                    <p style="line-height:1.6;color:#444;">Plus vous donnez, récupérez et participez, plus votre score monte !</p>
+                </div>
+            </div>
+            <div style="padding:1rem 1.5rem;border-top:1px solid var(--couleur-bordure);display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:.8rem;color:#888;">Étape <span id="tuto-current">1</span> / 4</span>
+                <div>
+                    <button id="tuto-skip" style="background:none;border:none;color:#999;cursor:pointer;padding:.5rem 1rem;">Passer</button>
+                    <button id="tuto-next" style="background:var(--premiere-couleur);color:white;border:none;padding:.5rem 1.2rem;border-radius:.5rem;cursor:pointer;font-weight:600;">Suivant</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <style>@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}</style>
+    <script>
+    (function(){
+        var step = 1, total = 4;
+        var overlay = document.getElementById('tutoriel-overlay');
+        var steps   = document.querySelectorAll('.tuto-step');
+        var nextBtn = document.getElementById('tuto-next');
+        var skipBtn = document.getElementById('tuto-skip');
+        var closeBtn= document.getElementById('tuto-close');
+        var counter = document.getElementById('tuto-current');
+
+        function goTo(n) {
+            steps.forEach(function(s){ s.style.display = 'none'; });
+            steps[n-1].style.display = 'block';
+            counter.textContent = n;
+            nextBtn.textContent = n === total ? 'Terminer' : 'Suivant';
+        }
+
+        function close() {
+            overlay.style.display = 'none';
+            fetch('traitements/tutoriel_vu.php', { method: 'POST' });
+        }
+
+        nextBtn.addEventListener('click', function(){
+            if (step < total) { step++; goTo(step); }
+            else close();
+        });
+        skipBtn.addEventListener('click', close);
+        closeBtn.addEventListener('click', close);
+    })();
+    </script>
+<?php endif; ?>
 </body>
 </html>

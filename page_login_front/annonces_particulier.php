@@ -7,9 +7,11 @@ $succes = $_GET['succes'] ?? null;
 $erreur = $_GET['erreur'] ?? null;
 $code_depot = htmlspecialchars($_GET['code'] ?? '');
 
+$token = $_SESSION['token'] ?? null;
+
 // objets
-$responseObjets = Http::get('http://localhost:8080/objets', [], $_SESSION['token'] ?? null);
-$tous_objets = $responseObjets['data'] ?? [];
+$rObjets     = Http::get('http://localhost:8080/objets', [], $token);
+$tous_objets = $rObjets['data'] ?? [];
 
 // normalise statut
 function estStatut(string $valeur, string $cle): bool {
@@ -29,9 +31,12 @@ $objets_dispo = [];
 
 if (is_array($tous_objets)) {
     foreach ($tous_objets as $o) {
+        $statut_objet = $o['statut'] ?? 'disponible';
         if (($o['id_user'] ?? '') === ($_SESSION['id_user'] ?? '')) {
-            $mes_objets[] = $o;
-        } elseif (estStatut($o['statut_validation'] ?? '', 'valide')) {
+            if (!in_array($statut_objet, ['vendu', 'recupere'])) {
+                $mes_objets[] = $o;
+            }
+        } elseif (estStatut($o['statut_validation'] ?? '', 'valide') && $statut_objet === 'disponible') {
             $objets_dispo[] = $o;
         }
     }
@@ -40,14 +45,14 @@ if (is_array($tous_objets)) {
 $nb_en_attente = count(array_filter($mes_objets, fn($o) => estStatut($o['statut_validation'] ?? '', 'en_attente')));
 
 // conteneurs
-$responseConteneurs = Http::get('http://localhost:8080/conteneurs', [], $_SESSION['token'] ?? null);
-$conteneurs = $responseConteneurs['data'] ?? [];
+$rConteneurs       = Http::get('http://localhost:8080/conteneurs', [], $token);
+$conteneurs        = $rConteneurs['data'] ?? [];
 // libres seulement
 $conteneurs_libres = array_values(array_filter($conteneurs, fn($c) => ($c['etat'] ?? '') === 'libre'));
 
 // depots, map id_objet
-$responseDepots = Http::get('http://localhost:8080/depots', [], $_SESSION['token'] ?? null);
-$tous_depots = $responseDepots['data'] ?? [];
+$rDepots     = Http::get('http://localhost:8080/depots', [], $token);
+$tous_depots = $rDepots['data'] ?? [];
 $depots_map = [];
 if (is_array($tous_depots)) {
     foreach ($tous_depots as $d) {
@@ -63,20 +68,6 @@ $mes_objets_valides_sans_depot = array_values(array_filter(
     fn($o) => estStatut($o['statut_validation'] ?? '', 'valide') && !isset($depots_map[$o['id_objet']])
 ));
 
-// css statut
-function classeStatut(string $statut): string
-{
-    $statut = strtolower($statut);
-    if (str_contains($statut, 'valid'))
-        return 'validee';
-    if (str_contains($statut, 'attente'))
-        return 'en-attente';
-    if (str_contains($statut, 'récup'))
-        return 'recupere';
-    if (str_contains($statut, 'refus'))
-        return 'refus';
-    return 'en-attente';
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -212,7 +203,7 @@ function classeStatut(string $statut): string
                                 <?php endif; ?>
                             </div>
 
-                            <span class="badge-statut <?= classeStatut($statut) ?>">
+                            <span class="badge-statut <?= statut_css($statut) ?>">
                                 <?= htmlspecialchars($statut) ?>
                             </span>
 

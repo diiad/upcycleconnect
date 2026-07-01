@@ -22,7 +22,9 @@ if (!$nom || !$prenom || !$email) {
     exit;
 }
 
-$response = Http::put(
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::put(
     'http://localhost:8080/users/' . $_SESSION['id_user'],
     [
         'nom'    => $nom,
@@ -31,10 +33,10 @@ $response = Http::put(
         'role'   => $_SESSION['role'] ?? 'particulier',
     ],
     [],
-    $_SESSION['token'] ?? null
+    $token
 );
 
-if ($response['status'] === 200) {
+if ($r['status'] === 200) {
     header('Location: ../' . $retour . '?succes=profil');
 } else {
     header('Location: ../' . $retour . '?erreur=api');

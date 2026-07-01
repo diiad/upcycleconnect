@@ -17,12 +17,14 @@ if (empty($id) || empty($id_projet)) {
     exit;
 }
 
-$response = Http::put('http://localhost:8080/etapes/' . urlencode($id), [
+$token = $_SESSION['token'] ?? null;
+
+$r = Http::put('http://localhost:8080/etapes/' . urlencode($id), [
     'titre'    => $titre,
     'est_fait' => $est_fait === '1',
-], [], $_SESSION['token']);
+], [], $token);
 
-header(!$response['error']
+header(!$r['error']
     ? 'Location: ../projets_professionnel.php?projet=' . urlencode($id_projet) . '&succes=etape_cochee'
     : 'Location: ../projets_professionnel.php?projet=' . urlencode($id_projet) . '&erreur=api'
 );

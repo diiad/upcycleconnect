@@ -136,6 +136,8 @@ func main() {
 	http.Handle("PUT /projets/{id}", protected(app.UpdateProjet))
 	http.Handle("DELETE /projets/{id}", protected(app.DeleteProjet))
 	http.Handle("GET /users/{id}/projets", protected(app.GetProjetsByUser))
+	http.Handle("PUT /projets/{id}/promo", protected(app.PromoProjet))
+	http.HandleFunc("GET /vitrine/{id}", app.GetVitrinePro)
 
 	http.Handle("POST /etapes", protected(app.CreateEtape))
 	http.Handle("GET /projets/{id}/etapes", protected(app.GetEtapesByProjet))
@@ -163,6 +165,14 @@ func main() {
 	http.Handle("DELETE /notifications/{id}", protected(app.DeleteNotification))
 
 	http.Handle("POST /upcycling-score", protected(app.GetUpcyclingScore))
+
+	// --- Publicités ---
+	http.Handle("POST /publicites", protected(app.CreatePublicite))
+	http.Handle("GET /publicites/active", protected(app.GetPubliciteActive))
+	http.Handle("GET /publicites", protected(app.GetPublicites))
+	http.Handle("GET /users/{id}/publicites", protected(app.GetPublicitesByPro))
+	http.Handle("PUT /publicites/{id}/statut", protected(app.SetPubliciteStatut))
+	http.Handle("DELETE /publicites/{id}", protected(app.DeletePublicite))
 
 	port := ":8080"
 	fmt.Printf("API PA2026 sur http://localhost%s\n", port)

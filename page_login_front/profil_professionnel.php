@@ -150,6 +150,27 @@ $erreur = $_GET['erreur'] ?? null;
 
         </div>
 
+        <!-- Vitrine -->
+        <div class="accueil__section">
+            <div class="section__entete">
+                <h2 class="section__titre">Ma vitrine publique</h2>
+            </div>
+            <div class="carte" style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
+                <div style="flex:1;">
+                    <p style="margin:0 0 0.5rem; font-weight:600;"><i class='bx bx-store' style="color:var(--premiere-couleur);"></i> Partagez vos projets mis en avant</p>
+                    <p style="margin:0; color:#888; font-size:0.9rem;">Vos visiteurs accèdent à votre vitrine via ce lien — sans compte requis.</p>
+                </div>
+                <a href="vitrine_pro.php?id=<?= htmlspecialchars($_SESSION['id_user'] ?? '') ?>"
+                   target="_blank" class="bouton bouton--principal">
+                    <i class='bx bx-link-external'></i> Voir ma vitrine
+                </a>
+                <button onclick="navigator.clipboard.writeText(window.location.origin + window.location.pathname.replace('profil_professionnel.php','') + 'vitrine_pro.php?id=<?= htmlspecialchars($_SESSION['id_user'] ?? '') ?>'); this.textContent='✓ Copié !'; setTimeout(()=>this.textContent='Copier le lien',2000);"
+                        class="bouton bouton--secondaire">
+                    Copier le lien
+                </button>
+            </div>
+        </div>
+
         <!-- Abonnement -->
         <div class="accueil__section">
             <div class="section__entete">

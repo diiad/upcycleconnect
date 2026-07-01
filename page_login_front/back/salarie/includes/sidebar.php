@@ -13,6 +13,11 @@
             </a>
         </li>
         <li class="admin-sidebar__item">
+            <a href="planning.php" class="admin-sidebar__lien <?= $page_courante === 'planning.php' ? 'actif' : '' ?>">
+                <i class='bx bx-calendar-check'></i> Planning
+            </a>
+        </li>
+        <li class="admin-sidebar__item">
             <a href="articles.php" class="admin-sidebar__lien <?= $page_courante === 'articles.php' ? 'actif' : '' ?>">
                 <i class='bx bx-news'></i> Articles & Conseils
             </a>
