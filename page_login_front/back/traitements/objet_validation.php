@@ -46,6 +46,8 @@ $body = [
     'prix'              => $objet['prix']               ?? 0,
     'type_transaction'  => $objet['type_transaction']   ?? 'don',
     'statut_validation' => $nouveau_statut,
+    'categorie'         => $objet['categorie']          ?? '',
+    'etat'              => $objet['etat']               ?? '',
     'id_user'           => $objet['id_user']            ?? '',
     'id_box'            => $objet['id_box']             ?? null,
 ];
