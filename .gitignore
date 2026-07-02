@@ -18,9 +18,6 @@ page_login_front/back/tmp/
 page_login_front/stripe_config.php
 page_login_front/vendor/
 
-# ── IA outputs 
-ia_output/
-
 # ── Temporaires 
 tmp/
 temp_extract.txt
