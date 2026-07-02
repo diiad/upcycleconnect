@@ -15,7 +15,6 @@ api/tmp/
 
 # ── PHP 
 page_login_front/back/tmp/
-page_login_front/stripe_config.php
 page_login_front/vendor/
 
 # ── Temporaires 
