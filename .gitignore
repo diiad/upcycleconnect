@@ -13,9 +13,10 @@ api/api-bin
 api/*.exe
 api/tmp/
 
-# ── PHP 
+# ── PHP
 page_login_front/back/tmp/
 page_login_front/vendor/
+page_login_front/stripe_config.local.php
 
 # ── Temporaires 
 tmp/
