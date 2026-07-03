@@ -78,20 +78,23 @@ CREATE TABLE depot (
     date_recuperation TIMESTAMP    NULL,
     id_box            CHAR(36)     NOT NULL,
     id_objet          CHAR(36)     NOT NULL,
-    FOREIGN KEY (id_box)   REFERENCES conteneur(id_box) ON DELETE CASCADE,
-    FOREIGN KEY (id_objet) REFERENCES objet(id_objet)   ON DELETE CASCADE
+    id_user_pro       CHAR(36)     NULL,
+    FOREIGN KEY (id_box)      REFERENCES conteneur(id_box)     ON DELETE CASCADE,
+    FOREIGN KEY (id_objet)    REFERENCES objet(id_objet)       ON DELETE CASCADE,
+    FOREIGN KEY (id_user_pro) REFERENCES utilisateur(id_user)  ON DELETE SET NULL
 );
 
 CREATE TABLE activite (
-    id_activite   CHAR(36)      PRIMARY KEY,
-    titre         VARCHAR(150)  NOT NULL,
-    description   TEXT,
-    date_activite TIMESTAMP     NOT NULL,
-    lieu          VARCHAR(255),
-    capacite_max  INT,
-    prix          DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    type_activite VARCHAR(20)   NOT NULL CHECK (type_activite IN ('formation', 'atelier', 'evenement')),
-    id_salarie    CHAR(36)      NOT NULL,
+    id_activite       CHAR(36)      PRIMARY KEY,
+    titre             VARCHAR(150)  NOT NULL,
+    description       TEXT,
+    date_activite     TIMESTAMP     NOT NULL,
+    lieu              VARCHAR(255),
+    capacite_max      INT,
+    prix              DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    type_activite     VARCHAR(20)   NOT NULL CHECK (type_activite IN ('formation', 'atelier', 'evenement')),
+    id_salarie        CHAR(36)      NOT NULL,
+    statut_validation VARCHAR(20)   NOT NULL DEFAULT 'en_attente' CHECK (statut_validation IN ('en_attente', 'validee', 'refusee')),
     FOREIGN KEY (id_salarie) REFERENCES utilisateur(id_user) ON DELETE RESTRICT
 );
 
@@ -144,8 +147,10 @@ CREATE TABLE facture (
     url_pdf        VARCHAR(255),
     id_transaction CHAR(36)      NULL,
     id_abonnement  CHAR(36)      NULL,
+    id_user        CHAR(36)      NULL,
     FOREIGN KEY (id_transaction) REFERENCES `transaction`(id_transaction) ON DELETE SET NULL,
-    FOREIGN KEY (id_abonnement)  REFERENCES abonnement(id_abo)            ON DELETE SET NULL
+    FOREIGN KEY (id_abonnement)  REFERENCES abonnement(id_abo)            ON DELETE SET NULL,
+    FOREIGN KEY (id_user)        REFERENCES utilisateur(id_user)          ON DELETE SET NULL
 );
 
 CREATE TABLE article (
@@ -256,12 +261,14 @@ INSERT INTO forum (id_forum, titre, description) VALUES
     ('forum-003-0000-0000-000000000003', 'Projets et creations',   'Partage des projets realises');
 
 CREATE TABLE projet_upcycling (
-    id_projet     CHAR(36)      PRIMARY KEY,
-    titre         VARCHAR(200)  NOT NULL,
-    description   TEXT,
-    categorie     VARCHAR(100),
-    date_creation TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_user       CHAR(36)      NOT NULL,
+    id_projet      CHAR(36)      PRIMARY KEY,
+    titre          VARCHAR(200)  NOT NULL,
+    description    TEXT,
+    categorie      VARCHAR(100),
+    date_creation  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_user        CHAR(36)      NOT NULL,
+    promo          TINYINT(1)    NOT NULL DEFAULT 0,
+    date_fin_promo TIMESTAMP     NULL DEFAULT NULL,
     FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE
 );
 
@@ -284,4 +291,17 @@ CREATE TABLE IF NOT EXISTS notification (
     lu              TINYINT(1)   NOT NULL DEFAULT 0,
     date_creation   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_user) REFERENCES utilisateur(id_user) ON DELETE CASCADE
+);
+
+CREATE TABLE publicite (
+    id_pub        CHAR(36)      PRIMARY KEY,
+    id_user_pro   CHAR(36)      NOT NULL,
+    image_url     VARCHAR(255)  NOT NULL,
+    lien          VARCHAR(255),
+    date_debut    TIMESTAMP     NULL,
+    date_fin      TIMESTAMP     NULL,
+    prix          DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    statut        VARCHAR(20)   NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'validee', 'refusee', 'active')),
+    date_creation TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user_pro) REFERENCES utilisateur(id_user) ON DELETE CASCADE
 );

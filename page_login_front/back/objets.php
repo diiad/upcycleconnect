@@ -24,7 +24,7 @@ $users_map = array_column($users_raw, null, 'id_user');
 $count_total   = count($objets_list);
 $count_attente = count(array_filter($objets_list, fn($o) => ($o['statut_validation'] ?? '') === 'en_attente'));
 $count_valide  = count(array_filter($objets_list, fn($o) => in_array($o['statut_validation'] ?? '', ['valide', 'validé'])));
-$count_refuse  = count(array_filter($objets_list, fn($o) => in_array($o['statut_validation'] ?? '', ['refuse', 'refusé'])));
+$count_refuse  = count(array_filter($objets_list, fn($o) => in_array($o['statut_validation'] ?? '', ['refuse', 'refusé', 'rejete'])));
 
 // filtre
 $filtre_statut = $_GET['statut'] ?? 'tous';
@@ -36,7 +36,7 @@ if ($filtre_statut === 'en_attente') {
 } elseif ($filtre_statut === 'valide') {
     $filtered = array_filter($filtered, fn($o) => in_array($o['statut_validation'] ?? '', ['valide', 'validé']));
 } elseif ($filtre_statut === 'refuse') {
-    $filtered = array_filter($filtered, fn($o) => in_array($o['statut_validation'] ?? '', ['refuse', 'refusé']));
+    $filtered = array_filter($filtered, fn($o) => in_array($o['statut_validation'] ?? '', ['refuse', 'refusé', 'rejete']));
 }
 if ($filtre_type !== 'tous') {
     $filtered = array_filter($filtered, fn($o) => ($o['type_transaction'] ?? '') === $filtre_type);

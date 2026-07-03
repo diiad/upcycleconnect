@@ -145,6 +145,9 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	} else {
 		u.MDP = old.MDP
 	}
+	// Statut n'est pas modifiable via cet endpoint (aucun appelant ne le fournit) :
+	// sans ce fallback, un simple update de profil/mdp remet le compte à statut=0 (désactivé).
+	u.Statut = old.Statut
 
 	if err := db.UpdateUser(u); err != nil {
 		http.Error(w, "Erreur lors de la mise à jour de l'utilisateur", 500)

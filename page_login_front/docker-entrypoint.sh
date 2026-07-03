@@ -13,6 +13,9 @@ chown www-data:www-data /tmp/sessions
 # Dossier d'upload des photos d'annonces (copié root:root par COPY . ., PHP-FPM tourne en www-data)
 chown -R www-data:www-data /var/www/html/assets/img
 
+# Fichiers de traduction éditables depuis le back-office admin
+chown -R www-data:www-data /var/www/html/lang
+
 # Lance PHP-FPM en arrière-plan
 php-fpm -D
 

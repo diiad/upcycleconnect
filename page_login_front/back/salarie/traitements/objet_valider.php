@@ -20,7 +20,7 @@ if ($getResponse['error'] || empty($getResponse['data'])) {
 }
 
 $objet          = $getResponse['data'];
-$nouveau_statut = $action === 'valider' ? 'validé' : 'refusé';
+$nouveau_statut = $action === 'valider' ? 'validé' : 'rejete';
 
 $putResponse = Http::put(
     'http://localhost:8080/objets/' . urlencode($id_objet),
