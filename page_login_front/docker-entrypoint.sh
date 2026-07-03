@@ -10,6 +10,9 @@ find /var/www/html -name "*.php" -exec sed -i "s|http://localhost:8080|${API_URL
 mkdir -p /tmp/sessions
 chown www-data:www-data /tmp/sessions
 
+# Dossier d'upload des photos d'annonces (copié root:root par COPY . ., PHP-FPM tourne en www-data)
+chown -R www-data:www-data /var/www/html/assets/img
+
 # Lance PHP-FPM en arrière-plan
 php-fpm -D
 
