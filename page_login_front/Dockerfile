@@ -7,6 +7,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-scripts --ignore-platform-req=ext-gd
 
 COPY default.conf /etc/nginx/http.d/default.conf
+COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY . .
 COPY docker-entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \

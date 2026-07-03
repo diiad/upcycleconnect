@@ -445,10 +445,6 @@ func ValiderActivite(w http.ResponseWriter, r *http.Request) {
 		Statut string `json:"statut"`
 	}
 	decodeJSON(r, &body)
-	if body.Statut != "validee" && body.Statut != "refusee" && body.Statut != "en_attente" {
-		http.Error(w, "statut invalide", 400)
-		return
-	}
 	if err := db.SetActiviteStatutValidation(r.PathValue("id"), body.Statut); err != nil {
 		http.Error(w, "Erreur lors de la validation", 500)
 		return
@@ -700,10 +696,7 @@ func GetUpcyclingScore(w http.ResponseWriter, r *http.Request) {
 		Categorie string `json:"categorie"`
 		Etat      string `json:"etat"`
 	}
-	if err := decodeJSON(r, &body); err != nil || body.Categorie == "" || body.Etat == "" {
-		http.Error(w, "Champs manquants : categorie et etat requis", 400)
-		return
-	}
+	decodeJSON(r, &body)
 	score := utils.CalcUpcyclingScore(body.Categorie, body.Etat)
 	respondJSON(w, 200, map[string]interface{}{
 		"categorie": body.Categorie,
@@ -962,10 +955,6 @@ func PromoProjet(w http.ResponseWriter, r *http.Request) {
 		Duree int `json:"duree"`
 	}
 	decodeJSON(r, &body)
-	if body.Promo != 0 && body.Promo != 1 {
-		http.Error(w, "valeur invalide", 400)
-		return
-	}
 	duree := body.Duree
 	if duree <= 0 {
 		duree = 15
@@ -1075,10 +1064,6 @@ func SetPubliciteStatut(w http.ResponseWriter, r *http.Request) {
 		Prix   float64 `json:"prix"`
 	}
 	decodeJSON(r, &body)
-	if body.Statut == "" {
-		http.Error(w, "Statut manquant", 400)
-		return
-	}
 	var err error
 	if body.Statut == "validee" && body.Prix > 0 {
 		err = db.SetPubliciteValidee(r.PathValue("id"), body.Prix)
