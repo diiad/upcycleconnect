@@ -1,65 +1,66 @@
-# ♻️ UpcycleConnect - Projet Annuel 2A (2025-2026)
+# ♻️ UpcycleConnect
 
-## 📝 Présentation du Projet
+Community platform for waste reduction and material upcycling — annual team project (ESGI, 2nd year, 2025-2026). Built by a team of 3 (Diadieu, Alexis, Rayan).
 
-**UpcycleConnect** est une plateforme innovante créée en 2021, dédiée à la réduction des déchets et à la valorisation des matériaux par l'upcycling. L'objectif est de fédérer une communauté active (particuliers, artisans, entreprises) pour donner une seconde vie à des objets obsolètes en les transformant en produits à haute valeur ajoutée.
+## Overview
 
-Dans le cadre de cet appel d'offres lancé le 5 février 2026, notre équipe intervient en tant que prestataire pour moderniser l'intégralité du système d'information (applicatif, réseau et infrastructure).
+UpcycleConnect connects individuals, artisans, and businesses to give obsolete objects a second life through upcycling: item listings, drop-off points with barcode tracking, an environmental impact score, and a community space (forums, workshops, project documentation).
 
-## 🛠️ Missions & Objectifs
+## Stack
 
-Le projet se découpe en trois lots majeurs que chaque membre du groupe traite de manière transverse:
+| Layer | Tech |
+|---|---|
+| Backend API | Go (`net/http`), port 8080 |
+| Backoffice | Separate Go server, port 8081 |
+| Frontend | PHP (sessions + cURL) |
+| Database | MySQL, UUIDs |
+| Auth | JWT + Bcrypt |
+| Payments | Stripe Checkout |
+| ML modules | Python — scikit-learn (Random Forest) & PyTorch |
+| Infra | Docker (API, frontend, MySQL via `docker-compose.yml`) |
+| i18n | FR/EN |
 
-1. **Lot 1 : Gestion des solutions applicatives** 💻
-* Système d'annonces et inventaire intelligent.
+## Features
 
+- Item listings & smart inventory, drop-off management via barcodes
+- **Upcycling Score**: environmental impact calculation
+- Community space: forums, workshops, project tracking with steps
+- Subscriptions with configurable monthly quotas & commission rates
+- Admin backoffice: listing moderation, ML-based statistics dashboard
+- Full French/English localization
 
-* Gestion des dépôts en box via codes-barres.
+## Project scope
 
+The brief was split into 3 lots, each member contributing across all of them:
 
-* Calcul de l'**Upcycling Score** (impact environnemental).
+1. **Applicative solutions** — API, frontend, core features
+2. **Network & security infrastructure** — production deployment (Eve-NG / GNS3)
+3. **Elective modules** — features tied to each member's specialization
 
+## Run it
 
-* Espace communautaire (forums, ateliers, documentation de projets).
-
-
-
-
-2. **Lot 2 : Infrastructure Système, Réseau et Sécurité** 🌐
-* Mise en place d'une infrastructure robuste supportant les services en production.
-
-
-* Déploiement accessible de l'extérieur (via serveurs loués ou infra locale répartie).
-
-
-* Utilisation d'environnements de virtualisation (Eve-NG / GNS3).
-
-
-
-
-3. **Lot 3 : Modules Complémentaires** 🧩
-* Développement de modules spécifiques liés aux électifs de chaque membre de l'équipe.
-
-
-
-
-
-## 🚀 Contraintes Techniques & Livrables
-
-* 
-**Déploiement :** Le produit est packagé avec des scripts d'installation automatisés pour les dépendances et bases de données.
-
-
-* 
-**Production :** La solution applicative est impérativement hébergée sur l'infrastructure réseau réalisée dans le Lot 2.
-
-
-* 
-**Suivi :** Gestion de projet via **Trello** et versioning rigoureux sur **GitHub** avec contributions individuelles obligatoires.
-
-
+```bash
+docker compose up -d --build
+```
 
 ---
 
-> [!NOTE]
-> Ce dépôt contient l'intégralité du code source, des fichiers de configuration réseau et de la documentation technique du projet.
+## Version française
+
+Plateforme communautaire de réduction des déchets et de valorisation par l'upcycling — projet annuel ESGI 2A (2025-2026), réalisé en équipe de 3 (Diadieu, Alexis, Rayan).
+
+### Présentation
+
+UpcycleConnect fédère particuliers, artisans et entreprises pour donner une seconde vie à des objets obsolètes : système d'annonces, dépôts en box via codes-barres, calcul d'un score d'impact environnemental (Upcycling Score), et espace communautaire (forums, ateliers, documentation de projets).
+
+### Missions du projet
+
+1. **Lot 1 — Solutions applicatives** : API, frontend, fonctionnalités
+2. **Lot 2 — Infrastructure réseau et sécurité** : déploiement en production (Eve-NG / GNS3)
+3. **Lot 3 — Modules complémentaires** : liés aux électifs de chaque membre
+
+### Lancer le projet
+
+```bash
+docker compose up -d --build
+```
